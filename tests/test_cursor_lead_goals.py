@@ -7,9 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from guard_impl import hook_run  # noqa: E402
-
-GUARD_IMPL_PYTHON_ONLY = "Lead team goals query is Python-only until the Go mirror gains teams.lead_agent (T-0836 chain)"
+from go_guard import hook_run  # noqa: E402
 
 LEAD = "lead-g-027-a"
 CODER = "cursor-coder-g-027"

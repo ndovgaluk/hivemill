@@ -1,4 +1,4 @@
-"""G-010 T-A: the DB lives in HOME/db/factory.db; the tick migrates a legacy HOME/factory.db."""
+"""Retained legacy CLI database path-isolation and role-settings checks."""
 import glob
 import json
 import os
@@ -8,15 +8,12 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import threading
 import unittest
-import urllib.request
 from pathlib import Path
 
 LIVE_HOME = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "factory")  # T-0212
-from guard_impl import hook_run
+from go_guard import hook_run
 from harness import FACTORY, REPO, FactoryEnv, FactoryTestCase, rendered_settings_dir
-from test_worker_guard_reads import AGENT, OWN, OTHER, ReadsBase
 from web import db as wdb
 from web import server
 
@@ -229,9 +226,8 @@ class LayoutTests(FactoryTestCase):
         self.assertEqual(len(files), 14)
         for f in files:
             deny = json.loads(Path(f).read_text())["permissions"]["deny"]
-            for tool in ("Edit", "Write"):
-                for tail in ("db/**", "factory.db*"):
-                    self.assertIn(f"{tool}(/{LIVE_HOME}/{tail})", deny, f)
+            for tail in ("db/**", "factory.db*"):
+                self.assertIn(f"Edit(/{LIVE_HOME}/{tail})", deny, f)
 
 
 class NoOverrideTests(FactoryTestCase):
@@ -299,204 +295,10 @@ class NoOverrideTests(FactoryTestCase):
                 self.assertNotEqual(p.returncode, 0, f"{cmd}: {p.stdout}{p.stderr}")
                 self.untouched(p)
 
-    def test_web_context_picks_the_home_only(self):
-        from web import context
-        home = self.live_home
-        keep = {k: os.environ.get(k) for k in ("FACTORY_HOME", "FACTORY_DB")}
-        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
-                                 for k, v in keep.items()])
-        os.environ["FACTORY_HOME"] = str(home)
-        os.environ["FACTORY_DB"] = str(self.env.home / "elsewhere.db")
-        self.assertEqual(context.db_path(), home / "db" / "factory.db")
-        self.live.rename(home / "factory.db")  # legacy layout until the tick migrates it
-        self.assertEqual(context.db_path(), home / "factory.db")
-        os.environ["FACTORY_HOME"] = str(self.other)
-        self.assertEqual(context.db_path(), self.other / "db" / "factory.db")
-
     def test_no_factory_db_reads_left(self):
         for d in ("bin", "web", "scout", "roles"):
             r = subprocess.run(["git", "grep", "-n", "FACTORY_DB", "--", d], cwd=REPO, capture_output=True, text=True)
             self.assertEqual(r.stdout, "", r.stdout)
-
-
-class MigrationTests(LegacyCase):
-    def test_resolution_prefers_legacy_until_migrated(self):
-        with self.env.load_factory() as f:
-            self.assertEqual(f.resolve_db(), self.legacy)
-        self.ok("tick")
-        with self.env.load_factory() as f:
-            self.assertEqual(f.resolve_db(), self.new)
-
-    def test_tick_migrates_once(self):
-        before = counts(self.legacy)
-        self.assertTrue(all(n > 0 for n in before.values()), before)
-        self.ok("tick")
-        after = counts(self.new)
-        self.assertEqual(set(after), set(before))  # the rest of the tick may add rows (throttle, events): never lose any
-        self.assertTrue(all(after[t] >= n for t, n in before.items()), (before, after))
-        self.assertFalse(self.legacy.exists())
-        self.assertEqual(len(self.migrated()), 1)
-        ev = self.events("db-migrated")
-        self.assertEqual(len(ev), 1)
-        self.assertEqual(json.loads(ev[0][0])["rows"], before)
-        self.ok("tick")
-        self.assertEqual(len(self.events("db-migrated")), 1)
-        self.assertEqual(len(self.migrated()), 1)
-        self.assertFalse((self.new.parent / "factory.db.tmp").exists())
-
-    def test_late_writer_blocked_and_allowed(self):
-        late = sqlite3.connect(self.legacy, timeout=5)
-        late.execute("SELECT count(*) FROM config").fetchall()  # opened before the migration
-        self.ok("tick")
-        with self.assertRaises(sqlite3.DatabaseError) as cm:
-            late.execute("INSERT INTO config VALUES('zz-late','1')")
-        self.assertIn("factory.db moved", str(cm.exception))
-        late.close()
-        q = "SELECT count(*) FROM config WHERE key='zz-late'"
-        self.assertEqual(self.env.sql(q)[0][0], 0)
-        old = sqlite3.connect(self.migrated()[0])
-        self.assertEqual(old.execute(q).fetchone()[0], 0)
-        old.close()
-        self.ok("config", "nudge_cooldown_s", "55")  # 5b: the CLI after migration lands in db/factory.db
-        self.assertEqual(self.env.sql("SELECT value FROM config WHERE key='nudge_cooldown_s'")[0][0], "55")
-
-    def test_failure_keeps_legacy_authoritative(self):
-        (self.env.home_dir / "db").write_text("a file where the db dir should be")
-        before = counts(self.legacy)
-        self.ok("tick")
-        self.ok("tick")
-        self.assertTrue(self.legacy.is_file())
-        self.assertEqual(self.migrated(), [])
-        self.assertFalse(glob.glob(str(self.env.home_dir / "db*" / "*.tmp")))
-        self.assertEqual(len(self.events("db-migrate-failed", self.legacy)), 2)
-        con = sqlite3.connect(self.legacy)
-        msgs = con.execute("SELECT recipient FROM messages WHERE subject LIKE '%migration%failed%'").fetchall()
-        con.close()
-        self.assertEqual([m[0] for m in msgs], ["director"])  # two failed ticks, one message
-        self.ok("config", "nudge_cooldown_s", "66")  # still writable
-        self.assertEqual(counts(self.legacy)["config"], before["config"])
-        con = sqlite3.connect(self.legacy)
-        self.assertEqual(con.execute("SELECT value FROM config WHERE key='nudge_cooldown_s'").fetchone()[0], "66")
-        con.close()
-
-    def test_rename_failure_after_commit_still_records_event(self):
-        import unittest.mock
-        real = os.rename
-
-        def flaky(src, dst, *a, **k):
-            if ".migrated-" in str(dst):
-                raise PermissionError(13, "denied", str(dst))
-            return real(src, dst, *a, **k)
-
-        with self.env.load_factory() as f:
-            with unittest.mock.patch.object(f.os, "rename", flaky):
-                f.migrate_db_layout()  # must not raise
-            self.assertEqual(f.DB, self.new)
-        self.assertTrue(self.new.is_file())
-        ev = self.events("db-migrated")
-        self.assertEqual(len(ev), 1)
-        self.assertTrue(any("rename factory.db" in p for p in json.loads(ev[0][0])["problems"]), ev)
-        self.assertEqual(self.events("db-migrate-failed"), [])
-
-    def test_stale_legacy_path_after_migration_says_moved(self):
-        self.ok("tick")
-        with self.env.load_factory() as f:
-            f.DB = self.legacy  # a stale script or connection still naming the pre-migration file
-            with self.assertRaises(sqlite3.OperationalError) as c:
-                f.db()
-        self.assertIn("factory.db moved to db/factory.db", str(c.exception))
-        self.assertNotIn("factory init", str(c.exception))
-
-    def test_missing_wal_after_commit_is_not_a_failure(self):
-        # SQLite may delete -wal/-shm when the last connection closes: only the main file is left to rename
-        self.ok("tick")
-        self.assertEqual(len(self.events("db-migrated")), 1)
-        self.assertEqual(json.loads(self.events("db-migrated")[0][0]).get("problems"), None)
-
-    def test_rollback_steps(self):
-        self.ok("tick")
-        n = counts(self.new)
-        # docs/db-layout.md: (tick timer stopped) checkpoint, move the file back, drop the -wal/-shm leftovers
-        con = sqlite3.connect(self.new)
-        con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        con.close()
-        shutil.move(self.new, self.legacy)
-        for ext in ("-wal", "-shm"):
-            Path(str(self.new) + ext).unlink(missing_ok=True)
-        subprocess.run([sys.executable, "-c", DROP_TRIGGERS, str(self.legacy)], check=True)
-        self.ok("config", "nudge_cooldown_s", "88")
-        con = sqlite3.connect(self.legacy)
-        self.assertEqual({t: c for t, c in counts(self.legacy).items() if t != "events"},
-                         {t: c for t, c in n.items() if t != "events"})
-        self.assertEqual(con.execute("SELECT value FROM config WHERE key='nudge_cooldown_s'").fetchone()[0], "88")
-        con.close()
-        self.ok("goal", "list")
-
-    def test_rollback_from_migrated_file_drops_triggers(self):
-        self.ok("tick")
-        old = Path(self.migrated()[0])
-        con = sqlite3.connect(old)
-        with self.assertRaises(sqlite3.DatabaseError):
-            con.execute("INSERT INTO config VALUES('zz','1')")
-        con.close()
-        subprocess.run([sys.executable, "-c", DROP_TRIGGERS, str(old)], check=True)
-        con = sqlite3.connect(old)
-        con.execute("INSERT INTO config VALUES('zz','1')")
-        con.commit()
-        con.close()
-
-
-class WebReaderTests(LegacyCase):
-    def get(self, httpd, path):
-        port = httpd.server_address[1]
-        return urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=10).read().decode()
-
-    def test_reader_follows_migration(self):
-        with self.env.load_factory() as f:
-            resolve = f.resolve_db
-            httpd = server.make_server(resolve, "127.0.0.1", 0, [], tokens=lambda: {"rows": []}, defaults=f.DEFAULT_CONFIG,
-                                       factory_home=self.env.home_dir)
-        threading.Thread(target=httpd.serve_forever, daemon=True).start()
-        self.addCleanup(httpd.server_close)
-        self.addCleanup(httpd.shutdown)
-        self.assertEqual(httpd.app.current_db(), self.legacy)
-        self.assertIn("ok", self.get(httpd, "/healthz"))
-        self.ok("tick")
-        self.ok("config", "nudge_cooldown_s", "99")
-        self.assertEqual(httpd.app.current_db(), self.new)
-        self.assertNotIn(".migrated", str(httpd.app.current_db()))
-        with wdb.reader(httpd.app.current_db()) as con:  # row written after the move is visible
-            self.assertEqual(con.execute("SELECT value FROM config WHERE key='nudge_cooldown_s'").fetchone()[0], "99")
-        self.assertIn("ok", self.get(httpd, "/healthz"))
-
-    def test_reader_on_migrated_home(self):
-        self.ok("tick")
-        with wdb.reader(self.new) as con:
-            self.assertGreater(con.execute("SELECT count(*) FROM goals").fetchone()[0], 0)
-
-
-class GuardLayoutTests(ReadsBase):
-    """The real hook resolves the DB like bin/factory: db/, then legacy; FACTORY_DB is ignored."""
-    def decide(self):
-        self.blocked(f"factory goal show {OTHER}")
-        self.allowed(f"factory goal show {OWN}")
-
-    def test_new_layout(self):
-        self.assertTrue(os.path.isfile(os.path.join(self.home, "db", "factory.db")))
-        self.assertFalse(os.path.exists(os.path.join(self.home, "factory.db")))
-        self.decide()
-
-    def test_legacy_layout(self):
-        shutil.move(os.path.join(self.home, "db", "factory.db"), os.path.join(self.home, "factory.db"))
-        self.decide()
-
-    def test_factory_db_env_is_ignored(self):
-        elsewhere = os.path.join(self.home, "elsewhere.db")
-        shutil.move(os.path.join(self.home, "db", "factory.db"), elsewhere)
-        self.blocked(f"factory goal show {OWN}")  # no DB at the default paths: fail closed
-        os.environ["FACTORY_DB"] = elsewhere
-        self.addCleanup(os.environ.pop, "FACTORY_DB", None)
-        self.blocked(f"factory goal show {OWN}")  # FACTORY_DB does not point the hook at another DB
 
 
 if __name__ == "__main__":

@@ -36,6 +36,17 @@ The boss is the one agent that holds the whole picture, so it keeps the 1M windo
 
 In the factory these values are in `roles/settings/<role>.json.in` (boss: `boss.json.in`), and `go/internal/kit/spend` tests that they match. Outside a factory, `hm-spend limits --apply` writes the worker values into `~/.claude/settings.json` and the boss values into a separate file. The boss then starts with `claude --settings <that file>`, which outranks the user file. A setting applies when a session starts; a running agent keeps its old window until it restarts.
 
+### Prompt cache lifetime
+
+Claude Code 2.1.331 has two settings for how long a prompt cache entry lives. Each is `"5m"` or `"1h"`:
+
+- `promptCacheTtl`: the main conversation.
+- `subagentPromptCacheTtl`: subagents and helpers.
+
+A cache write costs more than plain input: 1.25x the input price for a 5-minute entry, 2x for a 1-hour entry. Reads cost the same for both. A short session that uses its cache for minutes pays the 2x write price for nothing.
+
+The Option B task and judge settings (`roles/hivemill/*.json.in`) set both to `5m`. Keep `1h` for a long-lived session that idles more than 5 minutes between turns: there a 5-minute entry expires before the next turn and is written again each time. With `5m` the session pays 1.25x for the first write and 1.25x for each rewrite, 1.25 * (gaps + 1) in total, against 2x once for `1h`. One gap already gives 2.5x, so `1h` wins once a session has even one idle gap longer than 5 minutes within the hour.
+
 ## The rules
 
 They are in `roles/_common.md` for factory agents. For any other team, put them where every agent reads them (its `CLAUDE.md` or role prompts).
@@ -56,7 +67,7 @@ They are in `roles/_common.md` for factory agents. For any other team, put them 
 - findings with a fix: `fable`, `big-context`, `chatter`, `cache-writes`, `unpriced`;
 - a `By role:` table (role, sessions, requests, $, spawn $, polling $, work $, median start-up context).
 
-The role comes from the session's first user message, the factory kickoff "You are `<agent>`, the factory <role>.", matched against the known roles (boss, director, lead, pm, coder, qa, reviewer, judge, cleaner, staff-engineer, researcher, scout, retro, evaluator); no match gives `other`. A subagent transcript (`<session>/subagents/agent-*.jsonl`) takes its parent session's role, or `other` when the parent is not in the scan.
+The role comes from the session's first user message, the factory kickoff "You are `<agent>`, the factory <role>.", matched against the known roles (boss, director, lead, pm, coder, qa, reviewer, judge, cleaner, staff-engineer, researcher, scout, retro, evaluator, task, task-judge); no match gives `other`. A subagent transcript (`<session>/subagents/agent-*.jsonl`) takes its parent session's role, or `other` when the parent is not in the scan.
 
 Every request falls in exactly one cost bucket, and the three add up to the total:
 - **spawn**: the cache-write cost of a session's first request, its start-up context;
@@ -70,3 +81,57 @@ Every request falls in exactly one cost bucket, and the three add up to the tota
 Prices come from `go/internal/tokens/prices.go`, the same table as the factory's token view, `web/prices.py`. Fable 5.2 was missing from both until 2026-11-17, so the factory view showed its cost as "n/a".
 
 Building it until the kit release ships it (ADR 0007): `cd go && go build -o ~/.local/share/hivemill/bin/hm-spend ./cmd/hm-spend` with Go 1.27, or cross-build with `GOOS=darwin GOARCH=arm64`. The command reads only transcripts and settings files: no factory DB, no network.
+
+### Which tool calls the polling comes from
+
+`hivemill spend polling [--since D] [--top N] [--json]` takes the sessions of the runs that ended in the window (default 24h) and labels every polling request with the first tool call of its response: the tool name, and for Bash the program (`Bash gh`, `Bash git`), or `(no tool)` for a text-only answer. Sessions are those of the whole task, also from earlier runs of it. It prints count, $, share and the 3 most expensive sessions per label (`--top` rows, default 10, 0 = all). The obs Spend page has the same table; it reads transcripts of this machine only.
+
+These are model-priced estimates, not actual billing. A short response is not evidence that the work was wasteful; the first tool label describes the response rather than proving what caused its cost. Requests with unknown prices are counted explicitly and excluded from dollars. Corrupt or unreadable local transcripts produce an error instead of a partial-success report.
+
+The page keeps at most 16 filter results, scans one at a time without a queue, and refreshes after five minutes. Each scan has a five-minute cooperative deadline checked between reads, and each transcript line is bounded while reading. A page waits at most five seconds, then labels any previous result as an earlier read. A blocked filesystem read can outlast the cooperative deadline.
+
+For the `gh` part the runner writes `.hivemill/status.json` in the worktree when it blocks a stop or sends a session back: PR URL and state, head, mergeable, CI verdict, failed checks and gate problems. The message names the file, so one read replaces asking `gh` again. It is a snapshot of that moment, not a live feed. The writer reuses the gate's PR observation (including a failed read) and replaces the file atomically within the clone metadata directory.
+
+## Native cached goal totals
+
+`hivemill config goal_token_tally_s 600` enables a local-transcript scan at most
+once per interval during runner passes; the default `0` disables scanning.
+`hivemill goal tokens G-001` reads the last successful SQLite snapshot without
+opening transcripts. The timestamp is part of the output: a cached value is not
+necessarily current. A new goal or an uncomputed snapshot says `no tally yet`.
+
+The advisory tally is input + output + 5-minute and 1-hour cache writes. Cache
+reads are shown separately and excluded. Dollar figures are **model-priced
+estimates**, not actual billed spend; unpriced requests are reported separately.
+Native session-to-task ownership takes precedence over historical agent rows.
+Unambiguous historical session/goal links remain usable; conflicting links and
+unknown sessions are unattributed. Cursor goals retain their agent-hours notice.
+
+The scan includes locally available parent, subagent, and workflow transcripts.
+It does not prove that remote transcripts have synchronized. Missing registered
+native sessions, unreadable files, malformed records, cancellation, or ownership
+changes prevent replacement of the previous snapshot. Historical agents without
+local transcripts are outside this available-log scope. Scans check a two-minute
+context deadline between file reads and transcript lines; this is not an OS-level
+interrupt for a blocked filesystem read. Failed attempts also consume the interval,
+and failure events are emitted at most hourly. Tallying is advisory and does not
+stop dispatch. `hivemill goal edit G-001 --token-limit 1000000` sets an advisory limit (owner,
+boss, or director only; `0` clears it). After tallying, runner passes warn through
+the owner alert feed and configured notification channel when cached usage reaches
+80%. Cache reads do not count toward this threshold. Each goal/limit pair is
+warned once; a different limit enables a new warning. Cursor and completed goals
+are excluded. Delivery errors leave the warning retryable and emit at most one
+failure event per hour. A crash after delivery but before recording success may
+repeat a notification. Messages include the cache timestamp, never the goal title.
+Warnings also read an existing snapshot when scanning is disabled; disabling the
+limit suppresses them. Existing native USD caps still govern dispatch and run
+budgets; this advisory setting does not recreate the legacy coder/pm spawn gate.
+
+The 19 tests formerly in `tests/test_goal_tokens.py` are replaced by native goal
+limit, tally, warning, and CLI tests. Coverage retains the tally definition,
+unattributed usage, default-off behavior, cached reads, complete large-file reads,
+failure retention and throttling, attempt clock, missing/unknown/Cursor goals,
+limit authorization, threshold/deduplication, fixed warning text, and delivery
+retry. The old lead/director recipient topology, Python flag registry, and
+`web.tokens` rollup implementation assertions retire with that pipeline; native
+owner delivery and native config/counter assertions replace them.

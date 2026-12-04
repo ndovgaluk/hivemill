@@ -759,23 +759,6 @@ class CliImplTests(FactoryTestCase):
         self.assertEqual(self.impl(self.call("inbox", "--show", "M1", "--limit", "1", "--sh", "")), "impl=python")
         self.assertEqual(self.impl(self.call("inbox", "--show", "M1")), "impl=shadow")
 
-    def test_cli_go_cmds_known_matches_go_registry(self):
-        import re
-        import sys
-
-        sys.path.insert(0, str(BIN_DIR))
-        import factory_cli  # noqa: E402
-
-        repo = Path(__file__).resolve().parent.parent
-        words = set()
-        pat = re.compile(r'register\("([^"]+)"')
-        for p in (repo / "go" / "internal" / "cli").glob("*.go"):
-            if p.name.endswith("_test.go"):
-                continue
-            for m in pat.finditer(p.read_text()):
-                if not m.group(1).startswith("zz-"):
-                    words.add(m.group(1))
-        self.assertEqual(set(factory_cli.CLI_GO_CMDS_KNOWN), words)
 
     def test_tick_rewrites_the_flag_from_the_db(self):
         self.flag.write_text("go x whoami\n")

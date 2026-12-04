@@ -5,7 +5,7 @@
 //	ci-release-check --repo DIR [--require-no-python]        (python-under check only)
 //
 // Checks (one PASS/FAIL line each, all run): on-main, version, ci-green, notes, fresh-install-smoke, public-text,
-// tag-free, cursor-runtime. Exit 0 all pass (tag commands printed), 1 a check failed, 2 usage error or unresolvable
+// tag-free. Exit 0 all pass (tag commands printed), 1 a check failed, 2 usage error or unresolvable
 // SHA. Read-only: it never tags, pushes or creates a release; it only prints the commands for the owner.
 //
 // The v0.6.0 rule (G-048 SC2): no Python file under bin/, roles/hooks/, web/, scout/, retro/,
@@ -13,8 +13,8 @@
 // --require-no-python a non-zero count fails the gate (default off until the P7 stage removes the Python).
 //
 // --repo is OWNER/NAME as in the Python tool, or an existing directory: the checkout to inspect. With a directory
-// and no SHA only the python-under check runs. Until P5b/P7 the smoke, public-text and cursor-runtime checks still
-// run the Python tools of the checked-out tree through python3.
+// and no SHA only the python-under check runs. Smoke and public-text checks build the Go tools
+// from the inspected checkout; no legacy runtime is started.
 package releasecheck
 
 import (
@@ -42,30 +42,18 @@ import (
 var (
 	versionRe      = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	placeholderRe  = regexp.MustCompile(`TODO|TBD|FIXME|XXX|__[A-Z_]+__|<[a-z][a-z -]*>|<!--`)
-	smokeVersionRe = regexp.MustCompile(`^hivemill (\S+)(?:\s|$)`)
 	remoteRe       = regexp.MustCompile(`^(?:https://github\.com/|git@github\.com:)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$`)
 	shaRe          = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	slugRe         = regexp.MustCompile(`^[^/\s]+/[^/\s]+$`)
 	smokeWait      = 20 * time.Second
-	cursorPaths    = []string{"scout/cursor_harness.py", "roles/hooks/cursor-guard-adapter.py", "scout/agent_runtime.py"}
 	pythonRuleDirs = []string{"bin/", "roles/hooks/", "web/", "scout/", "retro/", "plugins/hivemill/scripts/"}
-	cursorSnippet  = `
-from scout.agent_runtime import parse_runtimes, resolve_runtime
-if resolve_runtime("pm", "") != "claude":
-    raise SystemExit("empty agent_runtimes: pm must resolve to claude")
-m = parse_runtimes("*=cursor")
-if m.get("coder") != "cursor":
-    raise SystemExit("*=cursor: coder must resolve to cursor")
-if resolve_runtime("evaluator", "*=cursor") != "claude":
-    raise SystemExit("*=cursor: evaluator must stay claude")
-`
-	errUsage = errors.New("usage")
+	errUsage       = errors.New("usage")
 )
 
 // RunFunc runs argv and returns (exit code, stdout, stderr). A missing program is 127, a timeout 124.
 type RunFunc func(argv []string, cwd string, env []string, timeout time.Duration) (int, string, string)
 
-// ProbeFunc starts argv (factory serve), waits for HTTP 200 on /, stops it.
+// ProbeFunc starts argv (hivemill obs), waits for HTTP 200 on /, stops it.
 type ProbeFunc func(argv []string, env []string, port int) (bool, string)
 
 // RunCmd is the real RunFunc.
@@ -109,7 +97,7 @@ func ServeProbe(argv []string, env []string, port int) (bool, string) {
 	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Env = env
 	if err := cmd.Start(); err != nil {
-		return false, fmt.Sprintf("cannot start factory serve: %v", err)
+		return false, fmt.Sprintf("cannot start hivemill obs: %v", err)
 	}
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
@@ -134,7 +122,7 @@ func ServeProbe(argv []string, env []string, port int) (bool, string) {
 				code = ee.ExitCode()
 			}
 			done <- err
-			return false, fmt.Sprintf("factory serve exited with %d", code)
+			return false, fmt.Sprintf("hivemill obs exited with %d", code)
 		default:
 		}
 		resp, err := client.Get(fmt.Sprintf("http://127.0.0.1:%d/", port))
@@ -155,7 +143,6 @@ type Gate struct {
 	Probe              ProbeFunc
 	Root               string
 	Env                []string
-	Python             string
 	tmp                string
 }
 
@@ -295,42 +282,55 @@ func (g *Gate) notes() (bool, string) {
 	return true, fmt.Sprintf("notes for %s complete, 0 placeholders", g.Version)
 }
 
-// smoke: fresh install from a detached checkout, isolated HOME and FACTORY_HOME under the temp dir.
-func (g *Gate) smoke() (bool, string) {
-	src := filepath.Join(g.tmp, "src")
-	home, fh, demo := filepath.Join(g.tmp, "home"), filepath.Join(g.tmp, "fh"), filepath.Join(g.tmp, "demo")
-	os.MkdirAll(home, 0o755)
-	os.MkdirAll(fh, 0o755)
-	env := append(g.envWithout("HOME", "FACTORY_HOME"), "HOME="+home, "FACTORY_HOME="+fh)
-	factory := []string{g.Python, filepath.Join(src, "bin", "factory")}
-	rc, out, err := g.Run(append(append([]string{}, factory...), "--version"), "", env, 0)
-	m := smokeVersionRe.FindStringSubmatch(out)
-	if rc != 0 || m == nil || m[1] != g.Version {
-		return false, fmt.Sprintf("factory --version printed %s (exit %d), want version exactly %s (%s). %s",
-			pyRepr(trim(out)), rc, pyRepr(g.Version), pyRepr("hivemill "+g.Version), trim(err))
-	}
-	rc, out, err = g.Run([]string{g.Python, filepath.Join(src, "ci", "demo_seed.py"), "--home", demo}, "", env, 0)
+// buildTool builds only the inspected checkout, with module writes disabled.
+func (g *Gate) buildTool(name string) (string, string) {
+	bin := filepath.Join(g.tmp, name)
+	env := append(g.envWithout("GOFLAGS", "GOWORK"), "GOFLAGS=", "GOWORK=off")
+	rc, out, err := g.Run([]string{"go", "build", "-mod=readonly", "-buildvcs=false", "-o", bin, "./cmd/" + name}, filepath.Join(g.tmp, "src", "go"), env, 5*time.Minute)
 	if rc != 0 {
-		t := trim(either(err, out))
-		if len(t) > 300 {
-			t = t[len(t)-300:]
-		}
-		return false, fmt.Sprintf("demo_seed.py exit %d: %s", rc, t)
+		return "", fmt.Sprintf("build %s exit %d: %s", name, rc, trim(either(err, out)))
 	}
-	port, perr := freePort()
-	if perr != nil {
-		return false, fmt.Sprintf("no free port: %v", perr)
+	return bin, ""
+}
+
+// smoke builds the current Go runner and initializes an isolated home without services.
+// The separate version gate verifies VERSION at the inspected candidate SHA.
+func (g *Gate) smoke() (bool, string) {
+	bin, why := g.buildTool("hivemill")
+	if why != "" {
+		return false, why
 	}
-	senv := append(g.envWithout("HOME", "FACTORY_HOME"), "HOME="+home, "FACTORY_HOME="+demo)
-	ok, detail := g.Probe(append(append([]string{}, factory...), "serve", "--bind", "127.0.0.1", "--port", fmt.Sprint(port)), senv, port)
+	home, fh := filepath.Join(g.tmp, "home"), filepath.Join(g.tmp, "fh")
+	if err := os.MkdirAll(home, 0700); err != nil {
+		return false, err.Error()
+	}
+	env := append(g.envWithout("HOME", "FACTORY_HOME", "FACTORY_AGENT", "FACTORY_ROLE", "XDG_CONFIG_HOME", "XDG_STATE_HOME"), "HOME="+home, "FACTORY_HOME="+fh)
+	rc, out, err := g.Run([]string{bin, "init", "--home", fh, "--no-service"}, "", env, 0)
+	if rc != 0 {
+		return false, fmt.Sprintf("hivemill init exit %d: %s", rc, trim(either(err, out)))
+	}
+	rc, out, err = g.Run([]string{bin, "obs", "--json"}, "", env, 0)
+	var summary map[string]any
+	if rc != 0 || json.Unmarshal([]byte(out), &summary) != nil || summary == nil {
+		return false, fmt.Sprintf("hivemill obs --json exit %d or invalid object: %s", rc, trim(either(err, out)))
+	}
+	port, e := freePort()
+	if e != nil {
+		return false, fmt.Sprintf("no free port: %v", e)
+	}
+	ok, detail := g.Probe([]string{bin, "obs", "--listen", "127.0.0.1", "--port", fmt.Sprint(port)}, env, port)
 	if !ok {
-		return false, "factory serve on the demo home: " + detail
+		return false, "hivemill obs on isolated home: " + detail
 	}
-	return true, fmt.Sprintf("factory --version, demo_seed.py and factory serve (%s) from a detached checkout", detail)
+	return true, "Go build, isolated hivemill init --no-service, obs JSON and obs HTTP (" + detail + ")"
 }
 
 func (g *Gate) publicText() (bool, string) {
 	src := filepath.Join(g.tmp, "src")
+	bin, why := g.buildTool("ci-public-text-guard")
+	if why != "" {
+		return false, why
+	}
 	notes := filepath.Join(src, "ci", "release-notes", g.Version+".md")
 	env := append([]string{}, g.Env...)
 	if g.envGet(termsEnv) == "" {
@@ -338,11 +338,11 @@ func (g *Gate) publicText() (bool, string) {
 			env = append(env, termsEnv+"="+terms)
 		}
 	}
-	rc, out, err := g.Run([]string{g.Python, filepath.Join(src, "ci", "public_text_guard.py"), "text", notes}, "", env, 0)
+	rc, out, err := g.Run([]string{bin, "text", notes}, "", env, 0)
 	if rc == 0 {
-		return true, fmt.Sprintf("public_text_guard.py text ci/release-notes/%s.md is clean", g.Version)
+		return true, fmt.Sprintf("ci-public-text-guard text ci/release-notes/%s.md is clean", g.Version)
 	}
-	why := "hits"
+	why = "hits"
 	if rc == 2 {
 		why = "owner terms not loaded, the guard fails closed"
 	}
@@ -350,7 +350,7 @@ func (g *Gate) publicText() (bool, string) {
 	if len(t) > 300 {
 		t = t[len(t)-300:]
 	}
-	return false, fmt.Sprintf("public_text_guard.py exit %d (%s): %s", rc, why, t)
+	return false, fmt.Sprintf("ci-public-text-guard exit %d (%s): %s", rc, why, t)
 }
 
 // termsEnv names the environment variable that points at the owner-terms file (the scanners read it).
@@ -392,43 +392,6 @@ func (g *Gate) tagFree() (bool, string) {
 	return true, tag + " is not on origin"
 }
 
-func (g *Gate) fileAtSHA(rel string) bool {
-	rc, _, _ := g.git("show", g.SHA+":"+rel)
-	return rc == 0
-}
-
-func (g *Gate) cursorRuntimeTree() string {
-	src := filepath.Join(g.tmp, "src")
-	if st, err := os.Stat(filepath.Join(src, "scout", "agent_runtime.py")); err == nil && st.Mode().IsRegular() {
-		return src
-	}
-	return g.Root
-}
-
-func (g *Gate) cursorRuntime() (bool, string) {
-	var missing []string
-	for _, p := range cursorPaths {
-		if !g.fileAtSHA(p) {
-			missing = append(missing, p)
-		}
-	}
-	if len(missing) > 0 {
-		return false, fmt.Sprintf("missing at %s: %s", short(g.SHA), strings.Join(missing, ", "))
-	}
-	tree := g.cursorRuntimeTree()
-	env := append(g.envWithout("PYTHONPATH"), "PYTHONPATH="+tree)
-	rc, out, err := g.Run([]string{g.Python, "-c", cursorSnippet}, tree, env, 60*time.Second)
-	if rc != 0 {
-		msg := fmt.Sprintf("exit %d", rc)
-		if t := trim(either(err, out)); t != "" {
-			lines := strings.Split(t, "\n")
-			msg = lines[len(lines)-1]
-		}
-		return false, "runtime resolve check failed: " + msg
-	}
-	return true, "cursor harness files present; pm/claude, coder/cursor, evaluator/claude resolve"
-}
-
 func (g *Gate) prepareCheckout() string {
 	src := filepath.Join(g.tmp, "src")
 	rc, _, err := g.Run([]string{"git", "clone", "--quiet", "--no-checkout", "--shared", g.Root, src}, "", nil, 0)
@@ -451,12 +414,12 @@ func (g *Gate) RunAll(out func(string)) bool {
 	g.tmp = tmp
 	defer os.RemoveAll(tmp)
 	broken := g.prepareCheckout()
-	needsSrc := map[string]bool{"notes": true, "fresh-install-smoke": true, "public-text": true, "cursor-runtime": true}
+	needsSrc := map[string]bool{"notes": true, "fresh-install-smoke": true, "public-text": true}
 	checks := []struct {
 		name string
 		fn   func() (bool, string)
 	}{{"on-main", g.onMain}, {"version", g.versionCheck}, {"ci-green", g.ciGreen}, {"notes", g.notes},
-		{"fresh-install-smoke", g.smoke}, {"public-text", g.publicText}, {"tag-free", g.tagFree}, {"cursor-runtime", g.cursorRuntime}}
+		{"fresh-install-smoke", g.smoke}, {"public-text", g.publicText}, {"tag-free", g.tagFree}}
 	all := true
 	for _, c := range checks {
 		ok, detail := false, broken
@@ -503,8 +466,10 @@ func (g *Gate) OwnerCommands() []string {
 	v := g.Version
 	var lines []string
 	if parts := strings.Split(v, "."); parts[2] == "0" {
-		lines = append(lines, fmt.Sprintf("Reminder: v%s is a MINOR (or MAJOR) release. Before tagging, the owner also runs the full fresh-box test:", v),
-			fmt.Sprintf("  cd %s && sudo python3 ci/freshbox_test.py --repo %s --ref %s", shellQuote(g.Root), shellQuote(g.originURL()), g.SHA))
+		lines = append(lines, fmt.Sprintf("Reminder: v%s is a MINOR (or MAJOR) release. Before tagging, the owner also runs the native fresh-box startup test:", v),
+			fmt.Sprintf("  cd %s && mkdir -p run && go -C go build -o ../run/ci-freshbox ./cmd/ci-freshbox", shellQuote(g.Root)),
+			fmt.Sprintf("  cd %s && sudo ./run/ci-freshbox --go-bin \"$(command -v go)\" --repo %s --ref %s", shellQuote(g.Root), shellQuote(g.originURL()), shellQuote(g.SHA)),
+			"Use a Go binary accessible to the disposable account. This verifies native startup and cleanup; it does not prove a task can merge.")
 	}
 	return append(lines, fmt.Sprintf("Release v%s is ready. Owner, run:", v),
 		"  git -C ~/factory fetch origin",
@@ -696,7 +661,7 @@ func Exec(argv []string, run RunFunc, probe ProbeFunc, env []string, stdout, std
 		slug = m[1] + "/" + m[2]
 	}
 	pyRC := python()
-	g := &Gate{SHA: full, Version: version, Repo: slug, Run: run, Probe: probe, Root: root, Env: env, Python: "python3"}
+	g := &Gate{SHA: full, Version: version, Repo: slug, Run: run, Probe: probe, Root: root, Env: env}
 	if !g.RunAll(out) || pyRC != 0 {
 		return 1
 	}

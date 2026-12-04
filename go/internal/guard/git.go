@@ -3,6 +3,7 @@ package guard
 import (
 	"errors"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -94,9 +95,12 @@ func inScratchpad(path string) bool {
 			return false
 		}
 	}
-	parts := strings.Split(path, "/")
-	return len(parts) >= 6 && parts[0] == "" && parts[1] == "tmp" && parts[2] == "claude-"+strconv.Itoa(os.Getuid()) &&
-		parts[4] == sid && parts[5] == "scratchpad" && parts[3] != "" && parts[3] != "." && parts[3] != ".."
+	// Callers canonicalize paths; /tmp may itself be a symlink (as on macOS).
+	base := pyRealpath("/tmp") + "/claude-" + strconv.Itoa(os.Getuid()) + "/"
+	rest, ok := strings.CutPrefix(path, base)
+	parts := strings.Split(rest, "/")
+	return ok && len(parts) >= 3 && parts[1] == sid && parts[2] == "scratchpad" &&
+		parts[0] != "" && parts[0] != "." && parts[0] != ".."
 }
 
 // dynamicDir is a port of Analyzer.dynamic_dir.
@@ -1230,7 +1234,7 @@ func gitPinAttachedC(o string) bool {
 // HEAD:factory/<own task id>`; the task id comes from FACTORY_AGENT (coder-t-NNNN). No other remote, URL, refspec,
 // force/--all/--mirror/--tags/--delete or option; no -c / --git-dir overrides; an unknown own task id refuses. The
 // own worktree is the one recorded for the task in the factory DB: with no DB file it cannot be resolved (refuse);
-// with one, the Python hook reads it.
+// with one, the guard export's task_worktrees row names it (no row: refuse).
 func (a *Analyzer) gitPushPin(rest []string) error {
 	if a.Role != "coder" {
 		return nil
@@ -1282,6 +1286,8 @@ func (a *Analyzer) gitPushPin(rest []string) error {
 	if ferr != nil {
 		return ferr
 	}
+	ownTask := task
+	task = pushTask(ownTask) // the branch of a re-filed task; the worktree below stays this task's own
 	ref := "HEAD:factory/" + task
 	pushOK := len(args) == 2 && args[1] == ref && (args[0] == "origin" || (fac != "" && normalizePushURL(args[0]) == normalizePushURL(fac)))
 	if !pushOK {
@@ -1295,12 +1301,12 @@ func (a *Analyzer) gitPushPin(rest []string) error {
 	}
 	// T-0743: the own worktree is the one recorded for this task in the factory DB (the guard export), not whatever
 	// dir the pane sits in; the hook cwd and any -C target must be inside / equal to it. Unresolvable -> refuse.
-	own, found, err := taskWorktree(task)
+	own, found, err := taskWorktree(ownTask)
 	if err != nil {
 		return err
 	}
 	if !found {
-		return blockf("git push: cannot resolve the worktree recorded for " + task + " in the factory DB; ask your lead")
+		return blockf("git push: cannot resolve the worktree recorded for " + ownTask + " in the factory DB; ask your lead")
 	}
 	cwd := pyRealpath(a.Cwd)
 	if cwd != own && !strings.HasPrefix(cwd, own+"/") {
@@ -1318,6 +1324,21 @@ func (a *Analyzer) gitPushPin(rest []string) error {
 		}
 	}
 	return nil
+}
+
+// PushTaskVar is set by the runner on the session of a re-filed task (`task add --refile-of`): that task continues the
+// old task's branch, so its one allowed push goes to factory/<that task>. Like FACTORY_AGENT it is read from the hook's
+// own environment, which a command cannot change, and workers may not assign it.
+const PushTaskVar = "FACTORY_PUSH_TASK"
+
+var rePushTask = regexp.MustCompile(`^t-[0-9]+$`)
+
+// pushTask is the task whose branch the pane of task `own` pushes.
+func pushTask(own string) string {
+	if v := os.Getenv(PushTaskVar); rePushTask.MatchString(v) {
+		return v
+	}
+	return own
 }
 
 // coderTask is re.fullmatch(r"(?:claude-|cursor-)?coder-(t-\d+)(?:-a\d+)?", agent): the task id part.

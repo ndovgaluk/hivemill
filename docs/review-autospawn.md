@@ -90,9 +90,23 @@ starting or live, the re-run pass does not look at the task, so the replacement 
 
 ## Judge autospawn needs both verdicts on the current head; wait events (T-1098)
 
-- `judge_autospawn_tick` starts a judge only when the latest reviewer PASS and the latest QA PASS are each recorded on the PR's current head, or carry to it by the T-0095 rule (pure `origin/main` merges), the same test the merge gate applies. One verdict still on an older head (the other role is running on the new head) or an unverifiable carry starts no judge; the tick logs one `judge-autospawn-wait` event per task and reason and tries again next tick. Local-gate projects (`gate_cmd`) are not checked.
+- `judge_autospawn_tick` starts a judge only when the latest reviewer PASS and the latest QA PASS are each recorded on the PR's current head, or carry to it by the T-0095 rule (pure `origin/main` merges, or the T-1611 fix carry), the same test the merge gate applies. One verdict still on an older head (the other role is running on the new head) or an unverifiable carry starts no judge; the tick logs one `judge-autospawn-wait` event per task and reason and tries again next tick. Local-gate projects (`gate_cmd`) are not checked.
 - The first-round review pass used to skip silently while CI was not green under `coder_ci_handoff`, a coder agent of the task was live, or `gate()` was closed. It now logs one `review-autospawn-wait` event per task, head and kind (`ci`, `coder`, `gate`) per hour, with the reason. Behaviour is unchanged: it still retries each tick. The re-run pass (a task with an earlier round, new head) logs the same events for `ci`, `coder`, `verdict` and `gate`. A hung or missing `gh` (timeout, OSError) in the judge carry check counts as unverifiable: that task gets no judge, later candidates still do.
+
+## Single-role rerun after a FAIL (T-1611)
+
+With config `fix_carry` on (default), the re-run pass starts only the failed role when a head follows a round in which one role FAILed and the other PASSed, and the other role's PASS at X would carry to the new head Y (conditions 1 and 3 to 7 of "Fix carry" in [verdict-carry-over.md](verdict-carry-over.md): small, non-sensitive, no test removed, a clean path of pure main merges and non-merge commits). Only the failed role gets an agent (`<role>-<task>-<sha8>`); its brief names X and Y: "Re-check your failed findings and review the delta `git diff <X>..<Y>` (literal shas); your PASS is for the whole PR at <Y>; the other role's PASS at <X> will carry." The `review-autospawn` event carries `"fix_carry": true`. A head with only the failed role started raises no `review-no-verdict` for the other role. If the failed role FAILs again, the next head is evaluated the same way (the line limit is cumulative from X).
+
+When the conditions do not hold (fix too large, sensitive path, test removed, both roles failed, any git or gh error, `fix_carry off`) the pass starts reviewer + qa as before. If the failed role already has a PASS on Y but the carry is refused later (for example the head grew), the next tick starts the role that is still missing. When the carry holds and the failed role has passed on Y, the tick starts nothing: the judge decides.
 
 ## Dependencies, blocked tasks and covered judges (T-1323)
 
 The tick starts no reviewer, qa or judge for a task whose `depends_on` lists a task that is neither `done` nor `cancelled` (T-1692: a cancelled dependency will never finish, so it counts like done and does not block review forever; a blocked task is never an in_review candidate, so there is no separate blocked check). `judge_autospawn_candidates` is read-only; `judge_autospawn_tick` logs the skip events. It logs one `review-autospawn-skip` (or `judge-autospawn-skip`) task event per task and reason per day, naming the dependency. A done or missing dependency never blocks. Judge autospawn also skips a task when a live, starting or queued judge (a train judge included) already names its id in its agent name.
+
+## Review on push when the project has a gate_cmd (T-1828, M41466)
+
+When the task's project has a non-empty `projects.gate_cmd` (local gate mode, docs/local-gate.md), the tick starts reviewer and QA as
+soon as the PR head is pushed and no coder of the task is queued, starting or live (and prcheck is ok). It does not wait for GitHub
+checks: neither the first-round pass under `coder_ci_handoff` (it used to log a `ci` wait) nor the new-head re-run pass requires green
+CI there. The test signal is the local gate run of the exact head (docs/local-gate.md, "Gate on push"). With an empty `gate_cmd`
+nothing changes: the `ci` wait stays.

@@ -49,11 +49,12 @@ func TestUsageErrorsExitTwoAndNeverEchoValues(t *testing.T) {
 		{"--dry-run", "--project-id", "p"},
 		{"--dry-run", "--project-repo", "/x"},
 		{"--dry-run", "--project-name", "n"},
-		{"--dry-run", "--factory-url", "http://x"},
+		{"--dry-run", "--factory", "http://x"},
 		{"--check", "--herdr-app"},
-		{"--dry-run", "--herdr-app", "--orgs", "bogus"},
-		{"--dry-run", "--herdr-app", "--factory-url", "ftp://x"},
-		{"--dry-run", "--herdr-app", "--factory-machine", "bad name"},
+		{"--dry-run", "--herdr-app", "--factory", "ftp://x"},
+		{"--dry-run", "--herdr-app", "--factory", "=http://x"},
+		{"--dry-run", "--herdr-app", "--factory", "Name=not a url"},
+		{"--dry-run", "--herdr-app", "--factory-url", "http://x"}, // the old dashboard's flag
 		{"--dry-run", "extra"},
 		{"--dry-run", "--yes=1"},
 		{"--dry-run", "--project-id"},
@@ -75,7 +76,7 @@ func TestValidArgumentsAreAccepted(t *testing.T) {
 		{"--check"},
 		{"--dry-run", "--ref=v0.4.0", "--port", "9000", "--max-agents", "3", "--project-id", "p", "--project-repo", "/x",
 			"--project-name", "n", "--project-gh", "a/b", "--no-systemd", "--linger", "--no-scout", "--resume"},
-		{"--dry-run", "--herdr-app", "--factory-machine", "", "--orgs", "claude,cursor", "--factory-url", "http://127.0.0.1:1"},
+		{"--dry-run", "--herdr-app", "--factory", "Workshop=http://127.0.0.1:1", "--factory=http://127.0.0.1:2", "--factory=Pilot=http://127.0.0.1:3/"},
 	}
 	for _, argv := range cases {
 		if _, err := ParseArgs(argv); err != nil {
@@ -160,14 +161,33 @@ func TestVersionAndPythonRegexAreUnicode(t *testing.T) {
 	}
 }
 
-func TestHTTPURLRegexpMatchesPython(t *testing.T) {
-	// Python: re.match(r"^https?://[^\s]+$", s): "$" also matches before a final newline, \s covers NBSP and \v.
+func TestFactoryURLRegexpMatchesPython(t *testing.T) {
+	// Python: re.match(r"^https?://[^\s=]+$", s): "$" also matches before a final newline, \s covers NBSP and \v.
 	for s, want := range map[string]bool{
-		"http://x": true, "https://x/y?z=1": true, "http://x\n": true,
+		"http://x": true, "https://x/y?z": true, "https://x/y?z=1": false, "http://x\n": true,
 		"http://x y": false, "http://x y": false, "http://x\vy": false, "ftp://x": false, "http://": false,
 	} {
-		if got := httpURLRe.MatchString(s); got != want {
+		if got := factoryURLRe.MatchString(s); got != want {
 			t.Errorf("%q: %v, want %v", s, got, want)
+		}
+	}
+}
+
+func TestParseFactory(t *testing.T) {
+	for spec, want := range map[string][3]string{
+		"http://h:7461":           {"", "http://h:7461", "ok"},
+		"http://h:7461//":         {"", "http://h:7461", "ok"},
+		"Workshop=http://h:7461/": {"Workshop", "http://h:7461", "ok"},
+		" My box =https://h":      {"My box", "https://h", "ok"},
+		"=http://h":               {},
+		"Name=ftp://h":            {},
+		"Name=not a url":          {},
+		"http://h/?a=b":           {},
+		"":                        {},
+	} {
+		label, url, ok := parseFactory(spec)
+		if got := [3]string{label, url, map[bool]string{true: "ok"}[ok]}; got != want {
+			t.Errorf("%q: %v, want %v", spec, got, want)
 		}
 	}
 }
@@ -212,7 +232,7 @@ func TestCheckAllPresentExitsZero(t *testing.T) {
 	if rc != 0 {
 		t.Fatalf("rc=%d out=%s", rc, out)
 	}
-	for _, want := range []string{"ok python3>=3.11 Python 3.13.5", "ok git ", "ok gh-auth logged in", "ok systemd-user", "ok ram 16.0 GiB", "ok cpu 8 CPU\n", "suggested-max-agents 6"} {
+	for _, want := range []string{"ok git ", "ok gh-auth logged in", "ok systemd-user", "ok ram 16.0 GiB", "ok cpu 8 CPU\n", "suggested-max-agents 6"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in\n%s", want, out)
 		}
@@ -221,7 +241,7 @@ func TestCheckAllPresentExitsZero(t *testing.T) {
 
 func TestCheckMissingExitsThree(t *testing.T) {
 	f := newFake(t)
-	f.tools = map[string]bool{"git": true}
+	f.tools = map[string]bool{"git": true, "go": true}
 	f.systemd = false
 	f.mem, f.cpus = 1.5, 1
 	rc, out, _ := runMain(t, f, "--check")
@@ -261,19 +281,7 @@ func TestRefusals(t *testing.T) {
 		f := newFake(t)
 		f.tools = map[string]bool{}
 		rc, out, _ := runMain(t, f, "--dry-run")
-		if rc != 3 || !strings.Contains(out, "missing: git") || !strings.Contains(out, "sudo apt-get install -y git python3") {
-			t.Errorf("rc=%d out=%s", rc, out)
-		}
-	})
-	t.Run("old python", func(t *testing.T) {
-		f := newFake(t)
-		f.rules = func(a []string) (int, string, bool) {
-			if a[0] == "python3" {
-				return 0, "Python 3.9.1\n", true
-			}
-			return 0, "", false
-		}
-		if rc, out, _ := runMain(t, f, "--dry-run"); rc != 3 || !strings.Contains(out, "python3 3.11 or newer") {
+		if rc != 3 || !strings.Contains(out, "missing: git") || !strings.Contains(out, "sudo apt-get install -y git") {
 			t.Errorf("rc=%d out=%s", rc, out)
 		}
 	})
@@ -330,7 +338,7 @@ func TestRefusals(t *testing.T) {
 
 func TestDryRunPrintsPlanAndChangesNothing(t *testing.T) {
 	f := newFake(t)
-	f.tools = map[string]bool{"git": true, "python3": true}
+	f.tools = map[string]bool{"git": true, "python3": true, "go": true}
 	rc, out, _ := runMain(t, f, "--dry-run", "--no-systemd", "--port", "9000", "--max-agents", "3", "--no-scout",
 		"--project-id", "p", "--project-repo", "/x", "--project-gh", "a/b")
 	if rc != 0 {
@@ -338,7 +346,7 @@ func TestDryRunPrintsPlanAndChangesNothing(t *testing.T) {
 	}
 	home := f.HomeDir
 	for _, want := range []string{
-		"[plan] 1 prereqs\n", "[plan] 10 smoke\n",
+		"[plan] 1 prereqs\n", "[plan] 7 smoke\n",
 		"    download " + HerdrAssets["x86_64"].URL + " -> <tmpdir>/herdr, then verify size 30285672 and sha256 14d9e8bc",
 		"    install it as " + home + "/.local/bin/herdr\n",
 		"    extract gh_2.103.3_linux_amd64/bin/gh from the tarball and install it as " + home + "/.local/bin/gh\n",
@@ -347,18 +355,16 @@ func TestDryRunPrintsPlanAndChangesNothing(t *testing.T) {
 		"    $ git clone -- " + testRepo + " " + home + "/factory.installing\n",
 		"    $ git -C " + home + "/factory.installing checkout --detach refs/tags/v0.10.0\n",
 		"    $ mv " + home + "/factory.installing " + home + "/factory\n",
-		"    $ " + home + "/.local/bin/factory config serve_bind 127.0.0.1\n",
-		"    $ " + home + "/.local/bin/factory config serve_port 9000\n",
-		"    $ " + home + "/.local/bin/factory config max_live_agents 3\n",
-		"    $ " + home + "/.local/bin/factory config scout_enabled 0\n",
-		"    $ " + home + "/.local/bin/factory project add p --name p --repo /x --gh a/b\n",
-		"    $ (background) herdr server\n",
-		"WARNING: no tick timer",
-		"GET http://127.0.0.1:9000/ and /goals",
+		"run `hivemill daemon`",
 		"plan only: nothing was changed\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("plan lacks %q\n%s", want, out)
+		}
+	}
+	for _, gone := range []string{"factory init", "factory config", "factory project", "factory agents", "GET http://"} {
+		if strings.Contains(out, gone) {
+			t.Errorf("plan still names %q\n%s", gone, out)
 		}
 	}
 	if strings.Contains(out, "RESULT") {
@@ -378,7 +384,7 @@ func TestDryRunPinnedRefAndSystemd(t *testing.T) {
 	if rc != 0 {
 		t.Fatalf("rc=%d\n%s", rc, out)
 	}
-	for _, want := range []string{"fetch origin -- abc123", "checkout --detach FETCH_HEAD", "$ bash " + f.HomeDir + "/factory/systemd/install.sh --with-serve", "$ loginctl enable-linger", "$ systemctl --user start herdr-server.service factory-tick.timer factory-serve.service factory-up.service"} {
+	for _, want := range []string{"fetch origin -- abc123", "checkout --detach FETCH_HEAD", "copy " + f.HomeDir + "/factory/systemd/hivemill.service -> ", "$ loginctl enable-linger", "$ systemctl --user daemon-reload", "$ systemctl --user enable --now hivemill.service hivemill-obs.service hivemill-digest.timer hivemill-health.timer"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("plan lacks %q\n%s", want, out)
 		}
@@ -388,6 +394,103 @@ func TestDryRunPinnedRefAndSystemd(t *testing.T) {
 			t.Error("a pinned ref needs no ls-remote")
 		}
 	}
+}
+
+// ---------------------------------------------------------------------------------------------- systemd units
+
+var wantUnits = []string{"hivemill.service", "hivemill-obs.service", "hivemill-digest.service", "hivemill-digest.timer",
+	"hivemill-health.service", "hivemill-health.timer"}
+
+// repoUnit is the content of a unit file of the repo's systemd folder.
+func repoUnit(t *testing.T, name string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("../../../systemd", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// unitsFake is a Linux fake host whose clone holds the repo's unit files.
+func unitsFake(t *testing.T) *fakeHost {
+	t.Helper()
+	f := newFake(t)
+	dst := filepath.Join(f.HomeDir, "factory", "systemd")
+	mustMkdir(t, dst)
+	for _, u := range wantUnits {
+		mustWrite(t, filepath.Join(dst, u), repoUnit(t, u))
+	}
+	return f
+}
+
+func TestInstallSystemdUnits(t *testing.T) {
+	services := func(t *testing.T, f *fakeHost, a *Args) string {
+		t.Helper()
+		var out strings.Builder
+		if _, err := stepServices(NewCtx(f, a, &out, false)); err != nil {
+			t.Fatalf("services: %v\n%s", err, out.String())
+		}
+		return out.String()
+	}
+	t.Run("written", func(t *testing.T) {
+		f := unitsFake(t)
+		dir := filepath.Join(f.HomeDir, ".config", "systemd", "user")
+		// a link from an earlier install must be replaced, not written through
+		mustMkdir(t, dir)
+		other := filepath.Join(f.HomeDir, "other")
+		mustWrite(t, other, "untouched")
+		if err := os.Symlink(other, filepath.Join(dir, "hivemill.service")); err != nil {
+			t.Fatal(err)
+		}
+		services(t, f, &Args{})
+		for _, u := range wantUnits {
+			p := filepath.Join(dir, u)
+			got, err := os.ReadFile(p)
+			if err != nil || string(got) != repoUnit(t, u) {
+				t.Errorf("%s = %q, %v; want the repo content", u, got, err)
+			}
+			if st, err := os.Lstat(p); err != nil || !st.Mode().IsRegular() {
+				t.Errorf("%s is not a regular file: %v", u, err)
+			}
+		}
+		if got, err := os.ReadFile(other); err != nil || string(got) != "untouched" {
+			t.Errorf("link target = %q, %v", got, err)
+		}
+		if ents, err := os.ReadDir(dir); err != nil || len(ents) != len(wantUnits) {
+			t.Errorf("unit dir holds %v, %v", ents, err)
+		}
+	})
+	t.Run("order", func(t *testing.T) {
+		f := unitsFake(t)
+		xdg := filepath.Join(f.HomeDir, "xdg")
+		f.Env["XDG_CONFIG_HOME"] = xdg
+		services(t, f, &Args{})
+		var got []string
+		for _, c := range f.calls {
+			got = append(got, strings.Join(c, " "))
+		}
+		want := []string{"systemctl --user daemon-reload",
+			"systemctl --user enable --now hivemill.service hivemill-obs.service hivemill-digest.timer hivemill-health.timer"}
+		if strings.Join(got, "\n") != strings.Join(want, "\n") {
+			t.Errorf("calls = %q, want %q", got, want)
+		}
+		if _, err := os.Stat(filepath.Join(xdg, "systemd", "user", "hivemill.service")); err != nil {
+			t.Errorf("XDG_CONFIG_HOME ignored: %v", err)
+		}
+	})
+	t.Run("nosystemd", func(t *testing.T) {
+		f := unitsFake(t)
+		out := services(t, f, &Args{NoSystemd: true})
+		if _, err := os.Stat(filepath.Join(f.HomeDir, ".config")); !os.IsNotExist(err) {
+			t.Errorf("--no-systemd wrote under .config: %v", err)
+		}
+		if len(f.calls) != 0 || len(f.popens) != 0 {
+			t.Errorf("--no-systemd ran calls=%v popens=%v", f.calls, f.popens)
+		}
+		if !strings.Contains(out, "`hivemill daemon`") {
+			t.Errorf("no hint to run the daemon:\n%s", out)
+		}
+	})
 }
 
 // ---------------------------------------------------------------------------------------------- a real run
@@ -403,41 +506,20 @@ func TestYesRunPasses(t *testing.T) {
 	if last := lines[len(lines)-1]; last != "RESULT PASS url=http://127.0.0.1:9100/ version=0.4.0" {
 		t.Errorf("last line = %q", last)
 	}
-	for _, want := range []string{"[ok] 4 clone: cloned " + testRepo + " at v0.10.0", "[ok] 10 smoke: version 0.4.0; boss live, director live; UI answers 200", "[ok] 8 project: project p added"} {
+	for _, want := range []string{"[ok] 4 clone: cloned " + testRepo + " at v0.10.0", "[ok] 7 smoke: hivemill runs, no database yet (run `hivemill init`); version 0.4.0"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q\n%s", want, out)
 		}
 	}
-	link := filepath.Join(f.HomeDir, ".local", "bin", "factory")
-	if tgt, err := os.Readlink(link); err != nil || tgt != filepath.Join(f.HomeDir, "factory", "bin", "factory") {
+	link := filepath.Join(f.HomeDir, ".local", "bin", "hivemill")
+	if tgt, err := os.Readlink(link); err != nil || tgt != filepath.Join(f.HomeDir, "factory", "bin", "hivemill") {
 		t.Errorf("link = %q, %v", tgt, err)
 	}
 	if _, err := os.Stat(filepath.Join(f.HomeDir, "factory")); err != nil {
 		t.Errorf("clone not moved into place: %v", err)
 	}
-	if len(f.popens) != 2 {
-		t.Errorf("popens = %v, want herdr server and factory serve", f.popens)
-	}
-	if !f.mutated("config serve_port 9100") || f.mutated("config max_live_agents") {
-		t.Errorf("config calls wrong: %v", f.muts)
-	}
-}
-
-func TestYesRunFailsWhenInitIsSilent(t *testing.T) {
-	f := newFake(t)
-	f.login(t)
-	f.rules = func(a []string) (int, string, bool) {
-		if len(a) == 2 && a[1] == "init" {
-			return 0, "nothing\n", true
-		}
-		return 0, "", false
-	}
-	rc, out, _ := runMain(t, f, "--yes", "--no-systemd")
-	if rc != 1 || !strings.Contains(out, "RESULT FAIL step=init") || !strings.Contains(out, "did not print an `initialised` line") {
-		t.Errorf("rc=%d\n%s", rc, out)
-	}
-	if _, err := os.Stat(filepath.Join(f.HomeDir, "factory.installing")); err == nil {
-		t.Error("the temp clone was left behind")
+	if len(f.popens) != 0 {
+		t.Errorf("popens = %v, want none", f.popens)
 	}
 }
 
@@ -456,60 +538,55 @@ func TestStepFailureRedactsTail(t *testing.T) {
 	}
 }
 
-func TestSmokeFailsWhenAgentsNeverLive(t *testing.T) {
-	f := newFake(t)
-	f.login(t)
-	f.rules = func(a []string) (int, string, bool) {
-		if len(a) == 2 && a[1] == "agents" {
-			return 0, "NAME ORG ROLE STATUS\nboss claude boss stopped\n", true
+// A full --yes run, with every option the removed steps read, never starts or names the old chain.
+func TestInstallNoFactoryChain(t *testing.T) {
+	linux := unitsFake(t)
+	linux.login(t)
+	mustMkdir(t, filepath.Join(linux.HomeDir, "factory", "db"))
+	mustWrite(t, filepath.Join(linux.HomeDir, "factory", "db", "factory.db"), "x")
+	oldUnit := regexp.MustCompile(`factory-|herdr-server|hivemill\.(tick|serve|up)\b`)
+	for _, f := range []*fakeHost{linux, darwinWithTemplates(t)} {
+		delete(f.tools, "python3")
+		previousRules := f.rules
+		f.rules = func(a []string) (int, string, bool) {
+			if a[0] == "python3" {
+				t.Fatalf("native install invoked Python: %v", a)
+			}
+			if previousRules != nil {
+				return previousRules(a)
+			}
+			return 0, "", false
 		}
-		return 0, "", false
-	}
-	rc, out, _ := runMain(t, f, "--yes", "--no-systemd")
-	if rc != 1 || !strings.Contains(out, "RESULT FAIL step=smoke") || !strings.Contains(out, "not live or queued after 60 s") {
-		t.Errorf("rc=%d\n%s", rc, out)
-	}
-	n := 0
-	for _, c := range f.calls {
-		if len(c) == 2 && c[1] == "agents" {
-			n++
+		rc, out, _ := runMain(t, f, "--resume", "--yes", "--with-serve", "--port", "9100", "--max-agents", "3", "--no-scout",
+			"--project-id", "p", "--project-repo", "/x")
+		if rc != 0 || !strings.Contains(out, "RESULT PASS") {
+			t.Fatalf("%s: rc=%d\n%s", f.GOOS(), rc, out)
 		}
-	}
-	if n != 30 {
-		t.Errorf("polled %d times, want 30", n)
-	}
-}
-
-func TestSmokeFailsWhenUIIsDown(t *testing.T) {
-	f := newFake(t)
-	f.login(t)
-	f.httpRC["http://127.0.0.1:8765/goals"] = 500
-	rc, out, _ := runMain(t, f, "--yes", "--no-systemd")
-	if rc != 1 || !strings.Contains(out, "GET http://127.0.0.1:8765/goals answered 500, expected 200") {
-		t.Errorf("rc=%d\n%s", rc, out)
-	}
-}
-
-func TestResumeKeepsServeBindAndPort(t *testing.T) {
-	f := newFake(t)
-	f.login(t)
-	mustMkdir(t, filepath.Join(f.HomeDir, "factory", "db"))
-	mustWrite(t, filepath.Join(f.HomeDir, "factory", "db", "factory.db"), "x")
-	f.rules = func(a []string) (int, string, bool) {
-		if len(a) == 3 && a[1] == "config" && a[2] == "serve_bind" {
-			return 0, "192.0.2.7\n", true
+		for _, c := range f.calls {
+			if filepath.Base(c[0]) == "factory" && len(c) > 1 {
+				switch c[1] {
+				case "init", "config", "project", "up", "agents":
+					t.Errorf("%s: ran %q", f.GOOS(), c)
+				}
+			}
+			if line := strings.Join(c, " "); oldUnit.MatchString(line) {
+				t.Errorf("%s: names an old unit: %q", f.GOOS(), line)
+			}
 		}
-		if len(a) == 3 && a[1] == "config" && a[2] == "serve_port" {
-			return 0, "9444\n", true
+		if len(f.popens) != 0 {
+			t.Errorf("%s: popens = %v, want none", f.GOOS(), f.popens)
 		}
-		return 0, "", false
-	}
-	rc, out, _ := runMain(t, f, "--yes", "--no-systemd", "--resume")
-	if rc != 0 || !strings.Contains(out, "--resume: serve_bind is already '192.0.2.7', kept") || !strings.Contains(out, "http://127.0.0.1:9444/") {
-		t.Errorf("rc=%d\n%s", rc, out)
-	}
-	if f.mutated("config serve_bind") {
-		t.Error("serve_bind was overwritten")
+		for _, dir := range []string{filepath.Join(f.HomeDir, ".config", "systemd", "user"), filepath.Join(f.HomeDir, "Library", "LaunchAgents")} {
+			ents, err := os.ReadDir(dir)
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			for _, e := range ents {
+				if oldUnit.MatchString(e.Name()) {
+					t.Errorf("%s: wrote %s", f.GOOS(), e.Name())
+				}
+			}
+		}
 	}
 }
 
@@ -536,7 +613,7 @@ func TestFetchVerifiedRefusesWrongSizeAndHash(t *testing.T) {
 func TestToolsAreInstalledOnlyWhenVerified(t *testing.T) {
 	f := newFake(t)
 	f.login(t)
-	f.tools = map[string]bool{"git": true, "python3": true, "claude": true}
+	f.tools = map[string]bool{"git": true, "hc": true, "python3": true, "claude": true, "go": true}
 	f.assets[HerdrAssets["x86_64"].URL] = []byte("tampered")
 	rc, out, _ := runMain(t, f, "--yes", "--no-systemd")
 	if rc != 1 || !strings.Contains(out, "RESULT FAIL step=tools") || !strings.Contains(out, "size mismatch") {
@@ -548,6 +625,26 @@ func TestToolsAreInstalledOnlyWhenVerified(t *testing.T) {
 }
 
 func TestPinnedTablesMatchTheReference(t *testing.T) {
+	// The merged-tree Go proof may contain go/ alone. Pin validation still
+	// runs there; documentation consistency additionally runs in a full checkout.
+	doc, err := os.ReadFile(filepath.Join("..", "..", "..", "docs", "SETUP.md"))
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	if err == nil {
+		for _, text := range []string{HerdrAssets["x86_64"].SHA256, HerdrAssets["aarch64"].SHA256, "/" + herdrVersion + "/"} {
+			if !bytes.Contains(doc, []byte(text)) {
+				t.Fatalf("setup documentation missing current pin %q", text)
+			}
+		}
+	} else {
+		// In a full source checkout, deletion of the document is itself a failure.
+		if _, sourceErr := os.Stat(filepath.Join("..", "..", "..", "plugins", "hivemill", "scripts", "install.sh")); sourceErr == nil || !os.IsNotExist(sourceErr) {
+			t.Fatal("setup documentation missing from source checkout")
+		}
+		t.Log("Go-only checkout: validating compiled pins; setup document unavailable")
+	}
+
 	want := map[string]string{
 		"x86_64":  "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d",
 		"aarch64": "17d7536f2da50859523680ef279dffcac8e4a235f4e46fe8da6c2ec44141897c",
@@ -564,6 +661,36 @@ func TestPinnedTablesMatchTheReference(t *testing.T) {
 		if len(as.SHA256) != 64 || as.Size <= 0 || !strings.HasPrefix(as.URL, "https://") {
 			t.Errorf("bad pin %+v", as)
 		}
+	}
+}
+
+// The installer never elevates, never binds wide and never takes a token as an argument.
+func TestSourceHasNoElevationWideBindOrTokenFlag(t *testing.T) {
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sudo []string
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := string(b)
+		if strings.Contains(src, "0.0.0."+"0") || regexp.MustCompile(`--(gh-)?token\b`).MatchString(src) {
+			t.Errorf("%s: wide bind or token flag", f)
+		}
+		for _, ln := range strings.Split(src, "\n") {
+			if regexp.MustCompile(`\bsudo\b`).MatchString(ln) {
+				sudo = append(sudo, strings.TrimSpace(ln))
+			}
+		}
+	}
+	if len(sudo) != 1 || !strings.HasPrefix(sudo[0], "aptHint ") {
+		t.Errorf("sudo only in the apt hint: %q", sudo)
 	}
 }
 
@@ -681,7 +808,7 @@ func TestDarwinCheck(t *testing.T) {
 	if rc != 0 {
 		t.Fatalf("rc=%d\n%s", rc, out)
 	}
-	for _, want := range []string{"ok python3>=3.11 ", "ok git ", "ok ram 16.0 GiB", "boot units: launchd step not available yet (G-049 M2)\n"} {
+	for _, want := range []string{"ok git ", "ok ram 16.0 GiB", darwinBootNote + "\n"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("check lacks %q\n%s", want, out)
 		}
@@ -709,7 +836,7 @@ func TestDarwinCheckRAMReadFailureFails(t *testing.T) {
 
 func TestDarwinDryRun(t *testing.T) {
 	f := newDarwin(t)
-	f.tools = map[string]bool{"git": true, "python3": true}
+	f.tools = map[string]bool{"git": true, "python3": true, "go": true}
 	rc, out, _ := runMain(t, f, "--dry-run", "--linger")
 	if rc != 0 {
 		t.Fatalf("rc=%d\n%s", rc, out)
@@ -719,7 +846,7 @@ func TestDarwinDryRun(t *testing.T) {
 		"herdr-macos-aarch64",
 		"    download " + GHAssets["darwin/aarch64"].URL + " -> <tmpdir>/gh.zip, then verify size",
 		"    extract gh_2.103.3_macOS_arm64/bin/gh from the zip and install it as " + f.HomeDir + "/.local/bin/gh\n",
-		"boot units: launchd step not available yet (G-049 M2)",
+		"launchctl bootstrap gui/1000 ",
 		"--linger: not applicable on macOS (launchd user agents run while you are logged in)",
 		"plan only: nothing was changed\n",
 	} {
@@ -734,7 +861,7 @@ func TestDarwinDryRun(t *testing.T) {
 
 func TestDarwinMissingGitHintsXcode(t *testing.T) {
 	f := newDarwin(t)
-	f.tools = map[string]bool{"python3": true}
+	f.tools = map[string]bool{"python3": true, "go": true}
 	rc, out, errw := runMain(t, f, "--dry-run")
 	if rc != 3 || !strings.Contains(out+errw, "xcode-select --install") || strings.Contains(out+errw, "apt-get") {
 		t.Errorf("rc=%d\n%s%s", rc, out, errw)
@@ -744,7 +871,7 @@ func TestDarwinMissingGitHintsXcode(t *testing.T) {
 func darwinToolsFake(t *testing.T, zb []byte) (*fakeHost, *Ctx) {
 	t.Helper()
 	f := newDarwin(t)
-	f.tools = map[string]bool{"git": true, "python3": true, "claude": true, "herdr": true}
+	f.tools = map[string]bool{"git": true, "hc": true, "python3": true, "claude": true, "herdr": true, "go": true}
 	f.assets[GHAssets["darwin/aarch64"].URL] = zb
 	c := NewCtx(f, &Args{}, &bytes.Buffer{}, false)
 	c.tmp = t.TempDir()
@@ -803,5 +930,119 @@ func TestDarwinZipMemberMissingFails(t *testing.T) {
 	f.tools["gh"] = false
 	if _, err := stepTools(c); err == nil || !strings.Contains(err.Error(), "not found in gh.zip") {
 		t.Errorf("err %v", err)
+	}
+}
+
+// ---------------------------------------------------------------------------------------------- built binaries
+
+func TestInstallSymlinks(t *testing.T) {
+	linked := func(t *testing.T, f *fakeHost) {
+		t.Helper()
+		for _, name := range []string{"hivemill", "worker-guard"} {
+			link, built := filepath.Join(f.HomeDir, ".local", "bin", name), filepath.Join(f.HomeDir, "factory", "bin", name)
+			if tgt, err := os.Readlink(link); err != nil || tgt != built {
+				t.Fatalf("%s -> %q (%v), want %s", link, tgt, err, built)
+			}
+			if b, err := os.ReadFile(link); err != nil || string(b) != "./cmd/"+name {
+				t.Fatalf("%s is not the built %s: %q %v", link, name, b, err)
+			}
+		}
+		if _, err := os.Lstat(filepath.Join(f.HomeDir, ".local", "bin", "factory")); !os.IsNotExist(err) {
+			t.Fatalf("a factory link was made: %v", err)
+		}
+	}
+	install := func(t *testing.T, f *fakeHost, args ...string) string {
+		t.Helper()
+		rc, out, errw := runMain(t, f, append([]string{"--no-systemd", "--repo-url", testRepo}, args...)...)
+		if rc != 0 {
+			t.Fatalf("rc=%d\n%s%s", rc, out, errw)
+		}
+		return out
+	}
+	t.Run("links", func(t *testing.T) {
+		f := newFake(t)
+		f.login(t)
+		install(t, f, "--yes")
+		linked(t, f)
+		health := filepath.Join(f.HomeDir, ".local", "bin", "hivemill") + " health"
+		for _, c := range f.calls {
+			if strings.Join(c, " ") == health {
+				return
+			}
+		}
+		t.Fatalf("smoke did not run %s: %v", health, f.calls)
+	})
+	t.Run("rerun", func(t *testing.T) {
+		f := newFake(t)
+		f.login(t)
+		install(t, f, "--yes")
+		install(t, f, "--yes", "--resume")
+		linked(t, f)
+	})
+	t.Run("dryrun", func(t *testing.T) {
+		f := newFake(t)
+		f.login(t)
+		out := install(t, f, "--dry-run")
+		fh, bin := filepath.Join(f.HomeDir, "factory"), filepath.Join(f.HomeDir, ".local", "bin")
+		for _, name := range []string{"hivemill", "worker-guard"} {
+			for _, want := range []string{
+				"    $ go build -o " + filepath.Join(fh, "bin", name) + " ./cmd/" + name + "\n",
+				"    $ ln -s " + filepath.Join(fh, "bin", name) + " " + filepath.Join(bin, name) + "\n",
+			} {
+				if !strings.Contains(out, want) {
+					t.Errorf("plan lacks %q:\n%s", want, out)
+				}
+			}
+		}
+		if len(f.muts) != 0 {
+			t.Errorf("the dry run ran %v", f.muts)
+		}
+		for _, p := range []string{fh, bin} {
+			if _, err := os.Lstat(p); !os.IsNotExist(err) {
+				t.Errorf("the dry run made %s: %v", p, err)
+			}
+		}
+	})
+}
+
+func TestInstallGoRequired(t *testing.T) {
+	f := newFake(t)
+	f.login(t)
+	delete(f.tools, "go")
+	rc, out, _ := runMain(t, f, "--yes", "--no-systemd", "--repo-url", testRepo)
+	if rc != 3 || !strings.Contains(out, "missing: go.") || !strings.Contains(out, "https://go.dev/dl") {
+		t.Fatalf("rc=%d\n%s", rc, out)
+	}
+	if len(f.muts) != 0 {
+		t.Fatalf("something ran without go: %v", f.muts)
+	}
+	rc, out, _ = runMain(t, f, "--check")
+	if rc != 3 || !strings.Contains(out, "missing go not found; install Go from https://go.dev/dl\n") {
+		t.Fatalf("--check rc=%d\n%s", rc, out)
+	}
+}
+
+// Smoke passes only on an answer of `hivemill health` itself.
+func TestInstallSmokeHealthAnswers(t *testing.T) {
+	for _, tc := range []struct {
+		rc   int
+		out  string
+		pass bool
+	}{
+		{0, "last good pass 5s ago; drain false\n", true},
+		{1, "last good pass 0s ago; drain false\n", true},
+		{1, "hivemill: cannot open database /x: no such file\n", true},
+		{1, "hivemill: cannot create the hm tables in /x: disk full\n", false},
+		{2, "panic: boom\n", false},
+		{127, "not found\n", false},
+	} {
+		f := newFake(t)
+		mustMkdir(t, filepath.Join(f.HomeDir, "factory"))
+		mustWrite(t, filepath.Join(f.HomeDir, "factory", "VERSION"), "1.2.3\n")
+		f.rules = func([]string) (int, string, bool) { return tc.rc, tc.out, true }
+		c := NewCtx(f, &Args{}, &bytes.Buffer{}, false)
+		if _, err := stepSmoke(c); (err == nil) != tc.pass {
+			t.Errorf("rc=%d %q: err=%v, want pass=%v", tc.rc, tc.out, err, tc.pass)
+		}
 	}
 }

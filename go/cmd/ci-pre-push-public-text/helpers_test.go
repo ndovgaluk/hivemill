@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -11,8 +12,8 @@ import (
 	"testing"
 )
 
-// Test helpers: the Go tool is built once and run as a subprocess; the Python original (ci/*.py of the checkout) is
-// the parity reference and its tests skip with a message when python3 or the script is absent.
+// Test helpers build the native tool once and run it against real Git repositories
+// and SQLite config. Expected reference results require no Python runtime.
 
 // syntheticTerms are made-up owner terms: a long one (substring match) and a short one (whole word only).
 const syntheticTerms = "Zorbulonic\nqux\n"
@@ -21,7 +22,21 @@ var (
 	buildOnce sync.Once
 	builtBin  string
 	buildErr  error
+	binDir    string
 )
+
+// TestMain owns the directory of the built binary and removes it: a test's t.TempDir would remove it under the later tests.
+func TestMain(m *testing.M) {
+	d, err := os.MkdirTemp("", "ci-bin-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	binDir = d
+	code := m.Run()
+	os.RemoveAll(d)
+	os.Exit(code)
+}
 
 func repoRoot(t *testing.T) string {
 	t.Helper()
@@ -32,27 +47,10 @@ func repoRoot(t *testing.T) string {
 	return filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
 }
 
-func needPython(t *testing.T, script string) string {
-	t.Helper()
-	if _, err := exec.LookPath("python3"); err != nil {
-		t.Skip("python3 not found: parity tests compare against the Python reference and need it")
-	}
-	p := filepath.Join(repoRoot(t), script)
-	if _, err := os.Stat(p); err != nil {
-		t.Skipf("reference script %s not found: parity tests need the Python original", script)
-	}
-	return p
-}
-
 func goBin(t *testing.T, name string) string {
 	t.Helper()
 	buildOnce.Do(func() {
-		dir, err := os.MkdirTemp("", "ci-tool-test-")
-		if err != nil {
-			buildErr = err
-			return
-		}
-		builtBin = filepath.Join(dir, name)
+		builtBin = filepath.Join(binDir, name)
 		cmd := exec.Command("go", "build", "-o", builtBin, "factory/go/cmd/"+name)
 		cmd.Dir = filepath.Join(repoRoot(t), "go")
 		if out, err := cmd.CombinedOutput(); err != nil {
@@ -127,17 +125,4 @@ func write(t *testing.T, path, content string) {
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// compare runs the Python script and the Go tool with the same arguments and requires equal exit code and stdout
-// (stderr too when sameStderr: it holds the term count and the warnings).
-func compare(t *testing.T, py, bin, dir string, environ []string, stdin string, sameStderr bool, args ...string) result {
-	t.Helper()
-	p := run(t, dir, environ, stdin, append([]string{"python3", "-I", py}, args...)...)
-	g := run(t, dir, environ, stdin, append([]string{bin}, args...)...)
-	if p.code != g.code || p.stdout != g.stdout || (sameStderr && p.err != g.err) {
-		t.Errorf("args %v differ:\npython: exit %d\nstdout:\n%s\nstderr:\n%s\ngo: exit %d\nstdout:\n%s\nstderr:\n%s",
-			args, p.code, p.stdout, p.err, g.code, g.stdout, g.err)
-	}
-	return g
 }

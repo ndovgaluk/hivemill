@@ -9,17 +9,141 @@ v0.1.0 summarises the changes merged during private development.
 
 ## [Unreleased]
 
+- obs: the Overview's "Needs you" rows are told apart at a glance: held runs first, then questions, oldest first; each row leads with its task id and title, gives the reason in two lines, offers the PR as a button and the whole question behind a disclosure; a held run and its own question share a row; rows past the first eight sit behind "N more"; a line above gives the command that answers (`hivemill ask answer N`). The summary's question rows gain `ask` (the question's number), and `key`, `title` and `pr` where the text or the task gives them.
+
+- obs: the rail's Machines block shows swap in use, disk use (with a bar) and load beside free memory, from the probe placement already runs (`/api/obs/v1/summary` machines gain optional `swap_used_mb`, `disk_used_pct`, `load_1m`, `cpus`); a reading near its limit says so in words, and a reading that was not taken is left out. The session cap is shown once for the factory, and each machine shows what runs on it.
+- obs: a read-only Limits page (`/limits`) lists every setting of `/api/obs/v1/limits` by group, with its value, its default, a mark when it was changed, the reading against the limit with a warning near it, and the command that changes it.
+- obs: the Board is six compact lanes whose cards fold under the reason they wait, and a card opens its task as a panel beside the lanes (`/board?t=<key>`: state, facts, current phase, latest steps, a link to the full task) instead of leaving the board. An empty lane is one narrow quiet line.
+- obs: Inter and JetBrains Mono ship inside the binary as Latin subsets (about 44 KB), so every machine shows the same type; the content security policy adds `font-src 'self'`.
+- obs: the Overview opens with one sentence and six figures, then four tabs with counts (Needs you, Worth a look, Activity, Results) instead of one long page; the tab is a link (`?tab=`), so it works without script.
+- obs: the Machines section, the Machines page and the Timeline say what is empty and the next step instead of showing an empty table.
+- Retire the Python worker guard and comparison tooling; retain complete Go corpus coverage and fail-closed shim routing.
+
+### Changed
+
+- **An obs page that fails to load stays in the shell.** The 500 shows the rail and top bar, what failed, "reload to retry" and a link to Overview, instead of plain text. JSON routes keep their error body.
+- **obs Now shows how fresh each machine is.** The Machines section adds an age beside the newest-event and pulled times, and the word "stale" past 30 minutes.
+
+- **A session with a background job is not stalled.** The stall check also treats a task session as busy while its transcript shows a background task, background shell, background skill or monitor that has not completed and is younger than the project's gate timeout, or was written in the last 15 minutes.
+
+- Retire the unused Go `ci-shard` wrapper around Python unittest shards. CI and remote gates run native Go tests directly.
+
+- **`hivemill task show` says why a run failed.** After the `run:` line it prints `fail:` with the run's failure reason and `last gate block:` with the time and the problems of the newest block of that run. `hivemill run status T-x` prints only that run, with its failure reason; without an id it still lists every run.
+
+- **The `hivemill obs` charts and the Spend page are redrawn.** The cost-per-day and merged-per-day charts are thin bars with no frame, round axis labels that are never clipped (`$500`, `$1,000`), dates as `26 Nov`, a label on the highest day, and each day's values on hover. The empty days before the first value are left out, with a note. The series colours are new and checked for colour-blind readers in both themes. Spend opens with the total, the cost per merged PR and today's cost; one sentence above the chart says what it shows; "Group by" is a segmented choice; goal and task rows show their titles; the unattributed share is a note under the table. `/api/obs/spend` adds `title` on rows and `today_usd`, `merged_prs`, `per_merged_pr_usd` and `sessions`; nothing was removed. See the Charts section of [docs/design/obs-ui.md](docs/design/obs-ui.md).
+
+- **The obs Filters menu is a tidy form.** Range, machine and harness have aligned labels and equal controls, an Apply button and a Reset link; the summary shows active filters in the accent colour. The project is no longer repeated there, since the left rail picks it, and the Board has no Filters menu.
+
+- **A task's page in `hivemill obs` reads as a story.** It opens with the task's id and title, its state in one sentence (held and why, failed and why, what it is doing and for how long against the limit, merged after how long), a button to the PR and up to five facts in words. Phases follow, each with its time as a thin bar, its cost and a sentence. Steps are grouped by attempt, newest first with only the latest open; a long step and each prompt's text open in place. Sessions are one compact table, and the trace id and the raw events sit at the end under "All events (N)". The two task APIs are unchanged.
+
+- **`hivemill obs` has a new page shell.** A compact rail lists the factory's projects with their open runs, the other factories of the hub, the screens and each machine's running sessions and available memory, with a honey dot on what waits for you. A slim top bar has the breadcrumb, "N things wait for you", the render time, the filters behind "Filters" and the theme links. Type is Inter and JetBrains Mono where the machine has them, a screen change cross-fades, and the first screen is now called Overview. No URL changed. See [docs/design/obs-ui.md](docs/design/obs-ui.md).
+- The worker-guard shim runs only the Go binary and blocks every call (exit 2) when it is missing or stale; there is no Python fallback or shadow mode. Go config reads refuse a `guard_impl` other than `go` and default it to `go`; the Python CLI keeps its old values until it is removed (T-2250).
+
+- **Failed tasks are retried in place, not filed again.** `hivemill task retry T-x [--note TEXT]` sets a failed task back to todo; the next pass starts a fresh session on its own branch, which updates its open PR, and the kickoff carries the failure reason and the note. `retry_max` (default 2) bounds the retries. `task add --refile-of T-x` is refused while T-x's PR is open, and `task cancel` closes the cancelled task's open PR (branch kept). `hivemill pr create` on a branch whose PR is already open answers with that PR. The planner retries by default; a split is the rare exception.
+
+- **The Herdr app dashboard reads each factory's obs API.** One headline for the runs that wait for you, the factories as one table, a Resources table per machine, and a Spend view, and no number shown as live after its source stopped answering. The spawn gate, lanes and the old server's address are gone. `install.py --herdr-app` takes `--factory [LABEL=]URL` in place of `--factory-url`, `--factory-machine`, `--factory-web-url` and `--orgs`, and drops the old settings keys with a note. See [docs/herdr-app-dashboard.md](docs/herdr-app-dashboard.md) and [docs/design/multi-factory.md](docs/design/multi-factory.md).
+
 ### Fixed
+
+- **The worker guard reads `case` patterns as data.** A pattern on its own line (`*)`) was taken for a command word, and the glob `*` matched `doas`, so an argument-parsing `while`/`case` loop was blocked as privilege escalation. Privilege words in a case arm's commands, and a quoted `"case"`, stay blocked (T-2223).
+
+- **The obs board took seconds to load on a busy factory.** `/api/obs/v1/board` and `/board` read the spending caps (a sum over the week's session transcripts) on every request. They are now read only when a task is ready to start, at most once a minute, and a board is served from memory for 10 seconds.
+
+- **The Herdr dashboard's Board opened on an idle factory.** Board and Traces now open on the factory with the most open runs, each factory's chip shows its open count, and an empty board says so in a sentence with a link to the busy factory.
+
+- **Runs with a finished PR land by themselves.** A run that would fail as stalled, timed out or with the gate finding no PR goes to CI and the judge when its branch has an open PR; a running Stop gate hook no longer counts as an idle session (a hook past its timeout fails as `gate hook timed out`); and answering a held run's question with `approved` or `merge it` counts as the judge's MERGE for the held head (T-2188).
+
+- **`hivemill proofs touched --ios-dir` no longer passes on a mistyped directory.** An iOS directory that is missing under the root, or differs in letter case from the real one, is now a usage error (exit 2) that names it, not `SKIP xcodebuild: no iOS change` (T-2074).
+
+### Added
+
+- **Stable runner channel per project and per-project drain.** `project.<id>.channel` is `edge` or `stable`; a stable project's pass runs through the stable binary, which `hivemill release promote` updates only after 24 hours clean on edge. `hivemill drain --project` and `resume --project` stop and restart starts for one project. The stable binary dir is a guard protected tree (T-2085).
+
+- **The obs API lists the factory's limits.** `GET /api/obs/v1/limits` gives the spending caps, usage stops, capacity, patience, models and housekeeping settings with their defaults, the current reading against each, and the `hivemill config` command that changes it. Read only; keys that can hold a command or an address are left out.
+
+- **The Now page of `hivemill obs` opens with what waits for the owner.** A count, each held run and open question with its title, reason and PR button, the factory in one line, and a list of failed and stuck runs worth a look. The Running table shows task titles. See [docs/hivemill-observability.md](docs/hivemill-observability.md).
+
+- **A task's page in `hivemill obs` shows its run by phase.** Build, gate, CI, judge and merge each have their time and cost; steps that repeat are one row with a count; a prompt step opens the prompt's text in place. See [docs/hivemill-observability.md](docs/hivemill-observability.md).
+
+- **A Board page in `hivemill obs`.** `/board` shows a factory's tasks as cards in six columns (queued, working, in CI, to merge, held for you, done today), grouped by the reason they wait, with the title on every card and a link to the task. See [docs/hivemill-observability.md](docs/hivemill-observability.md).
+
+- **A PR flow controller keeps runner PRs moving.** Each pass reads all open runner PRs with one batched GraphQL query, gives every flow state a time budget with a fixed action when it runs out, merges a train of PRs that share no file, and emits `pr.stale` for a PR that stops changing. New config keys: `ci_queue_max_min`, `merge_train`, `stale_pr_min`. See [docs/pr-flow.md](https://github.com/volekerb/hivemill/blob/main/docs/pr-flow.md) (T-2079).
+
+- **Board and Traces tabs in the Herdr app dashboard.** Board shows one factory's tasks as cards in six columns, grouped by the reason they wait; Traces shows a task's run as phases with time, cost and the start of each prompt. Both need a factory on a build with `/api/obs/v1/board`; an older one is named as such. See [docs/herdr-app-dashboard.md](docs/herdr-app-dashboard.md).
+
+- **A task board and full traces in the obs API.** `GET /api/obs/v1/board` puts every task of a factory in its column (queued, working, in CI, to merge, held, done today) under the reason it waits there, with its title. `GET /api/obs/v1/task?k=<key>` is the trace with the task's title, stage, PR and the text of each prompt the runner sent (64 KB per prompt at most). Both are read-only, like the rest of the page. See [docs/hivemill-observability.md](docs/hivemill-observability.md).
+
+- **A summary API and a hub for several factories.** `GET /api/obs/v1/summary` gives one factory's identity (`obs_label`), run counts, one "needs you" list (questions with their text, held runs with reason and PR, failures that were not re-filed, runs over a per-stage limit, system lines), planner state, merges, spend, budget and machines. With `obs_peers` set, a factory's obs serves the All factories page at `/all`; `hivemill obs --hub --peers ...` serves it on a machine with no factory. Bound beyond loopback, obs no longer names file paths or pull sources. See [docs/hivemill-observability.md](docs/hivemill-observability.md#several-factories-the-summary-api-and-the-hub).
+
+- **The Go guard no longer runs python3.** It lists tar/zip archive members itself and treats a DB value with no export row as absent; `--py-hook` is accepted and only locates the checkout (T-2112). Where it cannot follow Python it refuses: xz, a gzip FEXTRA field, a second bzip2 stream, and any non-zero data after the first gzip member, which `gzip -d` would also extract (T-2132).
+
+- **Task sessions keep temp files on disk.** `TMPDIR` is `~/.cache/hivemill/tmp/<session>`, removed when the session is closed; `CLAUDE_CODE_TMPDIR` stays `/tmp` so the worker guard still finds the scratchpad; `GOTMPDIR` and `GOCACHE` are under `~/.cache/hivemill/go`, so parallel go builds no longer fill a small `/tmp`. Sessions placed on another machine keep that machine's defaults (T-2083).
+
+- **A run cannot stay in working forever.** Past `run_max_working_min` (default 180; `0` or `off` = no limit) without a passing gate, the session gets one resume and the run fails 30 minutes later as `timed out`; `run.long_working` shows on obs Flow. A todo task that depends on a cancelled or failed task makes a planner work item, and `hivemill task list --blocked` lists it as `deps: T-x cancelled` or `deps: T-x failed` (T-2049).
+
+- **Warm standby.** `docs/standby.md` is the failover runbook; `hivemill standby check --from HOST` restores the primary's newest snapshot into a temporary home (the daemon runs it monthly when `standby_from` is set), and a `daemon.lock` stops a second writer on another machine unless `hivemill daemon --take-over` is given (T-2086).
+
+- **Re-filed tasks re-point their dependents.** `hivemill task add --refile-of T-x` (or a title with `(re-file of T-x`) makes every todo or draft task that depends on a cancelled or failed T-x depend on the new task, logged as `task.depends_repointed` (T-2072).
+
+- **A red CI resumes the task session with the failed logs.** The runner names each failed job and sends the last 80 lines of its failed log (read through `ghx`); a session whose pane has closed is relaunched by its session id. A startup failure counts as red. (T-2001)
+
+- **The runner reports todo tasks that cannot start.** `hivemill task list --startable` and `--blocked` (with the reason: lint, deps or a run) show what a pass starts and skips. A todo task failing the spec gate logs one `task.unstartable` event and gives the planner one wake reason; when a run slot is free and nothing is startable, the wake says how many tasks deps and lint block. The idle alert counts startable tasks (T-2048).
+
+- **A task session that stops on a worker-guard block fails at once.** The Stop hook fails the run with `guard block: ` and the guard message instead of leaving it idle until it fails as stalled (T-2012).
+
+- **`hivemill obs` serves a task's timeline as JSON.** `GET /api/obs/task?k=<machine>/<task>` returns its steps in time order with the cost per step, the total, and the PR and session links (T-2025).
+
+- **The runner records every prompt it sends to a task or judge session.** Each one is saved under `state/hivemill/prompts/<task>/` and logged as a `prompt.sent` event with its kind, path, length and sha256; a write error is logged as `prompt.record_failed` and the prompt is still sent (T-2020).
+
+- **The spec gate refuses whole-module Go test proofs.** `hivemill task lint`, `task add` and `task update` reject a `cmd:` or `test:` proof that runs `go test ./...` (with any flags): name the packages the task touches, CI runs the full suite. The new `hivemill task lint --all` lists the todo and draft tasks that fail; tasks filed before the rule are still dispatched (T-2018).
+
+- **Task sessions are asked to use dynamic workflows for large tasks.** `task_workflows` = `off` | `large` (default) | `all` puts the owner's request for the Workflow tool, with at most `task_workflow_agents` (6) agents, into the first prompt of a task session. Large means 4 or more acceptance criteria, 6 or more scope paths, or T3. The task role allows the Workflow tool. Workflow agents' spend and tokens now count toward their task (they were missed), and `hivemill report` compares tasks with and without workflows: $ per merged task, rounds per task and time to merge (T-1986).
+
+### Removed
+
+- **CI and the remote gate no longer compile or run `bin/factory`.** The two `unittest-shard` steps and the gate's `py-compile` and `factory-help` steps are gone; the gate test's probe is the head-tree `ci/shard.py` (T-1973).
+
+- **The release check drops its `cursor-runtime` check.** `ci/release_check.py` and the Go gate no longer require the `scout/` runtime files or the cursor adapter by name; the other checks are unchanged (T-1934).
+
+- Old-chain delete step 1: the `factory-forward` ssh forwarder, the `factory-go-version` command and their packages (`internal/forward`, `internal/buildinfo`) are gone, with the tests that built or exercised the forwarder (T-1932).
+
+### Fixed
+
+- **A lost local CI job on this machine no longer leaves its `gate_cmd` running.** With the wrapper dead but not yet reaped, the restart skipped the group kill; it now waits for the reap (T-2183).
+
+- **Gate proofs over 60 s no longer fail on a worker machine.** `hc exec` ended them at its own default of 60 s. A remote proof now has `--timeout 600`, one cut at that limit runs again on the local core, and the timeout note names the limit that applied (T-2040).
+
+- **`hivemill obs` shows the machine a run was placed on.** A run on a session machine showed as the coordinator. Every `session_machines` entry and pulled source is now listed, even with no run (T-1987).
+
+- **The PR body check accepts a runner given by path**, such as `~/.local/go/bin/go test ./...`: it compares the base name of the first word (T-1940).
 
 - **`factory schedule` works on a box running the Python defaults.** The tick built `factory-go` and the guard binary only when `cli_impl`, `tick_impl` or `guard_impl` asked for Go, so `factory schedule add` failed with "needs the Go CLI binary". Both binaries are now built on every tick when a `go/` tree and a Go toolchain exist. Dispatch is unchanged: no command routes to Go unless its impl flag says so (T-1804).
 
 ### Added
+
+- **`ci/guard_mutation_check.sh PATCH TESTREGEX` proves the ported guard tests catch a broken rule**: the tests pass, the patch is applied in place, the same tests must fail, and the patch is undone on exit (T-1963).
+
+- **`ci/guard_port_check.py` checks a guard port case map**: every old guard test in the map exactly once, each new name a test added to `go/internal/guard`, and the test count grown by the non-duplicate lines. Format in [docs/guard-port.md](https://github.com/volekerb/hivemill/blob/main/docs/guard-port.md) (T-1937).
+
+- **`hivemill goal status G-NNN active|blocked|done|cancelled`** parks, reopens, finishes or cancels a goal, replacing the old Python CLI for this (T-1896).
+
+- **Token-spend spike alert.** The tick now runs `hm-spend report` every 15 minutes and sends the boss one escalation per clock hour when the last hour cost more than $20 or more than twice the 24 h hourly average, naming the top 3 sessions, their agents and findings. A failing hm-spend writes one event, never an alert. See [docs/spend-alert.md](https://github.com/volekerb/hivemill/blob/main/docs/spend-alert.md) (T-1824).
 
 - **The boss role may merge on hivemill and hivemill-www (owner fallback merge path).** By the owner's decision (M40734) the boss can run `gh pr merge <N> --squash --delete-branch`, with `--repo volekerb/hivemill` or `--repo volekerb/hivemill-www` (the repo is required). `--admin`, `--auto`, `--merge`, `--rebase`, any other repo and every other role stay refused, in the boss settings and in both worker-guard implementations.
 
 - **Opt-in `judge_review_gate = green`.** Before, the merge gate needed a reviewer PASS and a QA PASS on the head. With `factory config judge_review_gate green` a PR merges when its checks are green on the head and no reviewer or QA FAIL is on the head; the main push run is the safety net. The default stays `passpass`. See [docs/judge-ci-gate.md](https://github.com/volekerb/hivemill/blob/main/docs/judge-ci-gate.md).
 
 - **Scheduled jobs now fire from the tick.** Before, `factory schedule` only stored jobs and nothing fired them. Now the Python tick runs `factory-go schedule due --json` and mails each due job to the director, the run's token cap is applied through the goal's `token_limit`, and days the tick missed are not back-filled. See [docs/schedule.md](https://github.com/volekerb/hivemill/blob/main/docs/schedule.md#tick-claiming-due-jobs) (#777).
+
+### Changed
+
+- **The tests workflow classifies the tier with the Go `ci-tier`.** The three classify steps and the docs-check step build `go/cmd/ci-tier` from the base commit's archive instead of running `ci/ci_tier.py`, so a PR still cannot loosen its own tier; a base without the Go tool still gets the full suite (T-1933).
+
+- **The hivemill runner waits for CI itself after the gate.** It reads a gated run's PR every `ci_poll_s` (60), starts the judge once the checks are green with the required ones present (without a required list: still green one poll later), and alerts the owner once after `ci_timeout_s` (2700) while the run stays (T-2000).
+
+- **The tests workflow uses the Go `ci-shard` and `ci-test-count-gate`.** `tests.yml` builds `go/cmd/ci-shard` and `go/cmd/ci-test-count-gate` once per job and runs them for shard `run` and `verify` and the test-count `count` (with `--python-only`, so the gate compares the same numbers) and `check`, instead of `ci/shard.py` and `ci/test_count_gate.py`, which stay for now. Until `ci-shard` ports the `SHARD_DEEP`/`SHARD_BASE` scoping and parallel module runs, every shard runs all its modules one at a time (T-1927).
+
+- **The release workflow uses the Go `ci-changelog`.** `release.yml` builds `go/cmd/ci-changelog` once and runs it for `--check-version`, `--release-notes` and `--prerelease` instead of `ci/changelog.py`, which stays for now (T-1948).
 
 ## [0.5.0] - Unreleased
 
@@ -49,7 +173,7 @@ Hivemill v0.5.0 is a pre-release. It starts a Go rewrite of the factory's own to
 
 - **Go CLI.** `factory-go` answers these in Go: task list, ready, show, add, note, reopen and update forms without external side effects; goal list, show, new, edit, status, audit, signoff, close and org; inbox read forms; lesson commands; `msg` and `report` (store only); `plan`; team and project commands; `verdict`; `scorecard`; `digest` (including `--send`); `alerts`; `gate show/list`; `goal tokens`. A golden parity harness compares Go with Python, and `FACTORY_IMPL=python|go|diff` runs the test harness against either (#581, #582, #583, #584, #585, #586, #588, #592, #593, #594, #599, #600, #601, #602, #603, #606, #608, #610, #615). When the Go binary cannot answer a form, the call goes back to Python (#611).
 - **Go guard.** Mirrors the `hc` and herdr-core rules and the `R2SetHit` check, the Go toolchain is read-only inside the worker sandbox with a private build cache, and guard tests run under a fake home (#609, #598, #604).
-- **Herdr app dashboard.** A status bar and a dashboard tab in the Herdr desktop app, installed with `install.py --herdr-app` or the optional step in `/hivemill:setup`. See [docs/herdr-app-dashboard.md](https://github.com/volekerb/hivemill/blob/main/docs/herdr-app-dashboard.md) (#633).
+- **Herdr app dashboard.** A status bar and a dashboard tab in the Herdr desktop app, installed with the installer's `--herdr-app` flag or the optional step in `/hivemill:setup`. See [docs/herdr-app-dashboard.md](https://github.com/volekerb/hivemill/blob/main/docs/herdr-app-dashboard.md) (#633).
 - **Tick units.** A hidden `tick --phases` option and a tick units table, plus the `tick_impl` key (#626).
 - **Schedules.** A `schedules` table and a schema version bump (#623); `schedule` runs only in Go (#628).
 - **Merge queue.** Mechanical merge no longer waits for a main run the local gate covers (#573), P1 goals waiting on the owner or on CI are not starved (#612), the `stale_behind_ok` rule set has a fallback (#565), and `merged_go_proof` (default `1`) proves a Go-touching merge-tree with `go vet` and `go test` before a `behind_ok` merge (#616).
@@ -92,7 +216,7 @@ Hivemill v0.4.0 is a pre-release. It adds a daily retro report on why work was r
 
 - **Daily retro loop.** Once a day the tick starts one advisory agent that reads the day's rejections and gate refusals and files a report with the top causes, evidence and one or two proposed fixes. The report reaches the owner in the daily digest under a `## Retro` heading. The agent cannot merge, push, edit role files or change a gate. It is on by default (`retro_enabled`, `1`); set it to `0` to turn it off. See [docs/retro.md](https://github.com/volekerb/hivemill/blob/main/docs/retro.md).
 - **Terminal backend choice.** `terminal_backend` (`auto`, `herdr` or `hc`) selects whether factory drives the herdr terminal UI or the herdr-core `hc` binary. The `hc` backend is experimental and off by default: it is never chosen on its own while `herdr` is installed, `auto` prefers `herdr` when both are on `PATH`. A pane with no reported status is treated as unknown, never idle (the `hc` status signal is mapped, #551). See [docs/terminal-backends.md](https://github.com/volekerb/hivemill/blob/main/docs/terminal-backends.md).
-- **One-prompt install.** A Claude Code plugin (`/plugin marketplace add`, `/plugin install hivemill`, `/hivemill:setup`) and a non-interactive installer (`plugins/hivemill/scripts/install.py`) replace the long manual steps; the README install section is three commands. A CI job runs the installer in clean containers. See [docs/SETUP.md](https://github.com/volekerb/hivemill/blob/main/docs/SETUP.md).
+- **One-prompt install.** A Claude Code plugin (`/plugin marketplace add`, `/plugin install hivemill`, `/hivemill:setup`) and a non-interactive installer (`plugins/hivemill/scripts/`) replace the long manual steps; the README install section is three commands. A CI job runs the installer in clean containers. See [docs/SETUP.md](https://github.com/volekerb/hivemill/blob/main/docs/SETUP.md).
 - **Go worker guard closer to parity.** The Go guard (opt-in through `guard_impl`; Python stays the default) now mirrors many more rules of the Python guard, and a guard-diff check compares the two. See [docs/worker-guard-go.md](https://github.com/volekerb/hivemill/blob/main/docs/worker-guard-go.md).
 - **Per-goal token limit.** `factory goal edit` with `--token-limit N` sets a limit; the tick tallies tokens per goal (`goal_token_tally_s`, `0` = off), warns once at 80% and refuses new coder and pm spawns on a goal that has reached its limit. The limit applies only to goals in the Claude org. See [docs/goal-lifecycle.md](https://github.com/volekerb/hivemill/blob/main/docs/goal-lifecycle.md).
 - **Web UI redesign.** Phone-first layouts, a goal-and-team tree with a "needs you" strip on the Overview, cost per merged PR and unattended share on the throughput page, a per-task cost line, and a changelog page (#460, #465, #472, #474, #486, #440, #441, #443).

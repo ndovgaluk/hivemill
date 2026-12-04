@@ -151,7 +151,6 @@ func (f *fake) run(argv []string, cwd string, env []string, timeout time.Duratio
 		write(f.t, filepath.Join(src, "VERSION"), version+"\n")
 		write(f.t, filepath.Join(src, "ci", "release-notes", version+".md"), f.notes)
 		write(f.t, filepath.Join(src, "CHANGELOG.md"), "## ["+version+"] - x\n")
-		write(f.t, filepath.Join(src, "scout", "agent_runtime.py"), "")
 		return 0, "", ""
 	case strings.Contains(key, "rev-parse --verify"):
 		return 0, sha + "\n", ""
@@ -167,6 +166,8 @@ func (f *fake) run(argv []string, cwd string, env []string, timeout time.Duratio
 		return 0, "bin/factory\n", ""
 	case strings.Contains(key, "show "+sha+":VERSION"):
 		return 0, version + "\n", ""
+	case strings.Contains(key, "obs --json"):
+		return 0, `{}`, ""
 	case strings.Contains(key, "--version"):
 		return 0, "hivemill " + version + "\n", ""
 	}
@@ -192,7 +193,7 @@ func TestAllGreenPrintsOwnerCommands(t *testing.T) {
 	if rc != 0 {
 		t.Fatalf("rc %d\n%s\n%s", rc, out, errText)
 	}
-	for _, name := range []string{"on-main", "version", "ci-green", "notes", "fresh-install-smoke", "public-text", "tag-free", "cursor-runtime"} {
+	for _, name := range []string{"on-main", "version", "ci-green", "notes", "fresh-install-smoke", "public-text", "tag-free"} {
 		if !strings.Contains(out, "PASS "+name+": ") {
 			t.Errorf("no PASS for %s:\n%s", name, out)
 		}
@@ -210,6 +211,18 @@ func TestAllGreenPrintsOwnerCommands(t *testing.T) {
 	}
 }
 
+// A tree with no scout/ dir passes: a `<sha>:scout/` read or a `from scout.` import fails, and the gate stays green.
+func TestPassesOnTreeWithoutScoutDir(t *testing.T) {
+	f := newFake(t)
+	for _, use := range []string{":scout/", "from scout."} { // not bare "scout": the checkout path may contain it
+		f.over[use] = func() (int, string, string) { return 128, "", "no scout/ in this tree" }
+	}
+	rc, out, errText := f.exec(sha, "--version", version, "--repo", "example-org/hivemill")
+	if rc != 0 || strings.Contains(out, "FAIL") {
+		t.Fatalf("rc %d\n%s\n%s", rc, out, errText)
+	}
+}
+
 func TestEachCheckCanFail(t *testing.T) {
 	cases := map[string]struct {
 		key  string
@@ -219,9 +232,8 @@ func TestEachCheckCanFail(t *testing.T) {
 		"on-main":  {"rev-list --first-parent", func() (int, string, string) { return 0, "ffff\n", "" }, "FAIL on-main: "},
 		"ci-green": {"gh run list", func() (int, string, string) { return 0, "[]", "" }, "FAIL ci-green: no tests.yml push run"},
 		"tag-free": {"ls-remote", func() (int, string, string) { return 0, "abc\trefs/tags/v0.6.0\n", "" }, "FAIL tag-free: tag v0.6.0 already exists on origin"},
-		"smoke":    {"--version", func() (int, string, string) { return 0, "hivemill 0.5.0\n", "" }, "FAIL fresh-install-smoke: "},
-		"public":   {"public_text_guard.py", func() (int, string, string) { return 2, "", "no terms" }, "FAIL public-text: public_text_guard.py exit 2 (owner terms not loaded"},
-		"cursor":   {"from scout.agent_runtime", func() (int, string, string) { return 1, "", "boom\n" }, "FAIL cursor-runtime: runtime resolve check failed: boom"},
+		"smoke":    {"obs --json", func() (int, string, string) { return 0, "not-json", "" }, "FAIL fresh-install-smoke: "},
+		"public":   {"ci-public-text-guard text", func() (int, string, string) { return 2, "", "no terms" }, "FAIL public-text: ci-public-text-guard exit 2 (owner terms not loaded"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -263,7 +275,7 @@ func TestSmokeIsIsolatedAndTempRemoved(t *testing.T) {
 	}
 	var smoke []string
 	for i, c := range f.calls {
-		if j := strings.Join(c, " "); strings.Contains(j, "--version") || strings.Contains(j, "demo_seed.py") {
+		if j := strings.Join(c, " "); strings.Contains(j, "init --home") || strings.Contains(j, "obs --json") {
 			smoke = f.envs[i]
 		}
 	}
@@ -299,8 +311,14 @@ func TestPatchReleaseHasNoFreshboxReminder(t *testing.T) {
 		t.Fatalf("%s", got)
 	}
 	g.Version = "1.0.0"
-	if got := strings.Join(g.OwnerCommands(), "\n"); !strings.Contains(got, "cd '/r r' && sudo python3 ci/freshbox_test.py") {
-		t.Fatalf("the root must be shell-quoted: %s", got)
+	got := strings.Join(g.OwnerCommands(), "\n")
+	for _, want := range []string{"cd '/r r' && mkdir -p run && go -C go build -o ../run/ci-freshbox ./cmd/ci-freshbox", "sudo ./run/ci-freshbox --go-bin", "--ref " + sha, "does not prove a task can merge"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in owner instructions: %s", want, got)
+		}
+	}
+	if strings.Contains(got, "python3") || strings.Contains(got, "freshbox_test.py") {
+		t.Fatal("legacy fresh-box command retained")
 	}
 }
 
@@ -315,4 +333,54 @@ func FuzzParseArgs(f *testing.F) {
 			t.Fatalf("parseArgs(%q, %q, %q) took a flag as the sha: %q", a, b, c, got.sha)
 		}
 	})
+}
+
+func TestSmokeUsesCandidateGoAndNeverStartsServices(t *testing.T) {
+	f := newFake(t)
+	var calls [][]string
+	var dirs []string
+	probeCalled := false
+	g := &Gate{tmp: t.TempDir(), Env: []string{"HOME=/original", "FACTORY_HOME=/live", "FACTORY_AGENT=coder-t-1", "FACTORY_ROLE=coder", "GOFLAGS=-bad", "GOWORK=/bad"}}
+	g.Run = func(args []string, cwd string, env []string, timeout time.Duration) (int, string, string) {
+		calls = append(calls, args)
+		dirs = append(dirs, cwd)
+		if args[0] == "go" {
+			if !strings.Contains(strings.Join(env, "\n"), "GOWORK=off") || strings.Contains(strings.Join(env, "\n"), "GOFLAGS=-bad") {
+				t.Errorf("build environment: %v", env)
+			}
+		} else {
+			for _, v := range env {
+				if v == "HOME=/original" || v == "FACTORY_HOME=/live" || strings.HasPrefix(v, "FACTORY_AGENT=") {
+					t.Errorf("unsafe smoke environment: %v", env)
+				}
+			}
+		}
+		return f.run(args, cwd, env, timeout)
+	}
+	g.Probe = func(args []string, env []string, port int) (bool, string) {
+		probeCalled = true
+		if len(args) != 6 || args[1] != "obs" || args[2] != "--listen" || args[3] != "127.0.0.1" {
+			t.Errorf("unexpected probe: %v", args)
+		}
+		return true, "HTTP 200 on /"
+	}
+	if ok, detail := g.smoke(); !ok {
+		t.Fatal(detail)
+	}
+	if len(calls) != 3 || !probeCalled {
+		t.Fatalf("calls %v, probe %v", calls, probeCalled)
+	}
+	if dirs[0] != filepath.Join(g.tmp, "src", "go") || calls[0][len(calls[0])-1] != "./cmd/hivemill" {
+		t.Fatalf("not candidate source build: %v %v", dirs, calls[0])
+	}
+	if strings.Join(calls[1][1:], " ") != "init --home "+filepath.Join(g.tmp, "fh")+" --no-service" {
+		t.Fatalf("unsafe init: %v", calls[1])
+	}
+}
+
+func TestSmokeBuildFailureStops(t *testing.T) {
+	g := &Gate{tmp: t.TempDir(), Run: func([]string, string, []string, time.Duration) (int, string, string) { return 1, "", "build failed" }, Probe: func([]string, []string, int) (bool, string) { t.Fatal("probe after failed build"); return false, "" }}
+	if ok, detail := g.smoke(); ok || !strings.Contains(detail, "build hivemill exit 1") {
+		t.Fatalf("%v %s", ok, detail)
+	}
 }

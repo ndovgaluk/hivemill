@@ -18,7 +18,7 @@ import (
 
 // Port of the PublicText class of worker-guard.py (G-021): the public-text and frozen-repo rule for git and gh
 // writes (T-0887). The config comes from the guard export (guardexport.go), the checker from scrub.go / ptcheck.go:
-// this rule delegates nothing to the Python hook (only the tar/unzip member list does, archive_rule.go). publictext.go holds the entry conditions and the Analyzer hook.
+// the Go guard runs no Python (T-2112). publictext.go holds the entry conditions and the Analyzer hook.
 
 var (
 	ptTextFlags = set("--title", "-t", "--body", "-b", "--subject", "--comment", "-c", "--notes", "-n", "--message", "-m",
@@ -456,20 +456,6 @@ func (pt *publicText) bodyFileText(f, path string, headWords []string) (string, 
 func (pt *publicText) guard() (*scrubScanner, error) {
 	if pt.scanner != nil {
 		return pt.scanner, nil
-	}
-	if root := ptRepoRoot(); root != "" { // any failure to load the checker fails closed
-		for _, f := range []string{"public_text_guard.py", "scrub_scan.py"} {
-			if _, err := os.ReadFile(root + "/ci/" + f); err != nil {
-				name := "OSError"
-				switch {
-				case errors.Is(err, fs.ErrNotExist):
-					name = "FileNotFoundError"
-				case errors.Is(err, fs.ErrPermission):
-					name = "PermissionError"
-				}
-				return nil, pubBlock("public-text-guard cannot be loaded (" + name + "); fix ci/public_text_guard.py")
-			}
-		}
 	}
 	terms, err := loadTermsOrFail(pt.terms)
 	if err != nil {

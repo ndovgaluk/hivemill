@@ -231,6 +231,8 @@ DEFAULT_CONFIG = {
     "workflow_reviewer_session": "fresh",  # fresh | keep: story runs review each child with a new reviewer, or resume one per story
     "tsr_web_url": "",           # HM-45: Taskosaur's base address (e.g. http://localhost:4001/WS/PROJECT); task links are {it}/tasks/{key}; empty = TSR keys on the dashboard are plain text
     "workflow_ci": "github",  # github | local | none: CI mode of new story runs (`factory wf start --ci` overrides; HM-67, HM-54, docs/workflow-engine.md)
+    "fix_carry": "on",           # on | off: after a FAIL only the failed role re-checks; the other role's PASS carries across a small non-sensitive fix (owner M37570 D3; docs/verdict-carry-over.md "Fix carry"). `factory config fix_carry off` restores the both-roles rule
+    "fix_carry_max_lines": "150",  # most added + deleted lines the fix commits between the carried PASS head and the PR head may total (the small_lines value of ci/tier_rules.json)
     "judge_hold_expiry_min": "120",  # minutes a manual judge hold may stay on a reviewer+QA PASS PR without a boss decision (boss-approved M<id> in the hold text); 0 = off (G-058, owner M37547; docs/judge-hold-expiry.md)
     "risk_tiers": "off",        # off | on: `factory task tier T --classify` computes a PR's risk tier (G-022 #1); nothing else reads tiers yet
     "public_text_repos": "",     # comma list OWNER/NAME where the public text rule applies (G-021): judge text check, no state push
@@ -245,7 +247,7 @@ DEFAULT_CONFIG = {
     "push_interval_s": "600",    # tick exports commit every change but push at most this often (a manual `factory export` pushes now)
     "required_checks": "",       # comma-separated check names the judge needs green before merging
     "gate_max_parallel": "1",    # local merge gate (T-0515): `factory gate run` processes at once; one test slot stays for workers
-    "gate_shards": "4",          # parallel shard processes tests/gate_shards.py runs inside one gate run (capped by free CPU, see gate_shard_count)
+    "gate_shards": "4",          # parallel jobs requested by legacy project gates (capped by free CPU, see gate_shard_count)
     "gate_fast_projects": "factory",  # space-separated project ids whose `gate run` is fast mode (lint + ci/affected.py --quick), CI is the full gate (T-0642); '' = off
     "gate_sandbox": "0",         # 1 = gate_cmd and gate_count_cmd run under scout/gatebox.py (ro tree, no net, no $HOME); no user namespaces = status error, never unsandboxed (T-0652)
     "test_sandbox": "0",         # 1 = `factory test <cmd>` runs under scout/testbox.py (rw cwd tree, ro git dir, no net, no $HOME); sandbox cannot be built = exit 3, never unsandboxed (T-0674)
@@ -985,40 +987,8 @@ def settings_text(role, tokens=None, template=None):
 
 
 def evaluator_settings(rdir):
-    """(settings text, guard path) for the evaluator: nsbox hides ~/factory in the sandbox, so worker-guard.py is
-    copied (stdlib-only, 0555, regular file, replaced atomically on every launch) into <trial>/role/roles/hooks and
-    every hook command is pointed at that copy. A hook command left under the live home would fail closed on every
-    tool call. The depth matters: the guard counts dirname^3 of its own path as a live home, so <trial>/role/ (which
-    holds no FACTORY_HOME) must be that root; a copy directly in <trial>/role/ would make trials/ live and block `factory`.
-    The copy layout mirrors the repo (roles/hooks/, ci/) under <trial>/role/, because the guard resolves its sibling
-    files (ci/public_text_guard.py, which loads ci/scrub_scan.py by path) and its live home via dirname^3 of its own
-    path. Those two ci files are copied the same way (0555, atomic, every launch)."""
-    rdir = Path(rdir)
-    copies = [(ROLES_DIR / "hooks" / "worker-guard.py", rdir / "roles" / "hooks" / "worker-guard.py"),
-              (ROLES_DIR.resolve().parent / "ci" / "public_text_guard.py", rdir / "ci" / "public_text_guard.py"),
-              (ROLES_DIR.resolve().parent / "ci" / "scrub_scan.py", rdir / "ci" / "scrub_scan.py")]
-    for src, dst in copies:
-        try:
-            body = src.read_text()
-        except OSError as e:
-            die(f"cannot read {src}: {e}; restore it with git checkout", 3)
-        write_atomic(dst, body, 0o555)
-    guard = copies[0][1]
-    cfg = json.loads(settings_text("evaluator"))
-    n = 0
-    for groups in cfg.get("hooks", {}).values():
-        for group in groups:
-            for hook in group.get("hooks", []):
-                cmd = hook.get("command", "")
-                m = re.fullmatch(r"(?:python3|sh) \S*/worker-guard(?:\.py)?( .*)?", cmd)  # the python3 form or the sh shim
-                if not m:
-                    die(f"evaluator hook command {cmd!r} runs neither `python3 .../worker-guard.py` nor `sh .../worker-guard`; fix roles/settings/evaluator.json.in", 3)
-                tail = m.group(1) or ""
-                hook["command"] = f"python3 {shlex.quote(str(guard))}{tail}"
-                n += 1
-    if not n:
-        die("roles/settings/evaluator.json.in has no hook commands; the evaluator must not start without its guard", 3)
-    return json.dumps(cfg, indent=2) + "\n", guard
+    """The retired evaluator sandbox cannot copy the removed Python guard."""
+    die("legacy evaluator sandbox retired; use the Go task runner", 3)
 
 
 def write_atomic(path, text, mode=0o644):
@@ -1351,6 +1321,14 @@ def event_as(con, who, entity, entity_id, action, detail=None, ts=None):
 
 def event(con, entity, entity_id, action, detail=None):
     event_as(con, actor(), entity, entity_id, action, detail)
+
+
+def nudge_event(con, kind, row, ok, result=None):
+    """T-1542: one events row per tick nudge: action nudge-<kind>, detail agent/backend/target pane/result
+    (sent, skipped-prompt-failed, or an explicit `result`). `row` is the agents row; the backend is the host that row lives on (herdr or hc)."""
+    event_as(con, "tick", "agent", row["name"], f"nudge-{kind}",
+             {"agent": row["name"], "backend": _agent_host_exe(con, row), "target": row["pane_id"],
+              "result": result or ("sent" if ok else "skipped-prompt-failed")})
 
 
 def next_id(con, table, prefix, width):
@@ -2636,6 +2614,8 @@ def claude_outside_spawn(con):
         return []
     agents = {}  # pid -> agent row, the claude process of a live agent
     for r in con.execute("SELECT * FROM agents WHERE status='live' AND session_id IS NOT NULL").fetchall():
+        if r["role"] in ("task", "task-judge"):  # Option B: /code-review subagents run in-process; the runner owns the pane
+            continue
         for pid, _argv in claude_procs(r["session_id"], {p: v[0] for p, v in found.items()}):
             agents[pid] = r
     out = []
@@ -2818,9 +2798,17 @@ def usage_text(u):
     """The "claude usage ..." line of `factory res`: a missing 5h or week reading shows as n/a, the other still shows."""
     if u.get("unreadable"):
         return "claude usage unreadable"
+    if not u["fresh"]:  # a missing or old reading is never shown as a number (a missing file used to read 0%)
+        if u.get("updated_at") is None:
+            return "claude usage stale since never (no usage file)"
+        try:
+            when = dt.datetime.fromtimestamp(u["updated_at"]).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+        except (OverflowError, OSError, ValueError):
+            return "claude usage stale since unknown"
+        return f"claude usage stale since {when}"
     five = "n/a" if u["five_hour"] is None else f"{u['five_hour']:.0f}%"
     week = "n/a" if u["seven_day"] is None else f"{u['seven_day']:.0f}%"
-    return f"claude usage 5h {five} · week {week}" + ("" if u["fresh"] else f" (stale: {u['age_min']} min old)")
+    return f"claude usage 5h {five} · week {week}"
 
 
 def _updated_at(v):
@@ -2852,7 +2840,7 @@ def usage():
                     "seven_day_resets_at": _epoch(u.get("seven_day_resets_at")),
                     "updated_at": updated}
         except FileNotFoundError:
-            return {"five_hour": 0.0, "seven_day": 0.0, "fresh": False, "age_min": -1,
+            return {"five_hour": None, "seven_day": None, "fresh": False, "age_min": -1,  # no data is not 0%
                     "five_hour_resets_at": None, "seven_day_resets_at": None, "updated_at": None}
         except Exception:  # noqa: BLE001 — partial JSON, IO error, bad numbers
             if attempt == 0:
@@ -3715,11 +3703,11 @@ def check_gh_roles(key, value):
 
 GUARD_IMPLS = ("python", "go", "shadow")
 CLI_IMPLS = ("python", "go", "shadow")
-CLI_GO_CMDS_KNOWN = (  # every command word register()ed in go/internal/cli (S1 + S2)
+CLI_GO_CMDS_KNOWN = (  # the command words `config cli_go_cmds` accepts (the old Go CLI's registry, now deleted)
     "whoami", "flags", "agents", "config",
     "task", "goal", "inbox", "lesson", "msg", "report", "plan", "team", "project",
     "verdict", "scorecard", "digest", "alerts", "gate", "schedule", "done", "prcheck", "pr", "src", "res", "tick",
-    "scout", "skilleval", "retro", "cursor-pilot", "hold-expiry", "spawn",
+    "scout", "skilleval", "retro", "cursor-pilot", "hold-expiry", "spawn", "spend-alert",
 )
 GUARD_BUILD_TIMEOUT_S = 300  # `factory up` (factory-up.service allows 600 s)
 CLI_FETCH_TIMEOUT_S = 120  # each of `go mod download` / `go mod verify` in `factory up`
@@ -6012,7 +6000,7 @@ def cmd_pr(a):
     redirect it. The child env drops GH_REPO and GH_HOST."""
     con = db()
     role = actor_role(con)
-    if role != "coder":
+    if role not in ("coder", "task"):  # task: the Option B session opens its own PR
         die(f"role '{role}' ({actor()}) may not do this: `factory pr` is for coders; ask your lead", 3)
     ag = con.execute("SELECT task_id FROM agents WHERE name=?", (actor(),)).fetchone()
     tid = ag["task_id"] if ag else None
@@ -6466,6 +6454,21 @@ def _carry_env():
 HARDENED_GIT_FLAGS = ["-c", "core.commitGraph=false", "-c", "core.attributesFile=/dev/null"]  # verdict_carries, head_has_main, verified_main
 
 
+def _judge_pure_main_merge_why(git, cur, p1, p2, main_sha):
+    """"" when commit `cur` (parents p1, p2) is a pure main merge: p2 is on origin/main and cur's tree is the clean
+    `git merge-tree` of p1 and p2; else the refusal text. Shared by verdict_carries and the fix-carry walk."""
+    rc, _, err = git("merge-base", "--is-ancestor", p2, main_sha)
+    if rc == 1:
+        return f"not a pure main merge: second parent of {cur[:8]} is not on origin/main"
+    if rc != 0:
+        return f"cannot verify, git error checking second parent of {cur[:8]}: {err or rc}"
+    rc, out, _ = git("merge-tree", "--write-tree", p1, p2)
+    rc2, tree, _ = git("rev-parse", f"{cur}^{{tree}}")
+    if rc != 0 or rc2 != 0 or not out or out.splitlines()[0] != tree:
+        return f"not a pure main merge: tree differs at {cur[:8]}"
+    return ""
+
+
 def verdict_carries(repo, x, y, pr_number, repo_url, owner_repo):
     """Does a PASS recorded at head x still count for head y? Yes when every commit on the first-parent path
     y..x is a pure main merge: two parents, second parent on origin/main, and a tree identical to a clean
@@ -6512,20 +6515,157 @@ def verdict_carries(repo, x, y, pr_number, repo_url, owner_repo):
         if len(parts) != 3:
             return False, f"not a pure main merge: {cur[:8]} is not a two-parent merge", None, []
         _, p1, p2 = parts
-        rc, _, err = git("merge-base", "--is-ancestor", p2, main_sha)
-        if rc == 1:
-            return False, f"not a pure main merge: second parent of {cur[:8]} is not on origin/main", None, []
-        if rc != 0:
-            return False, f"cannot verify, git error checking second parent of {cur[:8]}: {err or rc}", None, []
-        rc, out, _ = git("merge-tree", "--write-tree", p1, p2)
-        rc2, tree, _ = git("rev-parse", f"{cur}^{{tree}}")
-        if rc != 0 or rc2 != 0 or not out or out.splitlines()[0] != tree:
-            return False, f"not a pure main merge: tree differs at {cur[:8]}", None, []
+        why = _judge_pure_main_merge_why(git, cur, p1, p2, main_sha)
+        if why:
+            return False, why, None, []
         merges.append(cur)
         cur = p1
     if cur == x:
         return True, "", main_sha, merges
     return False, f"not a pure main merge: {x[:8]} is not a first-parent ancestor within {CARRY_MAX_COMMITS} commits", None, []
+
+
+_TEST_REMOVED_RE = re.compile(r"^-[ \t]*(?:async[ \t]+)?(?:def[ \t]+test_|func[ \t]+Test)")
+
+
+def judge_fix_carry_limits(con):
+    """(on, max_lines): config fix_carry on|off and fix_carry_max_lines. An unreadable limit switches the rule off (never a guess)."""
+    if (cfg(con, "fix_carry") or "off").strip().lower() != "on":
+        return False, 0
+    try:
+        return True, int(cfg(con, "fix_carry_max_lines"))
+    except (TypeError, ValueError):
+        return False, 0
+
+
+def judge_fix_carry_walk(con, git_repo, x, y, pr_number, repo_url, owner_repo, base, max_lines):
+    """T-1611 fix-carry, conditions (4)-(7) (docs/verdict-carry-over.md "Fix carry"): is every commit on the first-parent
+    path y..x a pure main merge or a small, non-sensitive, test-preserving non-merge commit? `base` is the verdict_carries
+    result for x (it has fetched main and the PR head into the private refs). Returns (ok, why, info); info (set when ok) is
+    {"lines": n, "commits": [non-merge shas], "path": [every sha y..x]}. Any git or load error is "cannot verify"."""
+    ok, why, _, _ = base
+    if ok:
+        return False, "a pure main merge carry applies, not a fix carry", None
+    if why.startswith("cannot verify"):
+        return False, why, None
+    env = _carry_env()
+
+    def git(*args):
+        return _git_rc([*HARDENED_GIT_FLAGS, *args], repo=git_repo, env=env)
+
+    rc, main_sha, err = git("rev-parse", "--verify", "refs/factory-judge/main")
+    if rc != 0:
+        return False, f"cannot verify, origin/main unknown: {err or rc}", None
+    try:
+        rt = _risk_tier_mod()
+    except (OSError, ImportError, SyntaxError, AttributeError) as e:
+        return False, f"cannot verify, ci/risk_tier.py unreadable: {e}", None
+    try:
+        rules = rt.load_rules()
+    except rt.TierError as e:
+        return False, f"cannot verify, tier rules unreadable: {e}", None
+    cur, path, plain = y, [y], []  # plain: (sha, first parent) of each non-merge commit
+    for _ in range(CARRY_MAX_COMMITS):
+        if cur == x:
+            break
+        rc, out, err = git("rev-list", "--parents", "-n", "1", cur)
+        if rc != 0 or not out:
+            return False, f"cannot verify, commit {cur[:8]} unreadable: {err or rc}", None
+        parts = out.split()
+        if len(parts) == 3:
+            w = _judge_pure_main_merge_why(git, cur, parts[1], parts[2], main_sha)
+            if w:
+                return False, w, None
+        elif len(parts) == 2:
+            plain.append((cur, parts[1]))
+        else:
+            return False, f"{cur[:8]} is a root or octopus commit", None
+        cur = parts[1]
+        path.append(cur)
+    if cur != x:
+        return False, f"{x[:8]} is not a first-parent ancestor of {y[:8]} within {CARRY_MAX_COMMITS} commits", None
+    lines, paths_of = 0, {}
+    for sha, parent in plain:
+        rc, out, err = git("diff", "--numstat", "--no-renames", "--no-ext-diff", "-z", parent, sha)
+        if rc != 0:
+            return False, f"cannot verify, git diff of {sha[:8]} failed: {err or rc}", None
+        changed = []
+        for rec in out.split("\0"):
+            if not rec:
+                continue
+            fields = rec.split("\t", 2)
+            if len(fields) != 3 or not (fields[0].isdigit() and fields[1].isdigit() or fields[0] == fields[1] == "-"):
+                return False, f"cannot verify, unreadable numstat line for {sha[:8]}", None
+            if fields[0] == "-":
+                return False, f"binary change in {sha[:8]}: {fields[2]}", None
+            lines += int(fields[0]) + int(fields[1])
+            changed.append(fields[2])
+        paths_of[sha] = changed
+    if lines > max_lines:
+        return False, f"{lines} lines > {max_lines}", None
+    for sha, parent in plain:
+        diff = {}
+        for p in rules["sensitive_defs"]:
+            if p in paths_of[sha]:
+                srcs = []
+                for rev in (parent, sha):
+                    rc, src, err = git("show", f"{rev}:{p}")
+                    srcs.append(src if rc == 0 else "")
+                diff[p] = tuple(srcs)
+        try:
+            hit = rt.reasons(diff, paths_of[sha], 0, rules)
+        except (OSError, ImportError, SyntaxError, ValueError, KeyError) as e:
+            return False, f"cannot verify, tier check of {sha[:8]} failed: {e}", None
+        if hit:
+            return False, f"{sha[:8]} touches {hit[0]}", None
+        rc, out, err = git("diff", "-U0", "--no-renames", "--no-ext-diff", "--no-textconv", parent, sha)
+        if rc != 0:
+            return False, f"cannot verify, git diff of {sha[:8]} failed: {err or rc}", None
+        if any(_TEST_REMOVED_RE.match(l) for l in out.splitlines()):
+            return False, f"{sha[:8]} removes or renames a test function", None
+    return True, "", {"lines": lines, "commits": [s for s, _ in plain], "path": path}
+
+
+def judge_fix_carry_for(con, task_id, role, x, y, pr_number, git_repo, repo_url, owner_repo, carry, *, need_failed_pass=True):
+    """T-1611 fix-carry (owner M37570 D3) for the PASS of `role` recorded at head x, against PR head y. The other role is the
+    "failed role". need_failed_pass=False is the review rerun's question (the failed role has not re-checked y yet:
+    conditions (1), (3), (4)-(7)). Returns ("carry", (x, main_sha, detail)), ("refused", why) or ("na", None) when the rule
+    does not apply (switch off, the other role has no FAIL, its latest verdict is not the expected PASS/FAIL). Never raises
+    for a git problem: that is "refused" with "cannot verify"."""
+    on, max_lines = judge_fix_carry_limits(con)
+    if not on or not repo_url or not x:
+        return "na", None
+    failed = "qa" if role == "reviewer" else "reviewer"
+    last = con.execute("SELECT verdict,head_sha FROM verdicts WHERE task_id=? AND role=? ORDER BY id DESC LIMIT 1",
+                       (task_id, failed)).fetchone()
+    mine = con.execute("SELECT verdict FROM verdicts WHERE task_id=? AND role=? ORDER BY id DESC LIMIT 1",
+                       (task_id, role)).fetchone()
+    if not last or not mine or mine["verdict"] != "pass":  # (3) the passing role's latest verdict is the PASS: no FAIL after it
+        return "na", None
+    fail_heads = {(r["head_sha"] or "").lower() for r in con.execute(
+        "SELECT head_sha FROM verdicts WHERE task_id=? AND role=? AND verdict='fail'", (task_id, failed))}
+    if not fail_heads:
+        return "na", None
+    if need_failed_pass:
+        if last["verdict"] != "pass":
+            return "na", None
+        fh = last["head_sha"] or ""
+        if fh.lower() != y.lower():
+            if fh not in carry:
+                carry[fh] = verdict_carries(git_repo, fh, y, pr_number, repo_url, owner_repo) if fh else (False, "verdict has no head", None, [])
+            if not carry[fh][0]:
+                return "na", None  # (2) the failed role has not passed y (or a head a main merge carries to y)
+    elif last["verdict"] != "fail":
+        return "na", None
+    if x not in carry:
+        carry[x] = verdict_carries(git_repo, x, y, pr_number, repo_url, owner_repo)
+    ok, why, info = judge_fix_carry_walk(con, git_repo, x, y, pr_number, repo_url, owner_repo, carry[x], max_lines)
+    if not ok:
+        return "refused", why
+    if not fail_heads & {p.lower() for p in info["path"]}:
+        return "refused", f"{failed} has no FAIL at {x[:8]} or on a head up to {y[:8]}"  # (3)
+    main_sha = _git_rc([*HARDENED_GIT_FLAGS, "rev-parse", "--verify", "refs/factory-judge/main"], repo=git_repo, env=_carry_env())[1]
+    return "carry", (x, main_sha, {**info, "failed_role": failed})
 
 
 def verdict_pass_holds_for_pr_head(con, task_id, role, pr_head, pr_number, git_repo, repo_url, owner_repo, carry,
@@ -6534,7 +6674,8 @@ def verdict_pass_holds_for_pr_head(con, task_id, role, pr_head, pr_number, git_r
     carry-over). Shared by _judge_gate_and_merge, train_ready and judge_verdicts_stale; autospawn may be stricter in
     callers but never looser than this rule. `carry` is a memo from verdict head -> verdict_carries result.
     `carry_unavailable` is used when `repo_url` could not be read (gate) instead of calling verdict_carries. Returns one
-    of (\"missing\", None), (\"holds\", None), (\"carry\", (verdict_head, main_sha, merges)), (\"stale\", (verdict_head, why))."""
+    of (\"missing\", None), (\"holds\", None), (\"carry\", (verdict_head, main_sha, merges)), (\"fixcarry\", (verdict_head,
+    main_sha, detail)) (T-1611 fix-carry; only when the pure-main-merge carry does not apply), (\"stale\", (verdict_head, why))."""
     last = con.execute("SELECT verdict,head_sha FROM verdicts WHERE task_id=? AND role=? ORDER BY id DESC LIMIT 1",
                        (task_id, role)).fetchone()
     if not last or last["verdict"] != "pass":
@@ -6554,6 +6695,15 @@ def verdict_pass_holds_for_pr_head(con, task_id, role, pr_head, pr_number, git_r
     ok, why, main_sha, merges = carry[x]
     if ok:
         return "carry", (x, main_sha, merges)
+    if repo_url and x and not why.startswith("cannot verify"):
+        fkey = ("fix", role, x)  # T-1611: the other role's PASS carries across a small fix when the failed role re-passed
+        if fkey not in carry:
+            carry[fkey] = judge_fix_carry_for(con, task_id, role, x, pr_head, pr_number, git_repo, repo_url, owner_repo, carry)
+        fkind, finfo = carry[fkey]
+        if fkind == "carry":
+            return "fixcarry", finfo
+        if fkind == "refused":
+            why = f"{why}; fix-carry refused: {finfo}"
     return "stale", (x, why)
 
 
@@ -7187,13 +7337,17 @@ def close_landed_pr(pr_url, main_sha, reason):
     return "" if p.returncode == 0 else (p.stderr.strip() or f"gh pr close exit {p.returncode}")
 
 
-def record_merged(con, t, a, sha, shown, reason, carried=(), post_err=""):
+def record_merged(con, t, a, sha, shown, reason, carried=(), post_err="", fix_carried=()):
     """The tail of a merge: judge verdict at head `sha`, task done, `merged` event naming `shown` (the head, or the real
     main commit when it is known), post-merge hook. Shared by the normal merge and the already-landed paths."""
     for role, x, main_sha, merges in carried:
         event(con, "task", a.task, "verdict-carried", json.dumps(
             {"role": role, "from": x, "to": sha, "main": main_sha, "merges": merges}))
         print(f"{role} PASS carried {x[:8]} -> {sha[:8]} across {len(merges)} pure origin/main merge(s)")
+    for role, x, main_sha, d in fix_carried:  # T-1611: after the merge succeeded, next to verdict-carried
+        event(con, "task", a.task, "verdict-carried-fix", json.dumps(
+            {"role": role, "from": x, "to": sha, "lines": d["lines"], "commits": d["commits"], "failed_role": d["failed_role"]}))
+        print(f"{role} PASS carried {x[:8]} -> {sha[:8]} across a {d['lines']}-line fix re-checked by {d['failed_role']}")
     con.execute("INSERT INTO verdicts(task_id,pr_url,head_sha,role,verdict,summary,author,created) VALUES(?,?,?,?,?,?,?,?)",
                 (a.task, t["pr_url"], sha, "judge", "merge", reason, actor(), now()))
     con.execute("UPDATE tasks SET status='done', updated=? WHERE id=?", (now(), a.task))
@@ -7866,7 +8020,7 @@ def _judge_gate_and_merge(con, t, a, reason, pr, sha, waited, proj, stack):
     retried, refreshes, locked = False, 0, False
     while True:
         # Gate: both verdicts must be PASS on this exact head, CI green, PR open & mergeable.
-        problems, carry, carried = [], {}, []
+        problems, carry, carried, fix_carried = [], {}, [], []
         owner_repo = "/".join(t["pr_url"].split("/")[3:5])
         try:
             repo_url = gh_json("repo", "view", owner_repo, "--json", "url")["url"]
@@ -7884,6 +8038,9 @@ def _judge_gate_and_merge(con, t, a, reason, pr, sha, waited, proj, stack):
             elif kind == "carry":
                 x, main_sha, merges = info
                 carried.append((role, x, main_sha, merges))
+            elif kind == "fixcarry":
+                x, main_sha, detail = info
+                fix_carried.append((role, x, main_sha, detail))
             elif kind == "stale":
                 x, why = info
                 problems.append(f"{role} PASS is for {x[:8]}, head is now {sha[:8]} ({why})")
@@ -7961,7 +8118,7 @@ def _judge_gate_and_merge(con, t, a, reason, pr, sha, waited, proj, stack):
                     lock_and_recheck(stack, con, t, a.task)
                     locked = True
                 err = close_landed_pr(t["pr_url"], landed, reason)
-                record_merged(con, t, a, sha, landed, reason, carried, f"PR not closed: {err}" if err else "")
+                record_merged(con, t, a, sha, landed, reason, carried, f"PR not closed: {err}" if err else "", fix_carried)
                 return
         if behind_clean:
             proof = merged_go_refusal(con, git_repo, sha, stale[2])
@@ -8129,7 +8286,7 @@ def _judge_gate_and_merge(con, t, a, reason, pr, sha, waited, proj, stack):
         if still_open and landed:  # on main but GitHub still says OPEN: close it with the pointer, never leave it open
             err = close_landed_pr(t["pr_url"], landed, reason)
             post_err += f"; PR not closed: {err}" if err else ""
-    record_merged(con, t, a, sha, shown, reason, carried, post_err)
+    record_merged(con, t, a, sha, shown, reason, carried, post_err, fix_carried)
     if nr == "merge" and behind_clean:  # T-1676: merged the BEHIND head as it was, no refresh anywhere
         event(con, "task", a.task, "merged-no-refresh", json.dumps({"head": sha, "main": stale[2], "reasons": nr_why}))
         con.commit()
@@ -8183,7 +8340,7 @@ def mech_candidates(con, only=None):
     for t in con.execute(q, (only,) if only else ()).fetchall():
         if t["tier"] and t["tier"] > MECH_MAX_TIER:
             continue
-        if mech_dispute(con, t["id"]):
+        if mech_dispute(con, t["id"]) or runner_managed(con, t["id"]):  # the Option B runner merges its own tasks
             continue
         if task_judge_hold_reason(con, t["id"]):  # a held task is not merged mechanically; judge_autospawn_tick logs the hold
             continue
@@ -8385,6 +8542,14 @@ def mech_try(con, t, mode, retry_s):
         return "would-merge"
     done = con.execute("SELECT status FROM tasks WHERE id=?", (tid,)).fetchone()["status"] == "done"
     return "merged" if done else block("gate returned without merging")
+
+
+def runner_managed(con, tid):
+    """True when the Go Option B runner (`hivemill run`, docs/option-b-runner.md) owns this task: an agents row of role
+    task or task-judge exists for it. The old pipeline (autospawn, ci resume, dispatch, the tick's merger, red-PR mail)
+    leaves such a task alone."""
+    return bool(tid) and con.execute("SELECT 1 FROM agents WHERE task_id=? AND role IN ('task','task-judge') LIMIT 1",
+                                     (tid,)).fetchone() is not None
 
 
 def cmd_mech_merge(a):
@@ -9489,7 +9654,7 @@ def main_protection_problem(slug):
 
 def main_protection_alert(con):
     """Tick hook (R-a): once an hour check main protection of every public_text_repos repo; alert the boss for each one that
-    lacks enforce_admins or the PR requirement. Fix: `python3 ci/publish_repo.py --repo OWNER/NAME --apply` by the owner."""
+    lacks enforce_admins or the PR requirement. Fix: `(cd go && go run ./cmd/ci-publish-repo --repo OWNER/NAME --apply)` by the owner."""
     slugs = sorted(_cfg_slugs(con, "public_text_repos") - _cfg_slugs(con, "frozen_repos"))
     if not slugs:
         return
@@ -9510,7 +9675,7 @@ def main_protection_alert(con):
         if why:
             send(con, "boss", f"public repo {slug}: main protection is too weak",
                  f"{slug} main: {why}. Owner rule R-a: PR required (0 approvals), enforce_admins on, no force push, no deletion. "
-                 f"The owner fixes it with `python3 ci/publish_repo.py --repo {slug} --apply`; agents may not change protection. "
+                 f"The owner fixes it with `(cd go && go run ./cmd/ci-publish-repo --repo {slug} --apply)`; agents may not change protection. "
                  "Next reminder in one hour while it stays wrong.", "alert", sender="tick")
 
 
@@ -11543,7 +11708,14 @@ def _session_tokens(session):
 
 # ───────────────────────────── agents: spawn / done / list ─────────────────────────────
 
-def ensure_hq(con):
+def _hc_host(con, host_exe=None):
+    """True when host IPC goes through hc, which has no workspace or tab verbs (#849)."""
+    return (host_exe or terminal_backend_effective(con)[1]) == "hc"
+
+
+def ensure_hq(con, host_exe=None):
+    if _hc_host(con, host_exe):
+        return None  # hc agents are named terminals: there is no HQ workspace to create
     ws = herdr_workspaces()
     hq = con.execute("SELECT value FROM config WHERE key='hq_workspace'").fetchone()
     if hq and hq["value"] in ws:
@@ -11557,8 +11729,10 @@ def ensure_hq(con):
     return wid
 
 
-def ensure_goal_ws(con, gid):
+def ensure_goal_ws(con, gid, host_exe=None):
     g = con.execute("SELECT * FROM goals WHERE id=?", (gid,)).fetchone() or die(f"no goal {gid}")
+    if _hc_host(con, host_exe):
+        return None  # no workspace verbs on hc (#849)
     ws = herdr_workspaces()
     if g["workspace_id"] in ws:
         return g["workspace_id"]
@@ -11591,10 +11765,10 @@ def place(con, role, goal, team, name, cwd, env, host_exe=None):
         return None, None, name
     envs = [x for k, v in env.items() for x in ("--env", f"{k}={v}")]
     if role in ("boss", "director") or not goal:
-        ws = ensure_hq(con)
+        ws = ensure_hq(con, host_exe)
         tab_label = role if role in ("boss", "director") else "ops"
     else:
-        ws = ensure_goal_ws(con, goal)
+        ws = ensure_goal_ws(con, goal, host_exe)
         tab_label = team or "team"
     tabs = [t for t in herdr_tabs(ws) if t.get("label", "").split(" ")[0] == tab_label]
     for t in tabs:
@@ -13232,9 +13406,11 @@ def start_confirm(con, agents):
                 event(con, "agent", r["name"], "flagless-cleared", {"via": "spawn"})
             if info.get("kick"):
                 an = h.get("name") or r["name"]
-                if herdr("agent", "prompt", an, info["kick"], check=False) is not None:
+                sent = herdr("agent", "prompt", an, info["kick"], check=False) is not None
+                if sent:
                     _cursor_enter_after_prompt(an, agent_runtime_of(r), True)
                     con.execute("UPDATE agents SET last_nudge=? WHERE name=?", (time.time(), r["name"]))
+                nudge_event(con, "start-confirm", r, sent)
             con.execute("UPDATE agents SET start_pending=NULL, start_pending_info=NULL WHERE name=?", (r["name"],))
         elif time.time() - r["start_pending"] > START_CONFIRM_S:
             event(con, "agent", r["name"], "start-uncertain", r["pane_id"])
@@ -13859,7 +14035,7 @@ def cmd_cursor_pilot(a):
         return
 
     if action == "probe":
-        adapter = _cursor_hooks_dir() / "cursor-guard-adapter.py"
+        adapter = _cursor_hooks_dir() / "cursor-guard-adapter"
         cases = [
             ("beforeShellExecution", {"command": "echo ok", "cwd": str(HOME)}, 0, True),
             ("beforeShellExecution", {"command": "herdr server stop", "cwd": str(HOME)}, 0, False),
@@ -13875,7 +14051,7 @@ def cmd_cursor_pilot(a):
         failed = 0
         for event, payload, expect_rc, expect_allow in cases:
             r = subprocess.run(
-                [sys.executable, str(adapter), "--role", role, "--event", event],
+                ["sh", str(adapter), "--role", role, "--event", event],
                 input=json.dumps(payload), capture_output=True, text=True, timeout=60,
             )
             try:
@@ -14174,7 +14350,7 @@ def _evidence_is_command(text):
         toks = seg.split()
         while toks and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=\S*$", toks[0]):
             toks.pop(0)
-        if len(toks) >= 2 and (toks[0] in _EVIDENCE_RUNNERS or toks[0].startswith(("ci/", "./"))):
+        if len(toks) >= 2 and (toks[0].rsplit("/", 1)[-1] in _EVIDENCE_RUNNERS or toks[0].startswith(("ci/", "./"))):
             return True
     return False
 
@@ -17673,7 +17849,7 @@ def gate_execute(con, run_id, proj, kind, owner_repo, head, main_sha, note, repo
                 if counts["main_count"] is None:
                     raise RuntimeError(f"main test count: {why}")
     summary = wt_root / "reports" / "summary.json"
-    if summary.is_file():  # written by tests/gate_shards.py: the aggregate over all shards
+    if summary.is_file():  # legacy project-provided aggregate over all shards
         try:
             sm = json.loads(summary.read_text())
             note = "; ".join(x for x in (note, f"shards={sm['shards']} tests={sm['tests']} wall={sm['wall_s']}s cpu={sm['cpu_s']}s") if x)
@@ -17817,7 +17993,7 @@ def cmd_gate(a):
 
 # ── gate integration (T-0516): the judge, judge_pr_ready and the tick read gate_runs ──
 # A project is in local mode iff projects.gate_cmd is non-empty; every other project keeps the GitHub-checks path.
-TESTS_REMOVED = re.compile(r"(?im)^[ \t]*tests-removed:[ \t]*(\S.*)$")  # same bypass line as ci/test_count_gate.py
+TESTS_REMOVED = re.compile(r"(?im)^[ \t]*tests-removed:[ \t]*(\S.*)$")  # same bypass line as ci-test-count-gate check
 
 
 def gate_project_for(con, pr_url):
@@ -17953,6 +18129,39 @@ def tick_gate(con):
             event_as(con, "tick", "gate", str(r["id"]), "gate-launched", f"runner pid {p.pid}")
         active += 1
     # error runs of a head that still has a judge waiting are retried by gate_pr_ready (gate_retry_error)
+
+
+def gate_push_tick(con):
+    """T-1828: tick, projects with a gate_cmd only. (1) An in_review task whose PR head on origin has no gate_runs row yet gets
+    one queued run (gate_enqueue dedupes an active run of the PR; tick_gate launches it within gate_max_parallel). (2) A finished
+    run (pass/fail/error) gets one task note: result, full head sha, log path (once per run, throttle row gate-note:<run>).
+    Projects with an empty gate_cmd are untouched."""
+    try:
+        clock = digest_clock().timestamp()
+    except FactoryNowError:
+        clock = time.time()
+    batch = _RepoBatch()
+    for t in con.execute("SELECT * FROM tasks WHERE status='in_review' AND pr_url IS NOT NULL AND pr_url!='' AND branch IS NOT NULL "
+                         "AND branch!='' ORDER BY id").fetchall():
+        proj = gate_project_for(con, t["pr_url"])
+        if not proj:
+            continue
+        head = _review_head(con, t, batch)
+        if head and not gate_run_for_head(con, t["pr_url"], head):
+            rid = gate_enqueue(con, proj, t["pr_url"], head)
+            # gate_enqueue dedupes on the PR: while an older head's run is still active it returns that run (no row for this
+            # head yet); note only when this head really got its own row, else every tick would repeat a wrong note
+            if gate_run_for_head(con, t["pr_url"], head):
+                event_as(con, "tick", "task", t["id"], "note", f"local gate run #{rid} queued for head {head} (pushed)")
+    for r in con.execute("SELECT g.* FROM gate_runs g JOIN tasks t ON t.id=g.task_id WHERE g.kind='pr' AND t.status='in_review' "
+                         "AND g.status IN ('pass','fail','error') ORDER BY g.id DESC LIMIT 50").fetchall():
+        key = f"gate-note:{r['id']}"
+        if _throttled(con, key, clock, float("inf")):
+            continue
+        _throttle_set(con, key, clock)
+        event_as(con, "tick", "task", r["task_id"], "note",
+                 f"local gate {r['status'].upper()} on head {r['head_sha'] or '?'} (run #{r['id']}); log {r['log_path'] or '-'}"
+                 + (f"; {r['note']}" if r["note"] and r["status"] != "pass" else ""))
 
 
 def gate_pr_ready(con, proj, pr_url, behind_ok=False):
@@ -18170,19 +18379,25 @@ def cmd_res(a):
 
 # ───────────────────────────── tick: the deterministic heartbeat ─────────────────────────────
 
-def tick_lock(busy_exit=0):
-    """Take the tick/up lock. Busy: exit 0 "skipping" (tick, up) or, with busy_exit set, die with that code (retry later)."""
+def tick_lock(busy_exit=0, wait_s=0):
+    """Take the tick/up lock. Busy: exit 0 "skipping" (tick, up) or, with busy_exit set, die with that code (retry later).
+    wait_s > 0 retries every second for that long first (`up` at boot races the first timer tick, #849)."""
     import fcntl
     RUN.mkdir(exist_ok=True)
     f = open(RUN / "tick.lock", "w")
-    try:
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        if busy_exit:
-            die("tick running, retry in a minute", busy_exit)
-        print("another tick/up is running; skipping")
-        sys.exit(0)
-    return f
+    deadline = time.time() + wait_s
+    while True:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except BlockingIOError:
+            if time.time() >= deadline:
+                break
+            time.sleep(1)
+    if busy_exit:
+        die("tick running, retry in a minute", busy_exit)
+    print("another tick/up is running; skipping")
+    sys.exit(0)
 
 
 def _fsync_path(path):
@@ -18565,9 +18780,12 @@ def _hq_nudge_tick(con, r, h, list_ok, t, cooldown, starting):
         pane_text = _hq_pane_text(an)
         if pane_text is None or has_unsent_input(pane_text) or classify_dialog(pane_text)[0] != "unknown":
             return
+    kind = "idle" if text.startswith("⏱") else "unread"
     if herdr("agent", "prompt", an, text, check=False) is None:
+        nudge_event(con, kind, r, False)
         _hq_report_undeliverable(con, r, h, "prompt-failed")  # last_nudge stays: the next tick retries
         return
+    nudge_event(con, kind, r, True)
     _cursor_enter_after_prompt(an, agent_runtime_of(r), True)
     con.execute("UPDATE agents SET last_nudge=? WHERE name=?", (t, name))
     con.execute("DELETE FROM throttle WHERE substr(key,1,?)=? OR key=?",
@@ -18851,6 +19069,8 @@ def autospawn_block_reason(con, t):
         r = con.execute("SELECT status FROM tasks WHERE id=?", (d,)).fetchone()
         if r and r["status"] not in ("done", "cancelled"):
             return f"depends_on {d} is {r['status']}, not done"
+    if runner_managed(con, t["id"]):
+        return "runner-managed (Option B: its own judge)"
     return None
 
 
@@ -18971,7 +19191,7 @@ def judge_verdicts_stale(con, t, clock):
     for role in ("reviewer", "qa"):
         kind, info = verdict_pass_holds_for_pr_head(con, t["id"], role, sha, number, git_repo, repo_url,
                                                    owner_repo, carry)
-        if kind in ("holds", "carry"):
+        if kind in ("holds", "carry", "fixcarry"):
             continue
         if kind == "missing":
             return f"{role}:missing:{sha[:8]}", f"no {role} PASS"[:300]
@@ -18982,7 +19202,7 @@ def judge_verdicts_stale(con, t, clock):
                 carry.pop(x, None)  # the no-repo_url probe must not stick once we have a URL
                 kind, info = verdict_pass_holds_for_pr_head(con, t["id"], role, sha, number, git_repo, repo_url,
                                                            owner_repo, carry)
-                if kind in ("holds", "carry"):
+                if kind in ("holds", "carry", "fixcarry"):
                     continue
                 if kind == "missing":
                     return f"{role}:missing:{sha[:8]}", f"no {role} PASS"[:300]
@@ -19851,7 +20071,7 @@ def _tick_u_reap_loop(con, st):
         tui_list_ok = st.get("tui_list_ok", True)
         # 1. reap finished workers; detect lost agents; record session ids for resume
         remote_terms, hq_name = None, None
-        for r in con.execute("SELECT * FROM agents WHERE status IN ('live','done')").fetchall():
+        for r in con.execute("SELECT * FROM agents WHERE status IN ('live','done') AND role NOT IN ('task','task-judge')").fetchall():
             row_exe = _agent_host_exe(con, r)
             rm = _spawn_args_row(r).get("machine")
             if rm:
@@ -19994,7 +20214,8 @@ def _tick_u_drift(con, st):
 def _tick_u_flagless(con, st):
         # 1b. flagless panes (resumed by herdr without role flags) surface even without `factory up`
         notify_flagless(con, [f for f in flagless_scan(
-            con, con.execute("SELECT * FROM agents WHERE status='live' AND session_id IS NOT NULL").fetchall(),
+            con, con.execute("SELECT * FROM agents WHERE status='live' AND session_id IS NOT NULL "
+                             "AND role NOT IN ('task','task-judge')").fetchall(),
             throttle=True) if f["new"]])
         _pt_lap("flagless")
 
@@ -20023,6 +20244,10 @@ def _tick_u_stop_fallback(con, st):
 
 def _tick_u_gate(con, st):
         # 1c''. local merge gate (T-0516): launch the queued gate runs within gate_max_parallel
+        try:
+            gate_push_tick(con)
+        except Exception as e:  # noqa: BLE001 — the push pass must not stop the launch pass
+            event(con, "tick", "gate", "gate-tick-error", f"push: {e}"[:300])
         try:
             tick_gate(con)
         except Exception as e:  # noqa: BLE001 — a bad gate row must never stop the tick
@@ -20274,7 +20499,7 @@ def _tick_u_nudge(con, st):
             nudge_hc_list = _host_agents_list("hc") or []
             nudge_hc_by = {x["name"]: x for x in nudge_hc_list if x.get("name")}
         nudge_by_name, nudge_by_pane = _agents_index(nudge_agents)
-        for r in con.execute("SELECT * FROM agents WHERE status='live'").fetchall():
+        for r in con.execute("SELECT * FROM agents WHERE status='live' AND role NOT IN ('task','task-judge')").fetchall():
             if r["role"] in ("boss", "director"):
                 list_ok = True
                 if nudge_eff == "hc" and _agent_host_exe(con, r) == "herdr":
@@ -20310,8 +20535,10 @@ def _tick_u_nudge(con, st):
                 text = "⏱ Director cycle: run your cycle checklist (survey, resources, unblock, report)."
             if text:
                 an = h.get("name") or r["name"]
-                if herdr("agent", "prompt", an, text, check=False) is not None:
+                sent = herdr("agent", "prompt", an, text, check=False) is not None
+                if sent:
                     _cursor_enter_after_prompt(an, agent_runtime_of(r), True)
+                nudge_event(con, "unread" if unread["c"] else "idle", r, sent)
                 con.execute("UPDATE agents SET last_nudge=? WHERE name=?", (st["t"], r["name"]))
         _pt_lap("nudge")
         # 3a. stale unread mail: one alert per agent whose unread mail is older than stale_unread_alert_s (G-003)
@@ -20410,9 +20637,31 @@ def _tick_u_relaunches(con, st):
             event(con, "tick", "cursor-kickoff", "cursor-kickoff-error", str(e)[:300])
 
 
+SPEND_ALERT_TIMEOUT = 90  # seconds the factory-go child of the spend alert may run
+
+
+def spend_alert_tick(con):
+    """Tick hook (T-1824, owner order M41393): `factory-go spend-alert` checks hm-spend for a token-spend spike (at most every
+    15 minutes, one alert per clock hour to claude-boss; docs/spend-alert.md). Never raises."""
+    try:
+        con.commit()  # no write transaction of ours while the Go child writes
+        if cli_binary_state() != "ok":
+            return
+        env = {k: v for k, v in os.environ.items() if k != "FACTORY_CLI_IMPL"}
+        r = subprocess.run([str(Path(guard_lib_dir()) / CLI_GO_BIN), "spend-alert"], env=env, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=SPEND_ALERT_TIMEOUT)
+        if r.stdout:
+            sys.stdout.write(r.stdout)
+        if r.returncode != 0:
+            print(f"spend_alert: factory-go spend-alert exit {r.returncode}", file=sys.stderr)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"spend_alert: factory-go spend-alert failed ({type(e).__name__}: {e})", file=sys.stderr)
+
+
 def _tick_u_util(con, st):
         util_sample(con)
         util_alerts(con)
+        spend_alert_tick(con)
         owner_blocker_alerts(con)
         owner_alert_feed_tick(con)
         owner_alert_send_tick(con)
@@ -20916,7 +21165,13 @@ def write_guard_export(con, path=None):
     when the file is missing, unparsable or older than guard.GuardExportMaxAge. It lives in run/ (git-ignored), not
     state/, which is committed and pushed: a timestamp that changes every tick would add a commit per tick."""
     path = path or RUN / "guard-export.json"
+    lead_goals = {}
+    for lead, goal in con.execute("SELECT DISTINCT lead_agent, goal_id FROM teams "
+                                  "WHERE lead_agent IS NOT NULL AND lead_agent != '' "
+                                  "AND goal_id IS NOT NULL AND goal_id != '' ORDER BY lead_agent, goal_id"):
+        lead_goals.setdefault(lead, []).append(goal)
     doc = {
+        "lead_goals": lead_goals,
         "version": GUARD_EXPORT_VERSION,
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "config": {k: cfg(con, k) for k in GUARD_EXPORT_KEYS},
@@ -21060,9 +21315,12 @@ def cmd_export(a):
 
 # ───────────────────────────── up: rebuild after reboot ─────────────────────────────
 
+UP_LOCK_WAIT_S = 90  # boot: wait out the first tick instead of skipping the HQ start (#849)
+
+
 def cmd_up(a):
     refuse_worker("up")
-    lock = tick_lock()  # noqa: F841
+    lock = tick_lock(busy_exit=3, wait_s=UP_LOCK_WAIT_S)  # still busy: exit non-zero so systemd retries the unit  # noqa: F841
     con = db()
     require_role(con, "boss")
     render_all_settings()  # every role's rendered settings are rewritten before anything is (re)started
@@ -21461,6 +21719,7 @@ def tick_recycle(con):
         con.execute("UPDATE agents SET relaunch_requested_at=?, relaunch_requested_by=?, relaunch_fresh=1 WHERE name=?",
                     (now(), "tick", r["name"]))
         event(con, "agent", r["name"], "recycle-queued", {"context_tokens": ctx, "limit": limit, "session": r["session_id"]})
+        nudge_event(con, "recycle", r, True, result="queued")  # the queued relaunch is the recycle prompt
 
 
 LEAD_WAKING = ("live", "starting", "queued")  # a lead row in one of these has its wake in flight
@@ -21585,7 +21844,7 @@ def dispatch_candidates(con):
     for t in rows:
         if not set(json.loads(t["depends_on"] or "[]")) <= done:
             continue
-        if not (t["spec"] or "").strip():
+        if not (t["spec"] or "").strip() or runner_managed(con, t["id"]):
             continue
         if t["role"] in ("coder", "qa") and not (t["acceptance"] or "").strip():
             continue  # cmd_spawn would refuse it
@@ -22042,6 +22301,44 @@ def _review_head_done(con, tid, head, clock):
     return _throttled(con, f"review-head:{tid}:{head}", clock, float("inf")) or not _rerun_missing(con, tid, head)
 
 
+FIX_CARRY_BRIEF = ("Fix-carry round (T-1611): re-check your failed findings and review the delta `git diff {x}..{y}` (literal shas); "
+                   "your PASS is for the whole PR at {y}; the other role's PASS at {x} will carry. ")
+
+
+def _judge_rerun_fix_plan(con, t, sha):
+    """T-1611 fix-carry for the review rerun. With config fix_carry on, a head `sha` whose one role has a PASS (at x) and
+    whose other role's latest verdict is a FAIL: ("only", failed_role, x) when the PASS at x would carry across the delta
+    x..sha (conditions (1), (3)-(7), so only the failed role re-checks); ("carried", None, x) when the failed role has already
+    PASSed on sha and the carry holds (nothing left to start); else None (reviewer + qa as before, also on any "cannot verify")."""
+    if judge_fix_carry_limits(con)[0] is False:
+        return None
+    last = {r: con.execute("SELECT verdict,head_sha FROM verdicts WHERE task_id=? AND role=? ORDER BY id DESC LIMIT 1",
+                           (t["id"], r)).fetchone() for r in ("reviewer", "qa")}
+    m = re.search(r"/pull/(\d+)", t["pr_url"] or "")
+    if not m:
+        return None
+    wt = t["worktree"]
+    git_repo = wt if wt and Path(wt).is_dir() else HOME
+    owner_repo = "/".join(t["pr_url"].split("/")[3:5])
+    for role, failed in (("reviewer", "qa"), ("qa", "reviewer")):
+        p, f = last[role], last[failed]
+        if not p or not f or p["verdict"] != "pass" or not p["head_sha"] or p["head_sha"].lower() == sha.lower():
+            continue
+        passed_here = f["verdict"] == "pass" and (f["head_sha"] or "").lower() == sha.lower()
+        if f["verdict"] != "fail" and not passed_here:
+            continue
+        try:
+            repo_url = gh_json("repo", "view", owner_repo, "--json", "url")["url"]
+        except (SystemExit, ValueError, KeyError):
+            return None  # cannot verify: both roles
+        kind, info = judge_fix_carry_for(con, t["id"], role, p["head_sha"], sha, m.group(1), git_repo, repo_url, owner_repo, {},
+                                   need_failed_pass=passed_here)
+        if kind != "carry":
+            return None
+        return ("carried" if passed_here else "only"), failed, p["head_sha"]
+    return None
+
+
 REVIEW_STOP_NUDGE = "📬 STOP from tick: run factory inbox now and follow the STOP order."
 
 
@@ -22127,7 +22424,7 @@ def review_rerun_tick(con):
         sha = pr["headRefOid"]
         if _review_head_done(con, tid, sha, clock):
             continue
-        if ci_verdict(pr.get("statusCheckRollup"))[0] != "green":
+        if ci_verdict(pr.get("statusCheckRollup"))[0] != "green" and not gate_project_for(con, t["pr_url"]):  # T-1828: gate_cmd set = no wait for GitHub checks
             _review_wait(con, t, sha, "ci", "CI is not green on the new head", clock)
             continue
         if _review_hold(con, t, sha, clock):
@@ -22140,8 +22437,15 @@ def review_rerun_tick(con):
         brief = REVIEW_BRIEF.format(boss=boss).replace("when the PR opened", f"when PR head {sha[:8]} went green after an earlier review round")
         started = []  # what the fyi names; a replacement (T-1600) sends no mail, its events are review-autospawn + review-respawn
         gate_closed = False
+        plan = _judge_rerun_fix_plan(con, t, sha)  # T-1611: after a FAIL only the failed role re-checks while the other PASS will carry
+        if plan and plan[0] == "carried":
+            continue  # the failed role already PASSed this head and the other role's PASS carries: the judge decides
         due = _respawn_due(con, tid, sha)  # T-1600: roles whose agent on this head ended with no verdict: one replacement each
-        for role in _rerun_missing(con, tid, sha):
+        roles = _rerun_missing(con, tid, sha)
+        if plan:
+            roles = [r for r in roles if r == plan[1]]
+            brief = FIX_CARRY_BRIEF.format(x=plan[2], y=sha) + brief
+        for role in roles:
             name = _rerun_name(con, tid, role, sha)
             g_ok, g_why = gate(con, role=role, runtime=org_runtime(con, role, org_for(con, t["goal_id"], tid)))[:2]
             if not g_ok:
@@ -22155,7 +22459,10 @@ def review_rerun_tick(con):
                 break
             row = con.execute("SELECT status FROM agents WHERE name=?", (name,)).fetchone()
             status = row["status"] if row else "unknown"
-            event(con, "task", tid, "review-autospawn", {"agent": name, "role": role, "tier": t["tier"], "status": status, "head": sha[:8], "sha": sha})
+            ev = {"agent": name, "role": role, "tier": t["tier"], "status": status, "head": sha[:8], "sha": sha}
+            if plan:
+                ev["fix_carry"] = True
+            event(con, "task", tid, "review-autospawn", ev)
             if role in due:  # the mark only after a spawn that went through: a closed gate or a refused spawn retries next tick
                 _throttle_set(con, _respawn_key(tid, sha, role), clock)
                 event(con, "task", tid, "review-respawn", {"agent": name, "role": role, "head": sha[:8]})
@@ -22217,7 +22524,7 @@ def review_autospawn_tick(con):
             if why:
                 _review_wait(con, t, pr["headRefOid"], "local-gate", why, clock)
                 continue
-        elif handoff and ci_verdict(pr.get("statusCheckRollup"))[0] != "green":
+        elif handoff and ci_verdict(pr.get("statusCheckRollup"))[0] != "green":  # fork: HM-52's gate_ignore_pending decides, not upstream's T-1828 gate_cmd rule
             _review_wait(con, t, pr["headRefOid"], "ci", "CI is not green on the head (coder_ci_handoff waits for green)", clock)
             continue  # coder_ci_handoff: the coder left at PR open; first-round review waits for green on the head
         if _review_hold(con, t, pr["headRefOid"], clock):
@@ -22314,8 +22621,8 @@ def coder_ci_resume_tick(con):
     batch, starts = [], 0
     for t in con.execute(
             "SELECT t.* FROM tasks t JOIN goals g ON g.id=t.goal_id WHERE t.status='in_review' AND t.role='coder' AND t.pr_url IS NOT NULL AND t.pr_url != '' "
-            "AND g.status='active' AND NOT EXISTS (SELECT 1 FROM agents a WHERE a.task_id=t.id AND a.role='coder' "
-            "AND a.status NOT IN ('done','exited','lost','cancelled')) ORDER BY COALESCE(g.priority, 2), t.id").fetchall():
+            "AND g.status='active' AND NOT EXISTS (SELECT 1 FROM agents a WHERE a.task_id=t.id AND (a.role IN ('task','task-judge') OR a.role='coder' "
+            "AND a.status NOT IN ('done','exited','lost','cancelled'))) ORDER BY COALESCE(g.priority, 2), t.id").fetchall():
         if starts >= CODER_RESUME_MAX_STARTS:
             return
         tid, team = t["id"], t["team_id"]
@@ -22878,7 +23185,7 @@ def tick_red_pr_owner(con):
     for k in con.execute("SELECT t.id, t.goal_id, t.status, t.waits, t.pr_url, t.branch, tm.lead_agent FROM tasks t LEFT JOIN teams tm ON tm.id=t.team_id AND tm.status='active' "
                          "WHERE t.status IN ('in_progress','in_review','blocked') AND t.pr_url IS NOT NULL AND t.pr_url != '' ORDER BY t.id").fetchall():
         if con.execute("SELECT 1 FROM agents WHERE task_id=? AND role='coder' AND status IN ('live','starting','queued')",
-                       (k["id"],)).fetchone():
+                       (k["id"],)).fetchone() or runner_managed(con, k["id"]):
             continue
         head = _ci_remote_head(k["branch"], batch)
         if head is not None and (_throttled(con, f"ci-red:{k['id']}:{head}", clock, float("inf"))

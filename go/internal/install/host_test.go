@@ -85,7 +85,8 @@ func TestDownloadTimesOutOnAHangingServer(t *testing.T) {
 	defer close(release)
 	start := time.Now()
 	err := tlsHost(t, srv).Download(srv.URL+"/a", filepath.Join(t.TempDir(), "o"))
-	if err == nil || !strings.Contains(err.Error(), "timed out") {
+	// The idle timer and the transport's header timeout share one limit, so either may report first.
+	if err == nil || !(strings.Contains(err.Error(), "timed out") || strings.Contains(err.Error(), "timeout awaiting response headers")) {
 		t.Fatalf("err = %v", err)
 	}
 	if time.Since(start) > 5*time.Second {
@@ -335,5 +336,59 @@ func TestIdleReaderCancelledReadIsTimeout(t *testing.T) {
 		if _, err := r.Read(make([]byte, 4)); !errors.Is(err, context.Canceled) {
 			t.Errorf("%s: err = %v, want context.Canceled", name, err)
 		}
+	}
+}
+
+// withStdin swaps os.Stdin for a pipe holding data and returns the read end, so a test can see what was left unread.
+func withStdin(t *testing.T, data string) *os.File {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.WriteString(data); err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stdin
+	os.Stdin = r
+	t.Cleanup(func() { os.Stdin = old; r.Close(); w.Close() })
+	return r
+}
+
+func TestWaitEnterRefusesNonTTYStdin(t *testing.T) {
+	r := withStdin(t, "x\n")
+	if err := (&OSHost{}).WaitEnter(); err == nil {
+		t.Fatal("WaitEnter read a pipe")
+	}
+	buf := make([]byte, 8)
+	n, _ := r.Read(buf)
+	if n != 2 {
+		t.Errorf("the pipe bytes were consumed: %d left", n)
+	}
+}
+
+func TestRunTTYRefusesNonTTYStdin(t *testing.T) {
+	r := withStdin(t, "x\n")
+	marker := filepath.Join(t.TempDir(), "started")
+	if rc := (&OSHost{}).RunTTY([]string{"sh", "-c", "touch " + marker}); rc == 0 {
+		t.Fatal("RunTTY ran with a pipe on stdin")
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("the child was started")
+	}
+	buf := make([]byte, 8)
+	if n, _ := r.Read(buf); n != 2 {
+		t.Errorf("the pipe bytes were consumed: %d left", n)
+	}
+}
+
+func TestDownloadConnectionFailureNamesURL(t *testing.T) {
+	srv := httptest.NewTLSServer(http.NotFoundHandler())
+	h := tlsHost(t, srv)
+	url := srv.URL + "/unavailable"
+	srv.Close()
+	err := h.Download(url, filepath.Join(t.TempDir(), "out"))
+	if err == nil || !strings.Contains(err.Error(), "cannot fetch "+url) {
+		t.Fatalf("missing download context: %v", err)
 	}
 }

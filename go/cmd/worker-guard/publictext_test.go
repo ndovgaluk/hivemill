@@ -9,8 +9,8 @@ import (
 )
 
 // T-0887: with the public-text rule on (public_text_repos / frozen_repos in the export) the binary decides git and gh
-// writes itself. The binary runs with a --py-hook whose hook file fails when started, next to copies of the real ci/
-// files: a delegation would exit 2 with "failing closed", so an answer equal to the Python hook's proves no Python ran.
+// writes itself. The binary runs with a --py-hook whose hook file fails when started, next to the real
+// allowlist only: scanner sources are deliberately absent. A delegation would fail closed.
 
 func gitIn(t *testing.T, dir string, env []string, args ...string) {
 	t.Helper()
@@ -22,7 +22,7 @@ func gitIn(t *testing.T, dir string, env []string, args ...string) {
 	}
 }
 
-// failingHookLayout is <root>/roles/hooks/worker-guard.py (exit 1 if started) and <root>/ci with the real checker files.
+// failingHookLayout supplies only the trusted allowlist, never Python scanner sources.
 func failingHookLayout(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
@@ -35,7 +35,7 @@ func failingHookLayout(t *testing.T) string {
 	if err := os.WriteFile(hook, []byte("import sys\nsys.exit(1)\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"public_text_guard.py", "scrub_scan.py", "scrub_allowlist.txt"} {
+	for _, f := range []string{"scrub_allowlist.txt"} {
 		b, err := os.ReadFile(filepath.Join("../../../ci", f))
 		if err != nil {
 			t.Fatal(err)
@@ -65,7 +65,6 @@ func publicTextRepo(t *testing.T, origin string) string {
 }
 
 func TestPublicTextOnDecidesWithoutPython(t *testing.T) {
-	hook := absHook(t)
 	stub := failingHookLayout(t)
 	repo := publicTextRepo(t, "https://github.com/o/pub.git")
 	frozen := publicTextRepo(t, "git@"+"github.com:o/old.git")
@@ -100,10 +99,7 @@ func TestPublicTextOnDecidesWithoutPython(t *testing.T) {
 		if code != c.code || strings.Contains(stderr, "failing closed") || strings.Contains(stderr, "Python hook") || !strings.Contains(stderr, c.want) {
 			t.Errorf("%s: exit %d %q, want %d containing %q and no delegation", c.name, code, stderr, c.code, c.want)
 		}
-		pcode, pstderr := callPython(t, hook, payload, env, "--role", "judge")
-		if pcode != code || pstderr != stderr {
-			t.Errorf("%s: python exit %d %q, go exit %d %q", c.name, pcode, pstderr, code, stderr)
-		}
+
 	}
 }
 
@@ -112,8 +108,8 @@ func execCombined(name string, args ...string) (string, error) {
 	return string(out), err
 }
 
-// A rule that cannot decide fails closed, with the Python hook's words: no owner terms, a checker that is missing,
-// and (Go only) a push whose allowlist cannot be located because the shim did not pass --py-hook.
+// Native scanning requires readable terms and, for pushes, a trusted allowlist.
+// Python source availability does not affect a compiled scanner decision.
 func TestPublicTextFailsClosed(t *testing.T) {
 	hook := absHook(t)
 	stub := failingHookLayout(t)
@@ -127,21 +123,29 @@ func TestPublicTextFailsClosed(t *testing.T) {
 	// no owner terms loaded: exit 2 with the same message as the Python hook (and a terms file that cannot be read)
 	for _, env := range [][]string{noTerms, append(append([]string{}, noTerms...), "SCRUB_"+"TERMS_FILE="+filepath.Join(t.TempDir(), "missing.txt"))} {
 		code, stderr := call(t, payload("git commit -m ok"), env, "--role", "judge", "--py-hook", stub)
-		pcode, pstderr := callPython(t, hook, payload("git commit -m ok"), env, "--role", "judge")
-		if code != 2 || code != pcode || stderr != pstderr || !strings.Contains(stderr, "terms") {
-			t.Errorf("no terms: go exit %d %q, python exit %d %q", code, stderr, pcode, pstderr)
+
+		if code != 2 || !strings.Contains(stderr, "terms") {
+			t.Errorf("no terms: exit %d %q", code, stderr)
 		}
 	}
-	// a hook checkout without ci/: the checker cannot be loaded
+	// A hook checkout without ci/ still scans text; a push lacks its required allowlist.
 	bare := filepath.Join(t.TempDir(), "roles", "hooks")
 	if err := os.MkdirAll(bare, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	copyFile(t, hook, filepath.Join(bare, "worker-guard.py"))
 	code, stderr := call(t, payload("git commit -m ok"), terms, "--role", "judge", "--py-hook", filepath.Join(bare, "worker-guard.py"))
-	pcode, pstderr := callPython(t, filepath.Join(bare, "worker-guard.py"), payload("git commit -m ok"), terms, "--role", "judge")
-	if code != 2 || code != pcode || stderr != pstderr || !strings.Contains(stderr, "cannot be loaded") {
-		t.Errorf("no checker: go exit %d %q, python exit %d %q", code, stderr, pcode, pstderr)
+
+	if code != 0 {
+		t.Errorf("native text without Python sources: exit %d %q", code, stderr)
+	}
+	code, stderr = call(t, payload("git commit -m secret"), terms, "--role", "judge", "--py-hook", filepath.Join(bare, "worker-guard.py"))
+	if code != 2 || !strings.Contains(stderr, "public text: 1 hits: owner-term") {
+		t.Errorf("unsafe text without Python sources: exit %d %q", code, stderr)
+	}
+	code, stderr = call(t, payload("git push origin HEAD:factory/t-1"), terms, "--role", "judge", "--py-hook", filepath.Join(bare, "worker-guard.py"))
+	if code != 2 || !strings.Contains(stderr, "scrub_allowlist.txt") {
+		t.Errorf("push without allowlist: exit %d %q", code, stderr)
 	}
 	// text checks need no hook path; a push needs the allowlist beside it
 	if code, stderr := call(t, payload("git commit -m ok"), terms, "--role", "judge"); code != 0 {
@@ -154,9 +158,7 @@ func TestPublicTextFailsClosed(t *testing.T) {
 
 // An allowlist that is not valid UTF-8 crashes Python's read_text, which the hook turns into a refusal: Go says the same.
 func TestPublicTextAllowlistInvalidUTF8FailsClosed(t *testing.T) {
-	hook := absHook(t)
 	stub := failingHookLayout(t)
-	copyFile(t, hook, stub) // callPython runs the real hook from the same layout; the Go run never starts it
 	if err := os.WriteFile(filepath.Join(filepath.Dir(filepath.Dir(filepath.Dir(stub))), "ci", "scrub_allowlist.txt"), []byte("# caf\xe9\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -165,9 +167,9 @@ func TestPublicTextAllowlistInvalidUTF8FailsClosed(t *testing.T) {
 	env := withTerms(t, "FACTORY_HOME="+home)
 	payload := []byte(`{"tool_name":"Bash","tool_input":{"command":"git push origin HEAD:factory/t-1"},"cwd":` + jsonString(repo) + `}`)
 	code, stderr := call(t, payload, env, "--role", "judge", "--py-hook", stub)
-	pcode, pstderr := callPython(t, stub, payload, env, "--role", "judge")
-	if code != 2 || code != pcode || stderr != pstderr || !strings.Contains(stderr, "UnicodeDecodeError") {
-		t.Errorf("invalid UTF-8 allowlist: go exit %d %q, python exit %d %q", code, stderr, pcode, pstderr)
+
+	if code != 2 || !strings.Contains(stderr, "UnicodeDecodeError") {
+		t.Errorf("invalid UTF-8 allowlist: exit %d %q", code, stderr)
 	}
 }
 

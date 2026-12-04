@@ -1,19 +1,31 @@
 # Scrub scanner
 
-`ci/scrub_scan.py` is the factory's own scanner for owner-specific and sensitive data. It is Python 3 standard library only, makes no network calls and writes nothing except stdout and stderr. Third-party scanners are not used and must not be installed.
+The native scanner lives in `go/internal/guard` and is exposed by
+`go/cmd/ci-scrub-scan`. It scans owner-specific and sensitive data without network
+calls or writes beyond stdout/stderr. Third-party scanners are not required.
+The Python implementation remains for legacy callers while they are migrated.
 
 ## Usage
 
-```
-python3 ci/scrub_scan.py --tree [DIR]                       # tracked files (git ls-files in DIR, default .)
-python3 ci/scrub_scan.py --history [DIR] [--exclude-ref REF ...] [--history-allowlist FILE] [--show-line-hash]
-python3 ci/scrub_scan.py --path FILE...                     # arbitrary files, git not needed
+Build from a trusted checkout, then run from its root:
+
+```sh
+go -C go build -o bin/ci-scrub-scan ./cmd/ci-scrub-scan
+./go/bin/ci-scrub-scan --tree [DIR]
+./go/bin/ci-scrub-scan --history [DIR] [--exclude-ref REF ...] [--history-allowlist FILE] [--show-line-hash]
+./go/bin/ci-scrub-scan --path FILE...
 ```
 
-Common options: `--terms-file FILE` (repeatable) and `--allowlist FILE` (default `ci/scrub_allowlist.txt`).
+Common options: repeatable `--terms-file FILE` and `--allowlist FILE`. The native
+policy default is `ci/scrub_allowlist.txt` found above the executable, not from
+the working directory or an environment override. Building into ignored
+`go/bin/` makes the checkout policy discoverable. If the binary is relocated,
+supply an explicit trusted policy when none exists above it; a missing policy
+fails closed. Keep the worker's inherited `SCRUB_TERMS_FILE` intact. These
+examples do not override any locally mandated pre-push command.
 
 - `--tree` scans the files `git ls-files` lists in DIR. Untracked files, symlinks and binary files are not scanned (binary files are counted on stderr).
-- `--history` scans the whole of `git log -p --all --root`: every added or removed line of every blob as committed (binary blobs and symlink targets included), every path name (directories are part of the path), every commit message, each commit's author and committer name and email, every ref name, and the tagger and message of annotated tags. `--exclude-ref` leaves a ref out (for example `refs/heads/state`); repeat it or give several refs. git runs with `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_NO_REPLACE_OBJECTS=1`, no other `GIT_*` variable, and the flags `--text --no-textconv --no-ext-diff --no-renames --no-use-mailmap --root --src-prefix=a/ --dst-prefix=b/ -c core.quotepath=off`, so user config, `.mailmap`, `.gitattributes` and replace refs cannot change what is scanned. Lines are split on LF only, as git does (`--tree` and `--path` use Python's `splitlines`, which also splits on `\r`, `\x0b`, `\x0c` and a few other characters).
+- `--history` scans the whole of `git log -p --all --root`: every added or removed line of every blob as committed (binary blobs and symlink targets included), every path name (directories are part of the path), every commit message, each commit's author and committer name and email, every ref name, and the tagger and message of annotated tags. `--exclude-ref` leaves a ref out (for example `refs/heads/state`); repeat it or give several refs. git runs with `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_NO_REPLACE_OBJECTS=1`, no other `GIT_*` variable, and the flags `--text --no-textconv --no-ext-diff --no-renames --no-use-mailmap --root --src-prefix=a/ --dst-prefix=b/ -c core.quotepath=off`, so user config, `.mailmap`, `.gitattributes` and replace refs cannot change what is scanned. Lines are split on LF only, as git does (`--tree` and `--path` retain Unicode split-line semantics, which also splits on `\r`, `\x0b`, `\x0c` and a few other characters).
 - `--path` scans the given files, for example an HTML page or a SQL dump.
 
 ## What it looks for
@@ -42,7 +54,7 @@ Built-in generic shapes (committed):
 
 `high-entropy-id` finds long opaque ids that no fixed prefix gives away. Three rules keep it quiet on ordinary text:
 
-- The key word must sit in a bounded window: the 100 characters before the token. The scanner never searches the whole line prefix for each token, so a line of hundreds of KB with many candidate tokens still scans in linear time (a 400 KB line of 33-character slash tokens scans in well under a second; `tests/test_scrub_scan.py` pins this at 1 s).
+- The key word must sit in a bounded window: the 100 characters before the token. The scanner never searches the whole line prefix for each token, so a line of hundreds of KB with many candidate tokens still scans in linear time (a 400 KB line of 33-character slash tokens scans in well under a second; `TestScrubPatternBoundedInputs` in `go/cmd/ci-scrub-scan` pins this at 1 s).
 - Slash rule: a token that contains `/` (a path, a URL part, a base64 body) is a candidate only directly after a key word followed by `=` or `:`, for example `token=...`, `api_key: ...` or `secret = "..."`. A key word merely somewhere before it (`the token is /srv/...`) is not enough. Tokens without a slash only need the key word in the window.
 - The token needs a digit, so a long all-letter word or identifier is not a hit. A 64-character lowercase hex string (a SHA-256 digest, as in the history allowlist) is never a hit.
 
@@ -96,7 +108,7 @@ An entry suppresses only hits of its own pattern id on the lines its regex match
 
 ## History allowlist
 
-`--history-allowlist FILE` (committed one: `ci/scrub_history_allowlist.txt`, used by `ci/fresh_export.py`) lists reviewed blob lines. Without the option `--history` behaves as before. Each line has the form:
+`--history-allowlist FILE` (committed one: `ci/scrub_history_allowlist.txt`, used by `ci-fresh-export`) lists reviewed blob lines. Without the option `--history` behaves as before. Each line has the form:
 
 ```
 path:pattern-id:sha256hex  # reason
@@ -119,3 +131,17 @@ The email pattern is bounded (local part up to 64 characters, labels up to 63), 
 | 0 | no hits |
 | 1 | at least one hit |
 | 2 | usage or runtime error (no mode, bad argument, unreadable file or terms file, not a git repository) |
+
+### Public contact links
+
+The `work-with-me/index.html` email exceptions match only the reviewed primary,
+footer and simple contact-link markup, with optional indentation. They match
+whole lines: the generic allowlist suppresses a pattern for an entire line, so
+an unanchored address expression could also hide another email on that line.
+Changing link markup requires review of the exception; do not broaden it to a
+domain or address substring. Owner-term matches remain unsuppressible.
+
+The patterns spell punctuation with character classes, so the allowlist data
+itself needs no email self-exception or history exemption. These entries apply
+only when the scanner uses this repository's allowlist. Standalone homes keep
+their own reviewed allowlist; installation does not overwrite that file.

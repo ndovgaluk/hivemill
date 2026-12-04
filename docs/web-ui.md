@@ -1,5 +1,7 @@
 # Factory web UI
 
+> **Legacy pipeline.** This page describes the paused chain of agents, kept as the rollback. The current flow is the runner: [option-b-runner.md](option-b-runner.md).
+
 A small web page that shows what the factory is doing: goals, tasks, agents, resources, throughput, quality and token cost. It is started with `factory serve`.
 
 ## What it is
@@ -184,7 +186,7 @@ changing the meaning of `root`.
 
 ## Visual QA
 
-`python3 ci/visual_qa.py` captures every page (`/`, `/goals`, a goal, `/tasks`, a task, `/agents`, `/resources`, `/throughput`, `/quality`, `/changelog`, `/tokens`) in light and dark at 1280x860 and 390x844 (44 PNGs) and checks them. It is run by hand or by QA, not by unittest.
+The retired `ci/visual_qa.py` tool captured every page (`/`, `/goals`, a goal, `/tasks`, a task, `/agents`, `/resources`, `/throughput`, `/quality`, `/changelog`, `/tokens`) in light and dark at 1280x860 and 390x844 (44 PNGs) and checks them. It was removed with the legacy web tests. Use the current Go observability tooling described in [obs-ui.md](design/obs-ui.md).
 
 - **Overflow**: the page must not scroll sideways, and no element may reach past the viewport unless a horizontally scrolling ancestor (`overflow-x: auto/scroll`) contains it. The report names the selector and its right edge.
 - **Blank**: on the overview at 1280 px, at most 35% of the content column (right of the sidebar) may be 8x8 px cells of one uniform colour equal to the page background. The share is printed with one decimal.

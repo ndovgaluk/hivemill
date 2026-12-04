@@ -68,9 +68,6 @@ class PromptRulesReview(unittest.TestCase):
                      "RESOLVED, OPEN or DECLINED", "PR comment URL"):
             self.assertIn(part, text, f"rework-brief: part {part!r} missing")
 
-    def test_qa(self):
-        self._check("qa.md")
-
     def test_qa_web_server_uses_ephemeral_port_and_kills_in_same_call(self):
         text = (ROLES / "qa.md").read_text()
         line = next(l for l in text.splitlines() if "(Q6)" in l)

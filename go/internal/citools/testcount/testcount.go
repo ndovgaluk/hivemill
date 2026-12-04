@@ -1,27 +1,15 @@
-// Package testcount is the Go port of ci/test_count_gate.py: fail a PR whose test count drops below its base.
-//
-//	ci-test-count-gate count <tree> [--python-only]
-//	    print the number of unittest tests discovered in <tree>/tests (exit 2 on load errors), then, unless
-//	    --python-only, a second line "go-tests: N" with the Go tests (go test -list) of <tree>/go
-//	ci-test-count-gate check --base N --pr M --body-file F [--base-go N --pr-go M]
-//	    exit 0 if M >= N or the PR body has a "tests-removed: <reason>" line, else 1; with --base-go and --pr-go
-//	    the Go count is held to the same rule
-//
-// The Python count must equal ci/test_count_gate.py, so it is made by the same unittest discovery (python3, an
-// embedded copy of count_tests): importing the test modules is the only way to get the same number. The PR body is
-// untrusted text: it is only ever read from a file.
+// Package testcount counts Go tests and rejects unexplained test-count drops.
+// count prints one integer; check accepts --base, --pr and --body-file.
 package testcount
 
 import (
 	"bufio"
 	"bytes"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"factory/go/internal/citools/affected"
@@ -32,70 +20,21 @@ type LoadError struct{ Msg string }
 
 func (e *LoadError) Error() string { return e.Msg }
 
-// pyCountSnippet is count_tests of ci/test_count_gate.py; argv[1] is the tree.
-const pyCountSnippet = `import os, sys, unittest
-
-def walk(suite):
-    for t in suite:
-        if isinstance(t, unittest.TestSuite):
-            yield from walk(t)
-        else:
-            yield t
-
-tests_dir = os.path.join(os.path.abspath(sys.argv[1]), "tests")
-os.chdir(os.path.dirname(tests_dir))
-sys.path.insert(0, os.path.dirname(tests_dir))
-sys.path.insert(0, tests_dir)
-loader = unittest.TestLoader()
-suite = loader.discover(start_dir=tests_dir, top_level_dir=tests_dir)
-bad = [t.id() for t in walk(suite) if isinstance(t, unittest.loader._FailedTest)]
-if loader.errors or bad:
-    sys.stderr.write("test discovery failed in %s: %s\n" % (tests_dir, ", ".join(bad) or "load errors"))
-    sys.exit(3)
-sys.stdout.write("%d\n" % suite.countTestCases())
-`
-
-// CountPython is the number of tests unittest discovers in <tree>/tests (0 if there is no such directory).
-func CountPython(tree string) (int, error) {
-	abs, err := filepath.Abs(tree)
-	if err != nil {
-		return 0, &LoadError{fmt.Sprintf("bad tree %q: %v", tree, err)}
-	}
-	if st, err := os.Stat(filepath.Join(abs, "tests")); err != nil || !st.IsDir() {
-		return 0, nil
-	}
-	cmd := exec.Command("python3", "-c", pyCountSnippet, abs)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		var ee *exec.ExitError
-		if errors.As(err, &ee) && ee.ExitCode() == 3 {
-			return 0, &LoadError{strings.TrimSpace(stderr.String())}
-		}
-		return 0, &LoadError{fmt.Sprintf("python3 test discovery in %s failed: %v %s; fix the tests or install python3", abs, err, strings.TrimSpace(stderr.String()))}
-	}
-	// test modules may print while importing: the count is the last line
-	lines := strings.Fields(stdout.String())
-	if len(lines) == 0 {
-		return 0, &LoadError{"python3 test discovery printed no count; rerun it by hand in " + abs}
-	}
-	n, err := strconv.Atoi(lines[len(lines)-1])
-	if err != nil {
-		return 0, &LoadError{fmt.Sprintf("python3 test discovery printed %q, not a count", lines[len(lines)-1])}
-	}
-	return n, nil
-}
-
 var goTestName = regexp.MustCompile(`^(Test|Fuzz)\S*$`)
 
-// CountGo is the number of Go tests and fuzz targets `go test -list` finds under <tree>/go (0 if there is no go.mod).
+// CountGo counts Go tests and fuzz targets in an existing checkout directory.
+// A valid non-Go directory counts zero; invalid paths and discovery errors fail.
 func CountGo(tree string) (int, error) {
-	dir := filepath.Join(tree, "go")
-	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err != nil {
+	dir, err := moduleDir(tree)
+	if err != nil {
+		return 0, err
+	}
+	if dir == "" {
 		return 0, nil
 	}
-	cmd := exec.Command("go", "test", "-list", ".", "./...")
+	cmd := exec.Command("go", "test", "-mod=readonly", "-p", "2", "-list", ".", "./...")
 	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOFLAGS=", "GOWORK=off")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
@@ -108,7 +47,39 @@ func CountGo(tree string) (int, error) {
 			n++
 		}
 	}
+	if err := sc.Err(); err != nil {
+		return 0, &LoadError{fmt.Sprintf("read test names: %v", err)}
+	}
 	return n, nil
+}
+
+// Probe filesystem paths, not Git refs. Only genuinely absent modules are zero.
+func moduleDir(tree string) (string, error) {
+	st, err := os.Stat(tree)
+	if err != nil {
+		return "", &LoadError{fmt.Sprintf("read checkout directory %q: %v; count needs a directory, not a Git ref", tree, err)}
+	}
+	if !st.IsDir() {
+		return "", &LoadError{fmt.Sprintf("checkout %q is not a directory", tree)}
+	}
+	for _, dir := range []string{tree, filepath.Join(tree, "go")} {
+		path := filepath.Join(dir, "go.mod")
+		if _, err := os.Lstat(path); err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return "", &LoadError{fmt.Sprintf("inspect module %q: %v", path, err)}
+		}
+		st, err := os.Stat(path)
+		if err != nil {
+			return "", &LoadError{fmt.Sprintf("read module %q: %v", path, err)}
+		}
+		if !st.Mode().IsRegular() {
+			return "", &LoadError{fmt.Sprintf("module %q is not a regular file", path)}
+		}
+		return dir, nil
+	}
+	return "", nil
 }
 
 func tail(s string) string {

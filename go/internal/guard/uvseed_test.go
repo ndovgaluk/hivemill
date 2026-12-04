@@ -2,18 +2,17 @@ package guard
 
 import (
 	"bytes"
-	"encoding/json"
+	"database/sql"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
 // The blocked uv/uvx runner forms of tests/test_worker_guard_uv_runner.py, run with test_sandbox=1 seeded in a temp DB
-// (exit 2) and without it (exit 0). Go finds the runner; the test_sandbox row is read by the Python hook, which the
-// test runs exactly as the binary does (RunPython). The expected exits are those of the Python hook run directly on
-// the same payload.
+// (exit 2) and without it (exit 0). Go finds the runner and reads the test_sandbox row from the guard export written
+// next to the DB; the expected exits are those of the Python hook run directly (from this test only) on the same
+// payload and DB. The Go guard itself never runs Python (T-2112).
 
 // seedFactoryDB creates <home>/db/factory.db with the statements (sqlite is Python's; Go opens none).
 func seedFactoryDB(t *testing.T, stmts ...string) string {
@@ -22,27 +21,33 @@ func seedFactoryDB(t *testing.T, stmts ...string) string {
 	if err := os.MkdirAll(filepath.Join(home, "db"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	script := "import sqlite3, sys\ncon = sqlite3.connect(sys.argv[1])\nfor s in sys.argv[2:]:\n    con.execute(s)\ncon.commit()\ncon.close()\n"
-	out, err := exec.Command("python3", append([]string{"-I", "-c", script, filepath.Join(home, "db", "factory.db")}, stmts...)...).CombinedOutput()
+	db, err := sql.Open("sqlite", filepath.Join(home, "db/factory.db"))
 	if err != nil {
-		t.Fatalf("seeding the DB: %v\n%s", err, out)
+		t.Fatal(err)
 	}
+	defer db.Close()
+	for _, stmt := range stmts {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 	return home
 }
 
 func hookPath(t *testing.T) string {
 	t.Helper()
-	p, err := filepath.Abs("../../../roles/hooks/worker-guard.py")
+	p, err := filepath.Abs("../../../roles/hooks/worker-guard")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(p); err != nil {
-		t.Fatalf("the Python hook is needed: %v", err)
+		t.Fatalf("the checkout marker is needed: %v", err)
 	}
 	return p
 }
 
-// exitThroughBinaryPath is what main does for a Bash payload: Check, and the Python hook for a delegation.
+// exitThroughBinaryPath is what main does for a Bash payload: Check, exit 2 for any block or fail-closed refusal.
 func exitThroughBinaryPath(t *testing.T, cmd, role string) int {
 	t.Helper()
 	return exitThroughBinaryPathCwd(t, cmd, "", role)
@@ -50,36 +55,17 @@ func exitThroughBinaryPath(t *testing.T, cmd, role string) int {
 
 func exitThroughBinaryPathCwd(t *testing.T, cmd, cwd, role string) int {
 	t.Helper()
-	err := Check(cmd, cwd, role, false)
-	if !IsDelegate(err) {
-		return exitOf(err)
-	}
-	payload, _ := json.Marshal(map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": cmd}, "cwd": cwd})
-	return RunPython([]string{"--role", role}, payload, &bytes.Buffer{}, &bytes.Buffer{})
-}
-
-func pythonExit(t *testing.T, cmd, role string) int {
-	t.Helper()
-	payload, _ := json.Marshal(map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": cmd}})
-	c := exec.Command("python3", hookPath(t), "--role", role)
-	c.Stdin = bytes.NewReader(payload)
-	c.Env = os.Environ()
-	err := c.Run()
-	if ee, ok := err.(*exec.ExitError); ok {
-		return ee.ExitCode()
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	return 0
+	return exitOf(Check(cmd, cwd, role, false))
 }
 
 func TestUvRunnersSeededTestSandbox(t *testing.T) {
-	exportTerms(t) // spawn exports it: only the test_sandbox row is left for the Python hook
-	SetPyHook(hookPath(t))
-	t.Cleanup(func() { SetPyHook("") })
+	exportTerms(t) // spawn exports it: only the test_sandbox row is left to read
+	SetHookPath(hookPath(t))
+	t.Cleanup(func() { SetHookPath("") })
 	on := seedFactoryDB(t, "CREATE TABLE config (key TEXT PRIMARY KEY, value TEXT)", "INSERT INTO config VALUES ('test_sandbox', '1')")
 	off := seedFactoryDB(t, "CREATE TABLE config (key TEXT PRIMARY KEY, value TEXT)")
+	writeExport(t, on, exportDoc{Config: map[string]string{"test_sandbox": "1"}}) // the tick's export of the seeded rows
+	writeExport(t, off, exportDoc{})                                              // no test_sandbox row
 	const url = "https://pypi.example.org/simple"
 	blocked := []string{
 		"uvx pytest", "uvx --from x pytest", "uvx pytest==8.0", "uv tool run pytest", "uv --quiet tool run py.test",
@@ -92,12 +78,12 @@ func TestUvRunnersSeededTestSandbox(t *testing.T) {
 		for _, c := range blocked {
 			c = withTestPath(c)
 			t.Setenv("FACTORY_HOME", on)
-			if got, want := exitThroughBinaryPath(t, c, role), pythonExit(t, c, role); got != 2 || want != 2 {
-				t.Errorf("%s %q with test_sandbox=1: go path exit %d, python exit %d, want 2", role, c, got, want)
+			if got := exitThroughBinaryPath(t, c, role); got != 2 {
+				t.Errorf("%s %q with test_sandbox=1: exit %d, want 2", role, c, got)
 			}
 			t.Setenv("FACTORY_HOME", off)
-			if got, want := exitThroughBinaryPath(t, c, role), pythonExit(t, c, role); got != 0 || want != 0 {
-				t.Errorf("%s %q without test_sandbox: go path exit %d, python exit %d, want 0", role, c, got, want)
+			if got := exitThroughBinaryPath(t, c, role); got != 0 {
+				t.Errorf("%s %q without test_sandbox: exit %d, want 0", role, c, got)
 			}
 		}
 		for _, c := range allowed {
@@ -109,19 +95,24 @@ func TestUvRunnersSeededTestSandbox(t *testing.T) {
 	}
 }
 
-// With the Python hook made unreadable a payload that needs a DB decision exits 2 (acceptance 4).
-func TestUvDelegationFailsClosedWithoutThePythonHook(t *testing.T) {
+// With a DB file and no guard export a payload that needs a DB decision exits 2 whatever --py-hook names: nothing
+// falls back to the Python hook (acceptance 4 of the old delegation, T-2112).
+func TestUvDBDecisionFailsClosedWithoutTheExport(t *testing.T) {
 	clearTermsEnv(t)
 	on := seedFactoryDB(t, "CREATE TABLE config (key TEXT PRIMARY KEY, value TEXT)", "INSERT INTO config VALUES ('test_sandbox', '1')")
 	t.Setenv("FACTORY_HOME", on)
-	for _, hook := range []string{"", filepath.Join(t.TempDir(), "missing.py"), t.TempDir()} {
-		SetPyHook(hook)
+	for _, hook := range []string{"", filepath.Join(t.TempDir(), "missing.py"), hookPath(t)} {
+		resetHookState()
 		var stderr bytes.Buffer
-		if code := RunPython([]string{"--role", "coder"}, []byte(`{"tool_name":"Bash","tool_input":{"command":"uvx ruff"}}`), &bytes.Buffer{}, &stderr); code != 2 || stderr.Len() == 0 {
-			t.Errorf("hook %q: exit %d stderr %q, want 2 with a message", hook, code, stderr.String())
+		argv := []string{"--role", "coder"}
+		if hook != "" {
+			argv = append([]string{"--py-hook", hook}, argv...)
+		}
+		if code := HookMain(argv, strings.NewReader(`{"tool_name":"Bash","tool_input":{"command":"uvx ruff"}}`), &bytes.Buffer{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "failing closed") {
+			t.Errorf("hook %q: exit %d stderr %q, want 2 failing closed", hook, code, stderr.String())
 		}
 	}
-	SetPyHook("")
+	resetHookState()
 }
 
 // withTestPath names a test file on a pytest form: T-0435 refuses bare pytest (full suite) with or without test_sandbox,

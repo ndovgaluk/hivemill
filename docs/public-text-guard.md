@@ -1,29 +1,51 @@
 # Public text guard
 
-`ci/public_text_guard.py` refuses private data in text that is about to become public: PR titles and bodies, comments,
-commit messages, branch names and pushed diffs. It reuses `ci/scrub_scan.py` (imported by path, never copied) and adds
-only what text in public needs. Python 3 stdlib, no network. Exit codes: 0 clean, 1 hits, 2 usage or runtime error.
+The native Go public-text guard refuses private data in PR titles and bodies,
+comments, commit messages, branch names and pushed diffs. It uses the scanner in
+`go/internal/guard`, makes no network calls, and returns 0 for clean input, 1 for
+findings, or 2 for usage/runtime errors.
 
 ## Usage
 
-```
-public_text_guard.py text [FILE|-]                 # scan a file or stdin
-public_text_guard.py ref NAME...                   # scan branch/tag names
-public_text_guard.py push [--repo DIR] BASE HEAD   # scan what pushing HEAD publishes beyond BASE
+Build from a trusted checkout, then run from its root:
+
+```sh
+go -C go build -o bin/ci-public-text-guard ./cmd/ci-public-text-guard
+./go/bin/ci-public-text-guard text [FILE|-]
+./go/bin/ci-public-text-guard ref NAME...
+./go/bin/ci-public-text-guard push [--repo DIR] BASE HEAD
 ```
 
-Options (before or after the mode): `--terms-file FILE` (repeatable), `--no-terms` (tests/CI only), and for `push`
-`--allowlist FILE` (default `ci/scrub_allowlist.txt`).
+Owner terms come from the inherited `SCRUB_TERMS_FILE` or repeatable
+`--terms-file FILE`. `--no-terms` is for tests/CI only. Do not clear the terms
+variable exported to a worker. A local instruction requiring a particular
+pre-push command still applies; these examples do not override it.
+
+For `push`, `--allowlist FILE` selects an explicit trusted policy. Without it,
+the native tool finds `ci/scrub_allowlist.txt` above its executable. A relocated
+binary must receive a policy explicitly if none is available there; discovery
+never trusts the current directory or an environment override. Missing policy
+fails closed. Building into the checkout's ignored `go/bin/` keeps the shipped
+policy discoverable.
+
+The legacy Python entry point remains for old CLI callers. Some native help and
+error strings retain its name for compatibility; the examples above run Go.
 
 Output is one line per hit, `<pattern-id> <location> <masked>`, then `N hits`. Locations: `line N` (text),
 `ref:<name>`, `commit:<sha8>:message|author|committer|path`, `<path>:<line>` (added diff line). Hits are masked with
-`scrub_scan.mask` (at most the first 4 characters). Owner terms are never printed; only their count goes to stderr.
+the native masking routine (at most the first 4 characters). Owner terms are never printed; only their count goes to stderr.
 
 `push` scans every commit in `BASE..HEAD`: message, author and committer name and email, every changed path name and
 every added diff line of each commit (a line added in one commit and removed in the next is still published, so it
 is a hit). A merge commit is diffed with `--cc`: only lines new against every parent count, so a merge of
 `main` does not report content `BASE` already published, while a line added in the merge itself does. Added lines honour `ci/scrub_allowlist.txt` by path and pattern id exactly as `scrub_scan --tree` does;
 owner-term, `ipv4` and `private-host` hits are never allowlisted. Messages, identities, paths and ref names have no allowlist.
+
+The native Go scanners also exclude commits reachable from the locally recorded remote default branch
+(`origin/HEAD`, otherwise `origin/main`). They resolve that ref to a commit ID before scanning. This avoids
+re-reporting published commit identities when a feature branch merges main; new branch commits and merge
+resolutions remain scanned. Missing or unusable refs exclude nothing. A symbolic `origin/HEAD` must stay
+under `refs/remotes/origin/`. This check does not fetch or establish the freshness of remote-tracking refs.
 
 Image binaries: an added or changed blob that is a verified image (PNG, JPEG, WebP or GIF magic and a well-formed
 structure with only known chunks, CRC-checked for PNG, nothing after the end marker) has its compressed pixel data
@@ -32,7 +54,7 @@ skipped, because random bytes can match an owner term by chance. Its text-bearin
 metadata chunks. The decision comes from the content, never the extension; anything malformed, unknown or not an image
 is scanned as text, as before. Hits name the path and the part, never the term.
 
-Importable API (for the worker-guard hook and `bin/factory`): `check_text(text, terms)` and `check_ref(name, terms)`
+Legacy Python importable API (still used by `bin/factory_cli.py`): `check_text(text, terms)` and `check_ref(name, terms)`
 return `[(pattern_id, masked)]`; `check_push(repo, base, head, terms, allowlist=None)` returns
 `[(pattern_id, location, masked)]`; `load_terms_or_fail(env, config_path)` returns the terms or raises `NoTermsError`.
 
@@ -65,21 +87,26 @@ run time, or private data that has no fixed shape. Review is still the last line
 
 ## Tests
 
-`tests/test_public_text_guard.py` runs `tests/fixtures/public_text_corpus.json` through the CLI and the API. The corpus
+`go/internal/guard/public_text_corpus_test.go` runs `tests/fixtures/public_text_corpus.json`
+through the native command entry point and scanner API. The corpus
 holds templates (for example `{HOME}`, `{GHP}`) that the test expands, so the repo itself adds no scrub hits.
+Image push contracts run natively in `go/internal/guard/image_push_contract_test.go`,
+including metadata after JPEG pixel data and fallback scanning of corrupt images.
 
 ## Pre-push hook (T-0696)
 
 Every push to a `public_text_repos` remote is checked at push time, not only at judge time. Two layers:
 
-- `roles/hooks/worker-guard.py` blocks an agent's `git push` (see docs/worker-guard.md).
-- `factory spawn` installs `<git-common-dir>/hooks/pre-push` (a wrapper around `ci/pre_push_public_text.py`, with the
-  factory home baked in) when it creates or reuses a task worktree or clone, so plain git is covered too. It is a hook file,
+- `hivemill guard` blocks an agent's `git push` (see docs/worker-guard.md).
+- `hivemill` installs `<clone>/.git/hooks/pre-push` (a wrapper around `hivemill check public-text`, with the
+  factory home baked in) when it prepares a task clone, so plain git is covered too. It is a hook file,
   not `core.hooksPath`, which the git config allow-list refuses.
 
 For each pushed ref it scans the destination ref name and every new commit (messages, identities, paths, added lines): the
 range is the remote's old sha, else the merge-base with `origin/main`. A delete pushes nothing and is skipped. A remote that
 is not in `public_text_repos` is unaffected; with the list empty the hook does nothing. It fails closed: unreadable factory
-DB, missing or empty terms file, unloadable checker, no base, or an unparsable remote URL while a public repo is configured
-all refuse the push. Output is `pre-push: refused (public text: N hits: <pattern ids>)`; the term is never printed. Tests:
-`tests/test_pre_push_public_text.py`.
+DB, missing or empty terms file, scanner failure, or no base all refuse the push.
+An unparsable remote URL is scanned when a public repo is configured; it never bypasses the scan. Output is `pre-push: refused (public text: N hits: <pattern ids>)`; the term is never printed. Tests:
+`go/cmd/hivemill/standalone_test.go` exercises real pushes and installed-hook input;
+`go/internal/hm/cowclone_test.go` checks hook installation and restoration.
+The standalone checker contracts also live in `go/cmd/ci-pre-push-public-text/`.

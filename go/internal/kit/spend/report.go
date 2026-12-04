@@ -1,13 +1,17 @@
 // Package spend measures where Claude tokens go on one machine and applies context limits to its agents. It reads
-// Claude Code transcripts (~/.claude/projects/**/*.jsonl) and settings files only: no factory DB, no network.
+// Claude Code transcripts (~/.claude/projects/**/*.jsonl, or .jsonl.gz once `hivemill clean` gzipped them) and settings
+// files only: no factory DB, no network.
 // docs/token-discipline.md explains the numbers and the limits.
 package spend
 
 import (
 	"bufio"
 	"bytes"
+	"compress/gzip"
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -40,7 +44,8 @@ type Request struct {
 	Speed   string
 	Usage   tokens.Usage
 	At      time.Time
-	First   bool // the first request of its transcript file: the session's start-up
+	First   bool   // the first request of its transcript file: the session's start-up
+	Key     string // message id and request id: one per request
 }
 
 // Context is the prompt size of the request: everything the model read.
@@ -55,8 +60,11 @@ type Bucket struct {
 	Model          string  `json:"model,omitempty"`
 	Requests       int     `json:"requests"`
 	Tiny           int     `json:"tiny_requests"`
+	Input          int64   `json:"input_tokens"`
 	Output         int64   `json:"output_tokens"`
 	CacheRead      int64   `json:"cache_read_tokens"`
+	CacheWrite5m   int64   `json:"-"` // accounting breakdown; CacheWrite is their sum
+	CacheWrite1h   int64   `json:"-"`
 	CacheWrite     int64   `json:"cache_write_tokens"`
 	Cost           float64 `json:"cost_usd"`
 	CacheWriteCost float64 `json:"cache_write_cost_usd"`
@@ -64,9 +72,12 @@ type Bucket struct {
 	ContextSum     int64   `json:"-"`
 	ContextMax     int64   `json:"max_context_tokens"`
 	StartContext   int64   `json:"start_context_tokens"`
+	startFound     bool    // the first request of the transcript fell in the window; startCtx is its context
+	startCtx       int64
 	AvgContext     int64   `json:"avg_context_tokens"`
 	SpawnCost      float64 `json:"spawn_usd"`
 	PollingCost    float64 `json:"polling_usd"`
+	WorkflowAgents int     `json:"workflow_agents,omitempty"` // Workflow agent transcripts of the session (SessionCosts only)
 	WorkCost       float64 `json:"work_usd"`
 	first          time.Time
 }
@@ -81,13 +92,19 @@ func (b *Bucket) add(r Request) {
 	if b.Requests == 0 || r.At.Before(b.first) {
 		b.first, b.StartContext = r.At, ctx
 	}
+	if r.First {
+		b.startFound, b.startCtx = true, ctx
+	}
 	b.Requests++
+	b.Input += r.Usage.Input
 	if r.Usage.Output < TinyOutput {
 		b.Tiny++
 	}
 	b.Output += r.Usage.Output
 	b.CacheRead += r.Usage.CacheRead
 	b.CacheWrite += r.Usage.CacheWrite5m + r.Usage.CacheWrite1h
+	b.CacheWrite5m += r.Usage.CacheWrite5m
+	b.CacheWrite1h += r.Usage.CacheWrite1h
 	b.Cost += cost
 	b.CacheWriteCost += wcost
 	switch {
@@ -128,11 +145,12 @@ type Report struct {
 	// MergedPRs is the --merged-prs value; PerMergedPR is Total.Cost / MergedPRs, set only when MergedPRs > 0.
 	MergedPRs   int      `json:"merged_prs"`
 	PerMergedPR *float64 `json:"per_merged_pr_usd,omitempty"`
+	Metrics     *Metrics `json:"metrics,omitempty"`
 }
 
 // Roles are the factory roles hm-spend recognises in a session's kickoff message.
 var Roles = []string{"boss", "director", "lead", "pm", "coder", "qa", "reviewer", "judge", "cleaner", "staff-engineer",
-	"researcher", "scout", "retro", "evaluator"}
+	"researcher", "scout", "retro", "evaluator", "task", "task-judge"}
 
 // RoleOther is the role of a session whose kickoff names no known role.
 const RoleOther = "other"
@@ -167,6 +185,9 @@ type RoleBucket struct {
 // SetMergedPRs adds the per-merged-PR figures for n > 0 merged PRs; n <= 0 leaves them out.
 func (r *Report) SetMergedPRs(n int) {
 	r.MergedPRs = n
+	if r.Metrics != nil {
+		r.Metrics.setMergedPRs(n)
+	}
 	if n <= 0 {
 		return
 	}
@@ -178,20 +199,35 @@ func (r *Report) SetMergedPRs(n int) {
 	}
 }
 
+// roleOf resolves a session's role: its own kickoff, or its parent's for a subagent transcript.
+func roleOf(key string, sessions map[string]*Bucket, role, parent map[string]string) string {
+	r := role[key]
+	if p, ok := parent[key]; ok {
+		r = ""
+		if _, known := sessions[p]; known || role[p] != "" {
+			r = role[p]
+		}
+	}
+	if r == "" {
+		r = RoleOther
+	}
+	return r
+}
+
+func sessionStats(sessions map[string]*Bucket, role, parent map[string]string, toolBytes map[string]int64) map[string]*sessionStat {
+	out := map[string]*sessionStat{}
+	for key, s := range sessions {
+		out[key] = &sessionStat{role: roleOf(key, sessions, role, parent), start: s.startCtx, hasStart: s.startFound,
+			toolB: toolBytes[key], requests: s.Requests}
+	}
+	return out
+}
+
 func byRole(sessions map[string]*Bucket, role, parent map[string]string) []RoleBucket {
 	roles := map[string]*RoleBucket{}
 	starts := map[string][]int64{}
 	for key, s := range sessions {
-		r := role[key]
-		if p, ok := parent[key]; ok {
-			r = ""
-			if _, known := sessions[p]; known || role[p] != "" {
-				r = role[p]
-			}
-		}
-		if r == "" {
-			r = RoleOther
-		}
+		r := roleOf(key, sessions, role, parent)
 		b := roles[r]
 		if b == nil {
 			b = &RoleBucket{Role: r}
@@ -233,6 +269,7 @@ func Scan(root string, since, until time.Time, top int) (*Report, error) {
 	seen := map[string]bool{}
 	role := map[string]string{}   // session -> role from its kickoff message
 	parent := map[string]string{} // subagent session -> parent session
+	toolBytes := map[string]int64{}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
@@ -240,7 +277,7 @@ func Scan(root string, since, until time.Time, top int) (*Report, error) {
 			}
 			return err
 		}
-		if d.Type()&fs.ModeSymlink != 0 || d.IsDir() || !strings.HasSuffix(path, ".jsonl") {
+		if d.Type()&fs.ModeSymlink != 0 || d.IsDir() || !isTranscript(path) {
 			return nil
 		}
 		info, err := d.Info()
@@ -249,10 +286,9 @@ func Scan(root string, since, until time.Time, top int) (*Report, error) {
 		}
 		rel, _ := filepath.Rel(root, path)
 		project := strings.SplitN(filepath.ToSlash(rel), "/", 2)[0]
-		session := strings.TrimSuffix(filepath.Base(path), ".jsonl")
-		// Subagent transcripts live in <project>/<parent session>/subagents/agent-*.jsonl.
-		if parts := strings.Split(filepath.ToSlash(rel), "/"); len(parts) == 4 && parts[2] == "subagents" {
-			parent[session] = parts[1]
+		session := transcriptStem(filepath.Base(path))
+		if p, _, ok := subagentOf(strings.Split(filepath.ToSlash(rel), "/")); ok {
+			parent[session] = p
 		}
 		return readFile(path, func(text string) bool {
 			if role[session] == "" {
@@ -277,6 +313,12 @@ func Scan(root string, since, until time.Time, top int) (*Report, error) {
 				sessions[session] = s
 			}
 			s.add(r)
+		}, func(at time.Time, n int) bool {
+			if at.Before(since) || !at.Before(until) {
+				return false
+			}
+			toolBytes[session] += int64(n)
+			return true
 		}, seen)
 	})
 	if err != nil {
@@ -287,6 +329,7 @@ func Scan(root string, since, until time.Time, top int) (*Report, error) {
 	rep.Top = sorted(sessions, top)
 	rep.Findings = findings(rep, models, sessions)
 	rep.ByRole = byRole(sessions, role, parent)
+	rep.Metrics = buildMetrics(sessionStats(sessions, role, parent, toolBytes), rep.Total.Requests)
 	return rep, nil
 }
 
@@ -363,28 +406,89 @@ func userText(raw []byte) (string, bool) {
 	return strings.Join(parts, "\n"), true
 }
 
+// isTranscript reports a transcript path, gzipped or not.
+func isTranscript(path string) bool {
+	return strings.HasSuffix(strings.TrimSuffix(path, ".gz"), ".jsonl")
+}
+
+// transcriptStem is a transcript's file name without .jsonl or .jsonl.gz: the session id of a main transcript.
+func transcriptStem(name string) string {
+	return strings.TrimSuffix(strings.TrimSuffix(name, ".gz"), ".jsonl")
+}
+
 // readFile emits the requests of one transcript. user receives the user messages in order (up to maxKickoffLines)
 // until it returns false.
-func readFile(path string, user func(string) bool, emit func(Request), seen map[string]bool) error {
+func readFile(path string, user func(string) bool, emit func(Request), tool func(time.Time, int) bool, seen map[string]bool) error {
+	// Reports historically tolerate incomplete and unreadable transcripts.
+	_ = readFileContext(context.Background(), path, user, emit, tool, seen, false)
+	return nil
+}
+
+func readFileContext(ctx context.Context, path string, user func(string) bool, emit func(Request), tool func(time.Time, int) bool, seen map[string]bool, strict bool) error {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil // a transcript that vanished or is unreadable is skipped, not fatal
+		return err
 	}
 	defer f.Close()
-	br := bufio.NewReaderSize(f, 1<<20)
+	var in io.Reader = f
+	if strings.HasSuffix(path, ".gz") {
+		z, err := gzip.NewReader(f)
+		if err != nil {
+			return err
+		}
+		defer z.Close()
+		in = z
+	}
+	br := bufio.NewReaderSize(in, 1<<20)
 	wantUser, users, first := user != nil, 0, true
 	for {
-		raw, err := br.ReadBytes('\n')
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		var raw []byte
+		var err error
+		if strict {
+			raw, err = readBoundedLine(ctx, br, maxLineBytes)
+		} else {
+			raw, err = br.ReadBytes('\n')
+		}
+		if strict && len(raw) > maxLineBytes {
+			return fmt.Errorf("transcript line exceeds %d bytes", maxLineBytes)
+		}
+		if strict && len(bytes.TrimSpace(raw)) > 0 && !json.Valid(raw) {
+			return errors.New("invalid transcript JSON")
+		}
 		if wantUser && len(raw) <= maxLineBytes && bytes.Contains(raw, userKey) {
 			if text, ok := userText(raw); ok {
 				users++
 				wantUser = user(text) && users < maxKickoffLines
 			}
 		}
+		if tool != nil && len(raw) <= maxLineBytes && hasToolResult(raw) {
+			if n := toolResultBytes(raw); n > 0 {
+				var ts struct {
+					Timestamp time.Time `json:"timestamp"`
+					UUID      string    `json:"uuid"`
+				}
+				if json.Unmarshal(raw, &ts) == nil && !ts.Timestamp.IsZero() && (ts.UUID == "" || !seen["tr\x00"+ts.UUID]) {
+					if tool(ts.Timestamp.UTC(), n) && ts.UUID != "" {
+						seen["tr\x00"+ts.UUID] = true
+					}
+				}
+			}
+		}
 		if len(raw) > 0 && len(raw) <= maxLineBytes && bytes.Contains(raw, usageKey) {
 			var l line
 			// "<synthetic>" marks messages Claude Code writes itself (no model call, zero tokens): not a request.
-			if json.Unmarshal(raw, &l) == nil && l.Message.Usage != nil && l.Message.ID != "" && l.Message.Model != "" &&
+			decodeErr := json.Unmarshal(raw, &l)
+			if strict && decodeErr != nil {
+				return fmt.Errorf("invalid usage record: %w", decodeErr)
+			}
+			if strict && l.Message.Usage != nil && l.Message.Model != "<synthetic>" &&
+				(l.Message.ID == "" || l.Message.Model == "" || l.Timestamp.IsZero()) {
+				return errors.New("usage record lacks request identity, model, or timestamp")
+			}
+			if decodeErr == nil && l.Message.Usage != nil && l.Message.ID != "" && l.Message.Model != "" &&
 				l.Message.Model != "<synthetic>" && !l.Timestamp.IsZero() {
 				key := l.Message.ID + "\x00" + l.RequestID
 				if !seen[key] {
@@ -400,7 +504,7 @@ func readFile(path string, user func(string) bool, emit func(Request), seen map[
 							w5 = 0
 						}
 					}
-					emit(Request{Model: l.Message.Model, Speed: u.Speed, At: l.Timestamp.UTC(), First: isFirst, Usage: tokens.Usage{
+					emit(Request{Key: key, Model: l.Message.Model, Speed: u.Speed, At: l.Timestamp.UTC(), First: isFirst, Usage: tokens.Usage{
 						Input: u.Input, Output: u.Output, CacheRead: u.CacheRead, CacheWrite5m: w5, CacheWrite1h: w1}})
 				}
 			}
@@ -409,7 +513,7 @@ func readFile(path string, user func(string) bool, emit func(Request), seen map[
 			return nil
 		}
 		if err != nil {
-			return nil
+			return err
 		}
 	}
 }

@@ -1,0 +1,269 @@
+package hm
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+// The Go port of judge_ci_gate=none (docs/judge-ci-gate.md, "Go runner"): the project has no PR checks to read, so its
+// gate_cmd on the current PR head is the CI result.
+
+// LocalCI is the last gate_cmd result of a run on a project with ci_gate none. It counts only for its own head.
+type LocalCI struct {
+	Cmd    string `json:"cmd,omitempty"`
+	LimitS int64  `json:"limit_s,omitempty"`
+	Head   string `json:"head"`
+	RC     int    `json:"rc"`
+	Tail   string `json:"tail"`
+	// Private: the public-text guard did not pass the whole log, so no part of it goes on the PR.
+	Private bool `json:"private,omitempty"`
+	// TimedOut: gate_cmd ended at the runner's time limit twice on this head. The owner decides; no session fixes it.
+	TimedOut bool   `json:"timed_out,omitempty"`
+	Blocked  string `json:"blocked,omitempty"`
+}
+
+func (c *LocalCI) timedOut(head string) bool { return c != nil && c.TimedOut && c.Head == head }
+func (c *LocalCI) blocked(head string) bool {
+	return c != nil && c.Head == head && (c.TimedOut || c.Blocked != "")
+}
+
+// holdGateTimeout parks a run whose head timed out twice: one owner question with the end of the log, and no resume.
+func (r *Runner) holdGateTimeout(run *Run) {
+	why := fmt.Sprintf("the local gate timed out twice on head %.12s", run.LocalCI.Head)
+	if run.LocalCI.Blocked != "" {
+		why = fmt.Sprintf("%s on head %.12s", run.LocalCI.Blocked, run.LocalCI.Head)
+	}
+	if run.Eval {
+		r.fail(run, why)
+		return
+	}
+	if run.PRURL == "" {
+		run.PRURL = r.openPR(run) // checkHeld follows the PR
+	}
+	r.postLocalCI(run)
+	r.hold(run, why)
+	if s, err := r.sq(); err == nil {
+		r.fileHeldAsk(s, run, why)
+	}
+	r.ownerAlert("hivemill-gate-timeout", fmt.Sprintf("%s is held for you: %s. PR %s", run.Task, why, or(run.PRURL, "-")))
+}
+
+// atHead reports whether the run's worktree is at head.
+func (r *Runner) atHead(run *Run, head string) bool {
+	rc, at, _ := r.at(run).git(run.Worktree, "rev-parse", "HEAD")
+	return rc == 0 && at == head
+}
+
+// localCIPending reports whether a local CI job for the run's head (the one it was sent back with, or the one in its
+// worktree now) is queued or running. A job that cannot be looked at counts: nothing says it ended.
+func (r *Runner) localCIPending(run *Run) bool {
+	for _, j := range r.ciJobs() {
+		if j.Task != run.Task || j.Dropped || (j.Head != run.Head && !r.atHead(run, j.Head)) {
+			continue
+		}
+		if st, _, err := r.ciJobState(j); err != nil || (st != jobDone && st != jobFailed) {
+			return true
+		}
+	}
+	return false
+}
+
+// ciPending is Decide's hold reason for a head without a CI result.
+const ciPending = "CI is pending on the head"
+
+// ciRed is Decide's resume reason for a head with a red CI result.
+const ciRed = "CI is red on the head"
+
+// ciMode: the project's ci_gate, else the factory's judge_ci_gate, is "none". Any other value keeps the PR checks. An
+// error means the project's override could not be read: whoever decides on CI or a merge holds then.
+func (r *Runner) ciMode(project string) (bool, error) {
+	v := ""
+	if s, ok := r.Store.(*SQLite); ok {
+		err := s.db.QueryRow(`SELECT ci_gate FROM projects WHERE id=?`, project).Scan(&v)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return false, fmt.Errorf("cannot read ci_gate of project %s: %w", project, err)
+		}
+	}
+	if strings.TrimSpace(v) == "" {
+		v = r.Store.FactoryCfg("judge_ci_gate")
+	}
+	return strings.EqualFold(strings.TrimSpace(v), "none"), nil
+}
+
+// ciNone is ciMode for wording and extras, where an unreadable override reads as pr.
+func (r *Runner) ciNone(project string) bool {
+	none, _ := r.ciMode(project)
+	return none
+}
+
+// verdict is the CI verdict of one head in the words of CIVerdict.
+func (c *LocalCI) verdict(head string) (string, []string) {
+	switch {
+	case c == nil || c.Head != head:
+		return "pending", nil
+	case c.RC == 0:
+		return "green", nil
+	}
+	return "red", []string{fmt.Sprintf("gate_cmd exit %d", c.RC)}
+}
+
+// localCI makes sure gate_cmd has a result on head: it keeps the recorded one, else it looks at the background job of
+// (run, head), starting it when there is none. It never waits: without a result the error says since when it runs.
+func (r *Runner) localCI(run *Run, head string) error {
+	cmd, limit, err := r.readPRGate(run.Project)
+	if err != nil {
+		return err
+	}
+	if run.LocalCI.matches(head, cmd, limit) || run.LocalCI.blocked(head) {
+		return nil
+	}
+	run.LocalCI = nil
+	run.CIPosted = ""
+	if strings.TrimSpace(cmd) == "" {
+		return errors.New("ci_gate none and the project has no gate_cmd: never merged untested")
+	}
+	logdir := r.logDir(run)
+	_ = os.MkdirAll(logdir, 0o700)
+	if _, err := r.requestCIJob(run, head, cmd, limit, logdir, false); err != nil {
+		return err
+	}
+	r.noteLocalCI(run)
+	return nil
+}
+
+// redactHomes removes the App Store Connect key and the local home paths.
+func (r *Runner) redactHomes(text string) string {
+	// the key before the paths: a rewritten path inside a secret would hide it
+	return r.replaceHomes(ScrubSecrets(text))
+}
+
+// replaceHomes removes only the local home paths: the public-text guard must still see a key.
+func (r *Runner) replaceHomes(text string) string {
+	// the factory home first: it is usually inside the user home
+	for _, p := range [][2]string{{r.Env.Home, "<factory>"}, {r.Env.UserHome, "~"}} {
+		if len(p[0]) > 1 {
+			text = strings.ReplaceAll(text, p[0], p[1])
+		}
+	}
+	return text
+}
+
+// redCI handles a red CI result on the head: the task session resumes with what failed, up to ci_rounds_max times.
+func (r *Runner) redCI(run *Run, failed []string) {
+	run.CIRounds++
+	_ = r.Log.Emit("ci.red", run, Event{Data: map[string]any{"failed": failed, "ci_round": run.CIRounds}})
+	if run.CIRounds > cfgInt(r.Store, "ci_rounds_max") {
+		r.fail(run, fmt.Sprintf("CI red %d times: %s", run.CIRounds, strings.Join(failed, ", ")))
+		return
+	}
+	run.History = append(run.History, fmt.Sprintf("round %d: CI red (%s)", run.Round, strings.Join(failed, ", ")))
+	if r.ciNone(run.Project) && run.LocalCI != nil {
+		r.resumeAs(run, "ci", "The project gate command (this project's CI) failed on your PR head: "+strings.Join(failed, ", ")+
+			". Its log ends:\n"+run.LocalCI.Tail+"\nFix it, "+pushAndStop+".")
+		return
+	}
+	r.resumeAs(run, "ci", "CI is red on your PR: "+strings.Join(failed, ", ")+". Read the failing log (`gh run view --log-failed`), "+
+		"fix it, "+pushAndStop+".")
+}
+
+func (r *Runner) logDir(run *Run) string {
+	return filepath.Join(r.Env.StateDir(), "runs", run.Task, fmt.Sprintf("round-%d", run.Round))
+}
+
+// commentTail is the end of the gate log as it may appear on the PR: bounded, and without the local home paths.
+func (r *Runner) commentTail(text string) string {
+	// a bare CR also ends a markdown line, and only LF-ended lines get indented into the code block
+	text = strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n")
+	tail := lastLines(r.redactHomes(text), 20)
+	if len(tail) > 4000 {
+		// cut at a line start: half a line could hide a blocked term from the public-text guard
+		var whole bool
+		if _, tail, whole = strings.Cut(tail[len(tail)-4001:], "\n"); !whole || strings.TrimSpace(tail) == "" {
+			tail = "(the log ends in a line too long to quote: see gate-cmd.log)"
+		}
+	}
+	return strings.ToValidUTF8(tail, "")
+}
+
+// postLocalCI puts one PR comment per head and exit code: the code, the head SHA and the log tail. The repo may be
+// public, so a tail that the public-text guard refuses is left out. A failed post is tried again by a later pass
+// only while this is still the run's latest result.
+func (r *Runner) postLocalCI(run *Run) {
+	c := run.LocalCI
+	if c == nil || run.Eval || run.PRURL == "" {
+		return
+	}
+	key := fmt.Sprintf("%s:%d", c.Head, c.RC)
+	if run.CIPosted == key {
+		return
+	}
+	body := fmt.Sprintf("Project gate (no PR checks, ci_gate none): exit %d on head %s.\n", c.RC, c.Head)
+	if strings.TrimSpace(c.Tail) != "" {
+		args, why := r.guardArgs()
+		rc := 1
+		if why == "" {
+			rc, _ = r.guardText(args, c.Tail)
+		}
+		if rc == 0 && !c.Private {
+			body += "\nLog tail:\n\n    " + strings.ReplaceAll(c.Tail, "\n", "\n    ") + "\n"
+		} else {
+			body += "\nLog tail left out: the public-text guard did not pass it.\n"
+		}
+	}
+	if rc, _, errs := r.Tools.GH(body, "pr", "comment", run.PRURL, "--body-file", "-"); rc != 0 {
+		r.printf("%s: PR comment failed: %s\n", run.Task, firstLine(errs))
+		return
+	}
+	run.CIPosted = key
+}
+
+// pushAndStop is how a task session ends a round: it never waits for the checks. A literal, so that no resume text can
+// drift from it.
+const pushAndStop = "push and stop; the runner watches CI"
+
+// RetryGate retries only the gate after owner repair, without starting a coding session.
+func (r *Runner) RetryGate(id string) error {
+	if r.Env.Actor != "" && r.Env.Actor != "owner" {
+		return fmt.Errorf("%w: gate retry is owner-only", ErrRefused)
+	}
+	l := r.lock(id, false)
+	if l == nil {
+		return fmt.Errorf("%w: task is busy", ErrRefused)
+	}
+	defer l.Close()
+	run, err := r.Store.Run(id)
+	if err != nil {
+		return err
+	}
+	if run == nil || run.State != Held || run.LocalCI == nil || !run.LocalCI.blocked(run.LocalCI.Head) {
+		return fmt.Errorf("%w: only a held gate infrastructure or baseline failure can be retried", ErrRefused)
+	}
+	pr, err := r.prView(run)
+	if err != nil {
+		return err
+	}
+	if pr.State != "OPEN" || pr.HeadRefOid != run.LocalCI.Head {
+		return fmt.Errorf("%w: PR must still be open at the timed-out head", ErrRefused)
+	}
+	head := run.LocalCI.Head
+	run.LocalCI, run.CI, run.State, run.Outcome, run.MergeHold = nil, nil, Gated, "", ""
+	if err := r.Store.PutRun(run); err != nil {
+		return err
+	}
+	if err := r.Store.TaskStatus(id, "in_review", ""); err != nil {
+		return err
+	}
+	_ = r.Log.Emit("ci_gate.owner_retry", run, Event{Data: map[string]any{"head": head}})
+	return nil
+}
+
+// Older results without command provenance must be tested again. Blocked
+// infrastructure/timeouts remain owner-held, independently of this cache key.
+func (c *LocalCI) matches(head, cmd string, limit time.Duration) bool {
+	return c != nil && c.Head == head && c.Cmd != "" && c.Cmd == cmd && c.LimitS == int64(limit/time.Second)
+}

@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math/big"
+	"net"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -16,7 +18,7 @@ import (
 	"unicode/utf8"
 )
 
-// Pinned tools. machine -> (url, size, sha256), kept equal to the Python reference, to the fresh-box test and to
+// Pinned tools. machine -> (url, size, sha256), kept equal to the fresh-box test and to
 // docs/SETUP.md.
 const (
 	claudeInstallerURL = "https://claude.ai/install.sh"
@@ -26,9 +28,10 @@ const (
 	ghRelease          = "https://github.com/cli/cli/releases/download/v" + ghVersion
 	tailLines          = 15
 	xcodeHint          = "xcode-select --install"
-	darwinBootNote     = "boot units: launchd step not available yet (G-049 M2)"
+	darwinBootNote     = "boot units: launchd user agents (hivemill.*) in ~/Library/LaunchAgents"
 	darwinLingerNote   = "--linger: not applicable on macOS (launchd user agents run while you are logged in)"
-	aptHint            = "sudo apt-get install -y git python3"
+	aptHint            = "sudo apt-get install -y git"
+	goHint             = "install Go from https://go.dev/dl"
 )
 
 // Asset is one pinned download.
@@ -56,7 +59,7 @@ var (
 
 var (
 	tagRe     = regexp.MustCompile(`^v(\p{Nd}+)\.(\p{Nd}+)\.(\p{Nd}+)\n?$`) // Python \d and $ semantics
-	versionRe = regexp.MustCompile(`hivemill (\p{Nd}+\.\p{Nd}+\.\p{Nd}+)`)
+	versionRe = regexp.MustCompile(`(\p{Nd}+\.\p{Nd}+\.\p{Nd}+)`)           // the clone's VERSION file
 	pyVerRe   = regexp.MustCompile(`Python (\p{Nd}+)\.(\p{Nd}+)`)
 )
 
@@ -69,11 +72,9 @@ type Ctx struct {
 	home    string
 	fh      string
 	bindir  string
-	factory string
 	n       int
 	tmp     string
 	ref     string
-	port    int
 	version string
 }
 
@@ -82,7 +83,7 @@ func NewCtx(host Host, args *Args, out io.Writer, plan bool) *Ctx {
 	home := host.Home()
 	bindir := filepath.Join(home, ".local", "bin")
 	return &Ctx{host: host, args: args, out: out, plan: plan, home: home, fh: filepath.Join(home, "factory"),
-		bindir: bindir, factory: filepath.Join(bindir, "factory"), port: args.Port}
+		bindir: bindir}
 }
 
 // emit prints one redacted line. A write error on the output stream cannot be reported anywhere else.
@@ -213,20 +214,7 @@ func checkItems(h Host, noSystemd bool) ([]checkItem, float64, bool) {
 	darwin := h.GOOS() == "darwin"
 	var items []checkItem
 	add := func(status, name, detail string) { items = append(items, checkItem{status, name, detail}) }
-	rc, out := h.Run([]string{"python3", "--version"}, "", 0, false)
-	found, ok := false, false
-	if rc == 0 {
-		found, ok = pyAtLeast(out, 3, 11)
-	}
-	switch {
-	case !found:
-		add("missing", "python3>=3.11", "python3 not found")
-	case ok:
-		add("ok", "python3>=3.11", pyStrip(out))
-	default:
-		add("missing", "python3>=3.11", pyStrip(out)+" is too old; 3.11 or newer needed")
-	}
-	rc, out = h.Run([]string{"git", "--version"}, "", 0, false)
+	rc, out := h.Run([]string{"git", "--version"}, "", 0, false)
 	if rc == 0 {
 		add("ok", "git", pyStrip(out))
 	} else {
@@ -248,6 +236,12 @@ func checkItems(h Host, noSystemd bool) ([]checkItem, float64, bool) {
 	} else {
 		add("missing", "gh", "not found")
 		add("missing", "gh-auth", "gh is not installed")
+	}
+	rc, out = h.Run([]string{"hc", "--version"}, "", 0, false)
+	if rc == 0 && coreVersionOK(out) {
+		add("ok", "hc", pyStrip(out))
+	} else {
+		add("missing", "hc", "herdr-core is required by the native runner")
 	}
 	rc, out = h.Run([]string{"herdr", "--version"}, "", 0, false)
 	if rc == 0 {
@@ -296,7 +290,7 @@ func checkItems(h Host, noSystemd bool) ([]checkItem, float64, bool) {
 	if rc == 0 {
 		add("ok", "go", pyStrip(out))
 	} else {
-		add("warn", "go", "not found; optional, guard_impl defaults to python")
+		add("missing", "go", "not found; "+goHint)
 	}
 	return items, gib, haveMem
 }
@@ -396,19 +390,19 @@ func resolveRef(c *Ctx) (string, error) {
 
 func checkPrereqs(c *Ctx) error {
 	var missing []string
-	rc, out := c.read([]string{"python3", "--version"}, 60*time.Second)
-	found, ok := false, false
-	if rc == 0 {
-		found, ok = pyAtLeast(out, 3, 11)
-	}
-	if !found || !ok {
-		missing = append(missing, "python3 3.11 or newer")
-	}
-	if rc, _ = c.read([]string{"git", "--version"}, 60*time.Second); rc != 0 {
+	if rc, _ := c.read([]string{"git", "--version"}, 60*time.Second); rc != 0 {
 		missing = append(missing, "git")
 	}
+	var hints []string
 	if len(missing) > 0 {
-		return stopf(3, "missing: %s. Run this yourself, then re-run the installer:\n  %s", strings.Join(missing, ", "), c.hint())
+		hints = append(hints, c.hint())
+	}
+	if rc, _ := c.read([]string{"go", "version"}, 60*time.Second); rc != 0 {
+		missing = append(missing, "go")
+		hints = append(hints, goHint)
+	}
+	if len(missing) > 0 {
+		return stopf(3, "missing: %s. Run this yourself, then re-run the installer:\n  %s", strings.Join(missing, ", "), strings.Join(hints, "\n  "))
 	}
 	return nil
 }
@@ -417,7 +411,7 @@ func stepPrereqs(c *Ctx) (string, error) {
 	if err := checkPrereqs(c); err != nil {
 		return "", err
 	}
-	return "python3>=3.11 and git present (the installer itself needs no Python)", nil
+	return "git and go present (native installer and runner need no Python)", nil
 }
 
 func sha256File(path string) (string, error) {
@@ -494,7 +488,7 @@ func pinRefusal(h Host) error {
 	return stopf(2, "hivemill-install: no pinned release for %s/%s (Apple silicon only on macOS)", h.GOOS(), arch)
 }
 
-// hint is the command that installs git and python3 on this host.
+// hint is the command that installs git on this host.
 func (c *Ctx) hint() string {
 	if c.host.GOOS() == "darwin" {
 		return xcodeHint
@@ -516,6 +510,13 @@ func stepTools(c *Ctx) (string, error) {
 		}
 	}
 	goos := c.host.GOOS()
+	core, err := installCore(c)
+	if err != nil {
+		return "", err
+	}
+	if core != "" {
+		done = append(done, core)
+	}
 	if !have(c, "herdr", "--version") {
 		as, err := assetFor(HerdrAssets, goos, machine, "herdr")
 		if err != nil {
@@ -589,21 +590,67 @@ func stepTools(c *Ctx) (string, error) {
 		done = append(done, "claude installer sha256 "+digest)
 	}
 	if len(done) == 0 {
-		return "herdr, gh and claude already present", nil
+		return "hc, herdr, gh and claude already present", nil
 	}
 	return strings.Join(done, "; "), nil
 }
 
+// authRounds is how many times an interactive run lets the user log in before it gives up with the exit-3 stop.
+const authRounds = 3
+
+const claudeLoginPrompt = "Log in to Claude in another terminal: run `claude`, complete /login, then /exit. Press Enter here when done."
+
+func authStop(todo []string) error {
+	return stopf(3, "not logged in. Do this, then re-run the installer with --resume:\n  %s", strings.Join(todo, "\n  "))
+}
+
 func stepAuth(c *Ctx) (string, error) {
-	var todo []string
-	if !have(c, "gh", "auth", "status") {
-		todo = append(todo, "Run this in your own terminal: gh auth login")
-	}
-	if !c.host.Exists(filepath.Join(c.home, ".claude", ".credentials.json")) {
-		todo = append(todo, "Run this in your own terminal: claude   (then complete /login and /exit)")
-	}
-	if len(todo) > 0 && !c.plan {
-		return "", stopf(3, "not logged in. Do this, then re-run the installer with --resume:\n  %s", strings.Join(todo, "\n  "))
+	// a terminal plus --yes: let the user log in and carry on; anything else keeps the exit-3 hand-off
+	interactive := c.args.Yes && !c.plan && c.host.IsTerminal()
+	for round := 0; ; round++ {
+		var todo []string
+		ghOK := have(c, "gh", "auth", "status")
+		if !ghOK {
+			todo = append(todo, "Run this in your own terminal: gh auth login")
+		}
+		claudeOK := c.host.Exists(filepath.Join(c.home, ".claude", ".credentials.json"))
+		if !claudeOK {
+			todo = append(todo, "Run this in your own terminal: claude   (then complete /login and /exit)")
+		}
+		if len(todo) == 0 || c.plan {
+			break
+		}
+		if !interactive || round >= authRounds {
+			return "", authStop(todo)
+		}
+		ghFailed := false
+		if !ghOK {
+			// gh's own flow on the terminal: the installer never sees, prints or stores what gh prints there
+			c.note("running `gh auth login` (gh asks the questions)")
+			rc := c.host.RunTTY([]string{"gh", "auth", "login"})
+			if rc != 0 { // success is judged by the re-check
+				c.note(fmt.Sprintf("`gh auth login` exited %d", rc))
+			}
+			if rc != 0 || !have(c, "gh", "auth", "status") {
+				ghFailed = true
+				env := c.host.Environ()
+				if env["GH_TOKEN"] != "" || env["GITHUB_TOKEN"] != "" {
+					c.note("GH_TOKEN or GITHUB_TOKEN is set, and gh uses it instead of a login: unset it or replace it")
+				}
+			}
+		}
+		prompt := ""
+		if !claudeOK {
+			prompt = claudeLoginPrompt
+		} else if ghFailed && round+1 < authRounds {
+			prompt = "Press Enter here to run `gh auth login` again."
+		}
+		if prompt != "" {
+			c.emit(prompt)
+			if err := c.host.WaitEnter(); err != nil {
+				return "", authStop(todo)
+			}
+		}
 	}
 	return "gh and Claude are logged in (the installer never reads a token)", nil
 }
@@ -647,17 +694,29 @@ func stepClone(c *Ctx) (string, error) {
 }
 
 func stepLink(c *Ctx) (string, error) {
-	target := filepath.Join(c.fh, "bin", "factory")
-	if c.plan {
-		c.emit(fmt.Sprintf("    $ ln -s %s %s", target, c.factory))
-	} else {
-		if err := c.host.Mkdirs(c.bindir); err != nil {
-			return "", fmt.Errorf("create %s: %w", c.bindir, err)
-		}
-		if err := c.host.Symlink(target, c.factory); err != nil {
+	installSkills(c)
+	for _, name := range builtBinaries { // both build before either is linked
+		argv := []string{"go", "build", "-o", filepath.Join(c.fh, "bin", name), "./cmd/" + name}
+		if _, _, err := c.do(argv, "go build "+name, filepath.Join(c.fh, "go"), 900*time.Second, true); err != nil {
 			return "", err
 		}
 	}
+	if !c.plan {
+		if err := c.host.Mkdirs(c.bindir); err != nil {
+			return "", fmt.Errorf("create %s: %w", c.bindir, err)
+		}
+	}
+	var links []string
+	for _, name := range builtBinaries {
+		target, link := filepath.Join(c.fh, "bin", name), filepath.Join(c.bindir, name)
+		links = append(links, link)
+		if c.plan {
+			c.emit(fmt.Sprintf("    $ ln -s %s %s", target, link))
+		} else if err := c.host.Symlink(target, link); err != nil {
+			return "", err
+		}
+	}
+	linked := "linked " + strings.Join(links, " and ")
 	onPath := false
 	for _, p := range strings.Split(c.host.Environ()["PATH"], ":") {
 		if strings.TrimRight(p, "/") == c.bindir {
@@ -666,131 +725,48 @@ func stepLink(c *Ctx) (string, error) {
 	}
 	if !onPath {
 		c.emit(fmt.Sprintf("    note: %s is not on your PATH. Add this line to your shell profile yourself: export PATH=\"$HOME/.local/bin:$PATH\"", c.bindir))
-		return fmt.Sprintf("linked %s; not on PATH, calling it by absolute path", c.factory), nil
+		return linked + "; not on PATH, calling them by absolute path", nil
 	}
-	return "linked " + c.factory, nil
+	return linked, nil
 }
 
-func stepInit(c *Ctx) (string, error) {
-	if c.host.Exists(filepath.Join(c.fh, "db", "factory.db")) {
-		return "database exists: init skipped", nil
-	}
-	out, err := c.doDefault([]string{c.factory, "init"}, "factory init")
-	if err != nil {
-		return "", err
-	}
-	if !c.plan && !strings.Contains(out, "initialised") {
-		return "", stepf("`factory init` did not print an `initialised` line:\n%s", tailOf(out))
-	}
-	return "factory init done", nil
-}
-
-func stepConfig(c *Ctx) (string, error) {
-	a := c.args
-	dbExisted := c.host.Exists(filepath.Join(c.fh, "db", "factory.db")) && !c.plan
-	type kv struct{ k, v string }
-	var sets []kv
-	// the default bind is the default-route address, which would put the UI on the LAN
-	if a.Resume && dbExisted {
-		_, cur := c.read([]string{c.factory, "config", "serve_bind"}, 60*time.Second)
-		if pyStrip(cur) != "" {
-			c.note(fmt.Sprintf("--resume: serve_bind is already %s, kept", pyRepr(pyStrip(cur))))
-		} else {
-			sets = append(sets, kv{"serve_bind", Loopback})
-		}
-	} else {
-		sets = append(sets, kv{"serve_bind", Loopback})
-	}
-	if a.Port != 0 {
-		sets = append(sets, kv{"serve_port", strconv.Itoa(a.Port)})
-	}
-	if a.MaxAgents != "" {
-		sets = append(sets, kv{"max_live_agents", a.MaxAgents})
-	}
-	if a.NoScout {
-		sets = append(sets, kv{"scout_enabled", "0"})
-	}
-	for _, s := range sets {
-		if _, err := c.doDefault([]string{c.factory, "config", s.k, s.v}, "factory config "+s.k); err != nil {
-			return "", err
-		}
-	}
-	if a.Port == 0 && a.Resume && dbExisted {
-		rc, out := c.read([]string{c.factory, "config", "serve_port"}, 60*time.Second)
-		if n, ok := asciiDigits(pyStrip(out)); rc == 0 && ok {
-			c.port = n
-		}
-	}
-	if len(sets) == 0 {
-		return "no config change", nil
-	}
-	parts := make([]string, len(sets))
-	for i, s := range sets {
-		parts[i] = s.k + "=" + s.v
-	}
-	return "set " + strings.Join(parts, ", "), nil
-}
-
-// asciiDigits is str.isdigit() followed by int() for the values `factory config` prints.
-func asciiDigits(s string) (int, bool) {
-	n, ok := pyInt(s)
-	if !ok || s == "" || strings.ContainsAny(s, "+-_ ") || !n.IsInt64() || n.Int64() > 1<<31 {
-		return 0, false
-	}
-	return int(n.Int64()), true
-}
-
-// pyRepr is repr() of a str for the plain strings printed here.
-func pyRepr(s string) string {
-	q := "'"
-	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
-		q = `"`
-	}
-	return q + strings.ReplaceAll(s, q, `\`+q) + q
-}
-
-func stepProject(c *Ctx) (string, error) {
-	a := c.args
-	if a.ProjectID == "" || a.ProjectRepo == "" {
-		return "no --project-id/--project-repo: skipped", nil
-	}
-	if !c.plan {
-		rc, out := c.read([]string{c.factory, "project", "list"}, 60*time.Second)
-		if rc == 0 {
-			for _, f := range pyFields(out) {
-				if f == a.ProjectID {
-					return fmt.Sprintf("project %s already listed: skipped", a.ProjectID), nil
-				}
-			}
-		}
-	}
-	name := a.ProjectName
-	if name == "" {
-		name = a.ProjectID
-	}
-	argv := []string{c.factory, "project", "add", a.ProjectID, "--name", name, "--repo", a.ProjectRepo}
-	if a.ProjectGH != "" {
-		argv = append(argv, "--gh", a.ProjectGH)
-	}
-	if _, err := c.doDefault(argv, "factory project add"); err != nil {
-		return "", err
-	}
-	return fmt.Sprintf("project %s added", a.ProjectID), nil
-}
+// builtBinaries are the commands the link step builds from the clone's go/ module and links into the bin dir.
+var builtBinaries = []string{"hivemill", "worker-guard"}
 
 func stepServices(c *Ctx) (string, error) {
 	a := c.args
+	if a.Port != 0 {
+		// Configure before starting either platform's service. Explicit initialization
+		// is needed on a new clone, but must not start a service under --no-systemd.
+		bin := filepath.Join(c.bindir, "hivemill")
+		if _, err := c.doDefault([]string{bin, "init", "--home", c.fh, "--no-service"}, "initialize dashboard configuration"); err != nil {
+			return "", err
+		}
+		if _, err := c.doDefault([]string{"env", "FACTORY_HOME=" + c.fh, bin, "config", "obs_port", strconv.Itoa(a.Port)}, "configure dashboard port"); err != nil {
+			return "", err
+		}
+	}
 	if c.host.GOOS() == "darwin" {
 		if a.Linger {
 			c.emit("    " + darwinLingerNote)
 		}
-		c.emit("    " + darwinBootNote)
-		return "skipped: launchd step not available yet (G-049 M2)", nil
+		if !a.NoSystemd {
+			msg, err := stepBootUnits(c)
+			if err != nil {
+				return "", err
+			}
+			return msg, setObsListen(c)
+		}
 	}
 	if a.NoSystemd {
-		return servicesBackground(c)
+		msg, err := servicesBackground(c)
+		if err != nil {
+			return "", err
+		}
+		return msg, setObsListen(c)
 	}
-	if _, _, err := c.do([]string{"bash", filepath.Join(c.fh, "systemd", "install.sh"), "--with-serve"}, "systemd install", c.fh, 600*time.Second, true); err != nil {
+	units, err := installUnits(c)
+	if err != nil {
 		return "", err
 	}
 	if a.Linger {
@@ -799,52 +775,126 @@ func stepServices(c *Ctx) (string, error) {
 			c.emit(fmt.Sprintf("    warning: loginctl enable-linger was refused (rc=%d); the factory will not start at boot until you run it with the right to do so", rc))
 		}
 	}
-	if _, err := c.doDefault([]string{"systemctl", "--user", "start", "herdr-server.service", "factory-tick.timer",
-		"factory-serve.service", "factory-up.service"}, "systemctl start"); err != nil {
+	if _, err := c.doDefault([]string{"systemctl", "--user", "daemon-reload"}, "systemctl daemon-reload"); err != nil {
 		return "", err
 	}
-	return "systemd user units installed and started (the tick timer keeps the factory running)", nil
-}
-
-func servicesBackground(c *Ctx) (string, error) {
-	logdir := filepath.Join(c.home, ".cache", "hivemill-install")
-	if c.plan {
-		c.emit("    $ mkdir -p " + logdir)
-		c.emit("    $ (background) herdr server")
-	} else {
-		if err := c.host.Mkdirs(logdir); err != nil {
-			return "", fmt.Errorf("create %s: %w", logdir, err)
+	enable := []string{"systemctl", "--user", "enable", "--now"}
+	for _, u := range units {
+		if u != "hivemill-digest.service" && u != "hivemill-health.service" { // their timers start them
+			enable = append(enable, u)
 		}
-		if err := c.host.Popen([]string{"herdr", "server"}, filepath.Join(logdir, "herdr-server.log")); err != nil {
+	}
+	if _, err := c.doDefault(enable, "systemctl enable"); err != nil {
+		return "", err
+	}
+	if a.Port != 0 && !c.lacksObs(filepath.Join("systemd", obsUnit)) {
+		if _, err := c.doDefault([]string{"systemctl", "--user", "restart", obsUnit}, "restart dashboard after port change"); err != nil {
 			return "", err
 		}
 	}
-	ready := false
-	for i := 0; i < 20; i++ {
-		if c.plan {
-			c.emit("    $ herdr workspace list   (until exit 0, 20 s)")
-			ready = true
-			break
+	return "hivemill systemd user units installed, enabled and started", setObsListen(c)
+}
+
+const obsAsk = "The dashboard (hivemill obs) listens on loopback unless set otherwise. To open it from your LAN, type " +
+	"this machine's IP address and press Enter (empty keeps the current setting):"
+
+// setObsListen takes --obs-listen, or asks on a terminal, and stores the address with `hivemill init`, which also
+// restarts obs (not with --no-systemd) and prints its warning about a non-loopback address.
+func setObsListen(c *Ctx) error {
+	addr := c.args.ObsListen
+	if addr == "" && !c.args.NoSystemd && c.args.Yes && !c.plan && c.host.IsTerminal() {
+		c.emit(obsAsk)
+		line, err := c.host.ReadLine()
+		switch {
+		case err != nil || line == "":
+		case line != "localhost" && net.ParseIP(line) == nil:
+			c.note("that is not an IP address: obs_listen is unchanged (`hivemill init --obs-listen ADDR` sets it)")
+		default:
+			addr = line
 		}
-		if rc, _ := c.read([]string{"herdr", "workspace", "list"}, 60*time.Second); rc == 0 {
-			ready = true
-			break
-		}
-		c.host.Sleep(time.Second)
 	}
-	if !ready {
-		return "", stepf("`herdr workspace list` never exited 0 within 20 s (see %s/herdr-server.log)", logdir)
+	if addr == "" {
+		return nil
 	}
+	if !c.plan && c.lacksObs(filepath.Join("systemd", obsUnit)) {
+		c.note("this version has no dashboard service: --obs-listen is ignored")
+		return nil
+	}
+	if ip := net.ParseIP(addr); c.plan && addr != "localhost" && (ip == nil || !ip.IsLoopback()) {
+		c.note(fmt.Sprintf("WARNING: hivemill obs listens on %s: the page is read-only but readable by anyone on that network", addr))
+	}
+	argv := []string{filepath.Join(c.bindir, "hivemill"), "init", "--home", c.fh, "--obs-listen", addr}
+	if c.args.NoSystemd {
+		argv = append(argv, "--no-service")
+	}
+	out, err := c.doDefault(argv, "hivemill init")
+	if s := strings.TrimRight(out, "\n"); err == nil && s != "" {
+		c.emit(s)
+	}
+	return err
+}
+
+// lacksObs reports that the clone is of a version without the obs service: rel, its template, is not there.
+func (c *Ctx) lacksObs(rel string) bool {
+	_, err := c.host.ReadFile(filepath.Join(c.fh, rel))
+	return errors.Is(err, fs.ErrNotExist)
+}
+
+const obsUnit = "hivemill-obs.service"
+
+// systemdUnits are the files of the clone's systemd/ folder that a Linux install copies.
+var systemdUnits = []string{"hivemill.service", obsUnit, "hivemill-digest.service", "hivemill-digest.timer",
+	"hivemill-health.service", "hivemill-health.timer"}
+
+// installUnits copies the hivemill units from the clone into the systemd user unit dir. WriteText renames into
+// place, so a link left there by an earlier install is replaced and its target is not written through. It returns the
+// units it installed: an older version of the clone has no obs unit.
+func installUnits(c *Ctx) ([]string, error) {
+	config := c.host.Environ()["XDG_CONFIG_HOME"]
+	if config == "" {
+		config = filepath.Join(c.home, ".config")
+	}
+	dir := filepath.Join(config, "systemd", "user")
 	if c.plan {
-		c.emit(fmt.Sprintf("    $ (background) %s serve --bind %s", c.factory, Loopback))
-	} else if err := c.host.Popen([]string{c.factory, "serve", "--bind", Loopback}, filepath.Join(logdir, "factory-serve.log")); err != nil {
-		return "", err
+		c.emit("    $ mkdir -p " + dir)
+	} else if err := c.host.Mkdirs(dir); err != nil {
+		return nil, fmt.Errorf("create %s: %w", dir, err)
 	}
-	if _, err := c.doDefault([]string{c.factory, "up"}, "factory up"); err != nil {
-		return "", err
+	var units []string
+	for _, u := range systemdUnits {
+		src, dst := filepath.Join(c.fh, "systemd", u), filepath.Join(dir, u)
+		if c.plan {
+			c.emit(fmt.Sprintf("    copy %s -> %s", src, dst))
+			units = append(units, u)
+			continue
+		}
+		b, err := c.host.ReadFile(src)
+		if u == obsUnit && errors.Is(err, fs.ErrNotExist) {
+			c.note("this version has no dashboard service: " + u + " is not installed")
+			continue
+		}
+		if err != nil {
+			return nil, stepWrap(err, "read "+u)
+		}
+		if u == obsUnit { // it may carry another FACTORY_HOME and PATH, from `hivemill init` or by hand
+			if _, err := c.host.ReadFile(dst); err == nil {
+				c.note(dst + " exists and is kept")
+				units = append(units, u)
+				continue
+			}
+		}
+		if err := c.host.WriteText(dst, string(b)); err != nil {
+			return nil, stepWrap(err, "install "+u)
+		}
+		units = append(units, u)
 	}
-	c.emit("WARNING: no tick timer: agents will not be nudged and queued spawns will not start")
-	return "herdr server and factory serve running in the background; factory up ran once", nil
+	return units, nil
+}
+
+// servicesBackground is --no-systemd (and --no-boot-units on macOS): it starts nothing and says how to.
+func servicesBackground(c *Ctx) (string, error) {
+	c.emit("    no service was started. To run hivemill by hand: run `hivemill daemon`, and `hivemill obs` for the dashboard (`hivemill health` reports it when down)")
+	return "no services started; run `hivemill daemon` by hand", nil
 }
 
 // agentStatus maps NAME -> STATUS from the table `factory agents` prints.
@@ -877,58 +927,38 @@ func indexOf(s []string, v string) int {
 	return -1
 }
 
+// stepSmoke runs the linked hivemill. A new install has no database and no daemon pass yet, and health exits 1 for
+// both: those answers show a working binary and pass; any other failure does not.
 func stepSmoke(c *Ctx) (string, error) {
+	hivemill := filepath.Join(c.bindir, "hivemill")
 	if c.plan {
-		c.emit(fmt.Sprintf("    $ %s --version   (expects 'hivemill X.Y.Z')", c.factory))
-		c.emit(fmt.Sprintf("    $ %s agents   (boss and director live, or queued)", c.factory))
-		c.emit(fmt.Sprintf("    $ GET http://%s:%d/ and /goals   (expect 200)", Loopback, c.port))
+		c.emit(fmt.Sprintf("    $ %s health", hivemill))
 		return "plan", nil
 	}
-	rc, out := c.read([]string{c.factory, "--version"}, 60*time.Second)
-	m := versionRe.FindStringSubmatch(out)
-	if rc != 0 || m == nil {
-		return "", stepf("`factory --version` did not print 'hivemill X.Y.Z':\n%s", tailOf(out))
+	rc, out := c.read([]string{hivemill, "health"}, 60*time.Second)
+	state := "healthy"
+	switch {
+	case rc == 0:
+	case rc == 1 && strings.Contains(out, "cannot open database"):
+		state = "no database yet (run `hivemill init`)"
+	case rc == 1 && strings.Contains(out, "problem: hivemill obs"):
+		state = "the dashboard does not answer yet (`hivemill health` shows this and the state of the daemon)"
+	case rc == 1 && strings.Contains(out, "last good pass"):
+		state = "no recent daemon pass"
+	default:
+		return "", stepf("`hivemill health` failed (rc=%d):\n%s", rc, tailOf(out))
+	}
+	b, err := c.host.ReadFile(filepath.Join(c.fh, "VERSION"))
+	if err != nil {
+		return "", stepWrap(err, "read VERSION")
+	}
+	m := versionRe.FindStringSubmatch(string(b))
+	if m == nil {
+		return "", stepf("%s/VERSION holds no X.Y.Z version", c.fh)
 	}
 	c.version = m[1]
-	var states map[string]string
-	okAgents := false
-	for i := 0; i < 30; i++ {
-		rc, out = c.read([]string{c.factory, "agents"}, 60*time.Second)
-		states = map[string]string{}
-		if rc == 0 {
-			states = agentStatus(out)
-		}
-		if liveOrQueued(states["boss"]) && liveOrQueued(states["director"]) {
-			okAgents = true
-			break
-		}
-		c.host.Sleep(2 * time.Second)
-	}
-	if !okAgents {
-		return "", stepf("boss/director are not live or queued after 60 s:\n%s", tailOf(out))
-	}
-	detail := fmt.Sprintf("boss %s, director %s", states["boss"], states["director"])
-	for _, path := range []string{"/", "/goals"} {
-		url := fmt.Sprintf("http://%s:%d%s", Loopback, c.port, path)
-		code := 0
-		for i := 0; i < 15; i++ {
-			if code = c.host.HTTPStatus(url); code == 200 {
-				break
-			}
-			c.host.Sleep(2 * time.Second)
-		}
-		if code != 200 {
-			got := "nothing"
-			if code != 0 {
-				got = strconv.Itoa(code)
-			}
-			return "", stepf("GET %s answered %s, expected 200", url, got)
-		}
-	}
-	return fmt.Sprintf("version %s; %s; UI answers 200", c.version, detail), nil
+	return fmt.Sprintf("hivemill runs, %s; version %s", state, c.version), nil
 }
-
-func liveOrQueued(s string) bool { return s == "live" || s == "queued" }
 
 type step struct {
 	name string
@@ -937,8 +967,7 @@ type step struct {
 
 var steps = []step{
 	{"prereqs", stepPrereqs}, {"tools", stepTools}, {"auth", stepAuth}, {"clone", stepClone},
-	{"link", stepLink}, {"init", stepInit}, {"config", stepConfig}, {"project", stepProject},
-	{"services", stepServices}, {"smoke", stepSmoke},
+	{"link", stepLink}, {"services", stepServices}, {"smoke", stepSmoke},
 }
 
 // finish prints the outcome of a failed run and returns its exit code.
@@ -979,7 +1008,7 @@ func runSteps(c *Ctx) int {
 		if !c.plan && !c.args.NoSystemd && c.host.GOOS() != "darwin" {
 			if rc, _ := c.read([]string{"systemctl", "--user", "show-environment"}, 60*time.Second); rc != 0 {
 				return stopf(3, "no user systemd session here. Either log in to a session that has one, or re-run with "+
-					"--no-systemd (CI, containers: the factory then runs as plain background processes without a tick timer)")
+					"--no-systemd (CI, containers: no service is started; run `hivemill daemon` by hand)")
 			}
 		}
 		if c.plan {
@@ -1016,13 +1045,20 @@ func runSteps(c *Ctx) int {
 		c.emit("plan only: nothing was changed")
 		return 0
 	}
-	c.emit(fmt.Sprintf("RESULT PASS url=http://%s:%d/ version=%s", Loopback, c.port, c.version))
+	c.emit(fmt.Sprintf("RESULT PASS url=%s version=%s", dashboardURL(c), c.version))
 	return 0
 }
 
 // Main runs the installer with argv (without the program name) and returns the exit code.
 func Main(argv []string, host Host, out, errw io.Writer) int {
 	a, err := ParseArgs(argv)
+	if err == nil && a.UninstallBootUnits {
+		if host.GOOS() != "darwin" {
+			_, _ = fmt.Fprintln(errw, "hivemill-install: --uninstall-boot-units is for macOS (launchd); on Linux run systemd/uninstall or systemctl --user disable")
+			return 2
+		}
+		return runUninstallBootUnits(host, a, out)
+	}
 	if err != nil {
 		var help helpRequested
 		if errors.As(err, &help) {
@@ -1044,8 +1080,51 @@ func Main(argv []string, host Host, out, errw io.Writer) int {
 		return runCheck(host, a, out)
 	}
 	c := NewCtx(host, a, out, a.DryRun)
-	if a.Port == 0 {
-		c.port = DefaultPort
-	}
 	return runSteps(c)
+}
+
+// dashboardURL reports configuration, not readiness. An unreadable existing
+// database must not produce an invented endpoint. Wildcard binds use loopback
+// as the local browser destination; a specific address is preserved.
+func dashboardURL(c *Ctx) string {
+	host, port := Loopback, DefaultPort
+	if c.args.ObsListen != "" {
+		host = c.args.ObsListen
+	}
+	if c.args.Port != 0 {
+		port = c.args.Port
+	}
+	if c.host.Exists(filepath.Join(c.fh, "db", "factory.db")) {
+		bin := filepath.Join(c.bindir, "hivemill")
+		for _, key := range []string{"obs_listen", "obs_port"} {
+			rc, out := c.read([]string{"env", "FACTORY_HOME=" + c.fh, bin, "config", key}, 60*time.Second)
+			if rc != 0 {
+				c.note("dashboard address unavailable; inspect `hivemill config obs_listen` and `hivemill config obs_port`")
+				return "unknown"
+			}
+			value := strings.TrimSpace(out)
+			if key == "obs_listen" {
+				host = value
+			} else {
+				n, err := strconv.Atoi(value)
+				if err != nil || n < 1 || n > 65535 {
+					return "unknown"
+				}
+				port = n
+			}
+		}
+	}
+	if host != "localhost" {
+		ip := net.ParseIP(host)
+		if ip == nil {
+			return "unknown"
+		}
+		if ip.IsUnspecified() {
+			host = Loopback
+			if ip.To4() == nil {
+				host = "::1"
+			}
+		}
+	}
+	return "http://" + net.JoinHostPort(host, strconv.Itoa(port)) + "/"
 }

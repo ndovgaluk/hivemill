@@ -1,5 +1,7 @@
 # worker-guard in Go (G-016 SC4)
 
+The active worker guard is Go-only. The Python implementation and comparison tools are retired; see [the Go corpus checks](guard-diff.md).
+
 `go/cmd/worker-guard` is the Go port of `roles/hooks/worker-guard.py`. It was built in four section tasks and is
 wired only behind the shim: the 10 worker settings templates call `roles/hooks/worker-guard` (T-0356), which picks Go or Python from the `guard_impl` flag; Python stays the default (`guard_impl=python`). HQ (boss, director, lead) calls the Python hook directly.
 The Python hook on `origin/main` is the behaviour contract.
@@ -27,8 +29,19 @@ coder's `git push` (`git_push_pin`), the `scrub_terms_file` row (`terms_paths`) 
 
 ### The guard export (T-0767)
 
-Every tick (`export()` in `bin/factory_cli.py`, also `factory export`) writes `<FACTORY_HOME>/run/guard-export.json`
-(mode 0600, replaced atomically):
+Lead sessions in HQ mode may show their own goal and goals assigned through
+`teams.lead_agent`. The export includes `lead_goals`, a map from lead names to
+goal ID lists. Missing team tables produce an empty map; query errors abort the
+export. A lead goal read fails closed when this field is absent (an older writer),
+when identity or ownership is missing, or when the export is stale. Update the
+writer and refresh the export before using the new guard. Goal list and other HQ
+operations retain their existing policy. Shell wrappers, trap and Git payloads,
+and local shell scripts receive the same goal check.
+
+
+hivemill writes `<FACTORY_HOME>/run/guard-export.json` (mode 0600, replaced atomically): the daemon at start and every
+minute, every runner pass and session start, and `hivemill guard export` on demand
+(`go/internal/hm/guardexport.go`).
 
 ```json
 {"version": 1, "generated_at": "2026-11-02T07:00:00+00:00",
@@ -60,24 +73,21 @@ removals and chmods of it and Edit-class calls on it (realpath and symlink forms
    `git` subprocesses as Python does, the owner terms come from the exported terms-file variable or the export's
    `scrub_terms_file` row. Nothing is re-run through the Python hook for any decision any more. The refusal text is
    Python's (`public text: N hits: <ids>`, `repo X is frozen, G-021`, ...), so exit code and stderr are the same.
-   `--py-hook` is no longer needed to decide anything, but it still names `HOOK_REAL` (the checkout the hook belongs
-   to): from it the rule reads `ci/scrub_allowlist.txt` for a push and checks that `ci/public_text_guard.py` and
-   `ci/scrub_scan.py` exist (Python's "cannot be loaded" refusal). A push with no `--py-hook` is refused (the allowlist
-   cannot be located); text checks do not need it. The delegation machinery (`Delegate`, `RunPython`) is still in the
-   package. One rule uses it today: the member list of a no-push `tar`/`unzip` extraction (T-1001, see below); a
-   future DB read without an export row can use it too.
+   `--py-hook` identifies `HOOK_REAL` (the checkout the hook belongs to). Push scanning reads
+   `ci/scrub_allowlist.txt` from that checkout; a missing hook path or unreadable/invalid allowlist blocks the push.
+   Text scanning does not need that path. The scanner is compiled into the Go binary and does not check for,
+   import, or execute `ci/public_text_guard.py` or `ci/scrub_scan.py`. Missing or unreadable owner terms still
+   fail closed. The native tests deliberately omit both Python scanner files while checking clean and blocked
+   commits, GitHub writes, and pushes. The `Delegate` error type remains for fail-closed export errors;
+   it does not delegate execution to Python. Archive inspection also runs natively.
 
-   The checker port: the patterns of `scrub_scan.py` (GENERIC) and `public_text_guard.py` (EXTRA, image metadata readers,
-   `check_push`) are RE2 expressions plus hand-written lookbehind/`\b` assertions (`scanRule`); owner terms are matched
-   rune by rune with Python's `re.IGNORECASE` folding (`foldKey`: simple lower case plus CPython's extra cases such as
-   U+0130/U+0131/U+017F/U+212A). Only the hit count and ids matter to the hook (the refusal never prints matched
-   text), so masking and labels are not ported. Known difference: Python prints a deprecation warning on stderr for a
-   legacy `path:regex` line of `ci/scrub_allowlist.txt` on every push check; Go does not (there is none today).
-   Tests: `internal/guard/scrub_diff_test.go` and `scrub_push_test.go` compare the Go scanner and `checkPush` with the
-   Python module on a corpus (case, Unicode, boundaries, images, merges, allowlist) and on fixed-seed mixes;
-   `cmd/worker-guard/publictext_diff_test.go` runs ~350 git/gh commands through the binary (with a `--py-hook` that fails if
-   started) and the Python hook and requires the same exit and stderr; `publictext_test.go` asserts that nothing is
-   delegated and that the rule fails closed.
+   The scanner uses RE2 expressions plus explicit boundary assertions, with Unicode owner-term folding matching
+   the recorded Python contracts. The hook reports hit counts and pattern IDs; the native scanner command also
+   emits masked locations. `internal/guard/scrub_diff_test.go` and `scrub_push_test.go` compare native output
+   with frozen contracts. The native corpus, image, text/ref, push-command, and published-history tests cover
+   the remaining scanner behavior. `cmd/worker-guard/publictext_diff_test.go` checks recorded git/gh verdicts
+   through the executable; `publictext_test.go` verifies native decisions and fail-closed terms/allowlists
+   without the Python scanner sources.
 
 `terms_paths` takes the union of the export's `scrub_terms_file` row and the exported terms-file variable (as Python
 does), so the export is read for every terms-role Bash call; an unusable export exits 2. A coder just spawned is
@@ -460,3 +470,25 @@ Unicode path extra, truncated or padded tars, any bzip2 level).
 **Python stays required for this path after any flip to `impl=go`.** `RunPython` exits 2 when `--py-hook` is not
 given, the hook file is unreadable, `python3` is missing or the hook crashes: the extraction is refused, never
 allowed. Measuring how often a no-push extraction reaches the list step is T-0357.
+
+## Owner-side maintenance without the Python CLI
+
+On Linux, `bash ci/build_guard.sh SOURCE [LIBRARY [TOOLCHAIN]]` replaces the
+legacy guard-build tick. Defaults are the owner's `~/.local/lib/factory` and
+`~/.local/go/bin/go`. Run it only from an owner-controlled supervisor, never
+from task sessions. The keeper must use the source root as its working directory,
+not the legacy `bin/` directory.
+
+The builder serializes on `.build.lock`, archives a pinned committed tree, and
+uses the same `git rev-parse HEAD:go` stamp as the old implementation. It publishes
+`go HASH` in `run/guard_impl` before building, uses an isolated offline Go
+environment and a 120-second timeout, and installs the binary before its stamp.
+An unchanged executable is a no-op. Build failure preserves the previous binary
+and backs off for 30 minutes for that source hash. A concurrent checkout update
+prevents installation; exit 75 means retry later. The supervisor must not treat a
+failed or deferred build as success or copy its stale stamp to another machine.
+
+The Go runner already refreshes the guard export every minute. A keeper can drop
+its legacy export call once that runner is installed. Temp-pressure cleanup is a
+separate operational service, not part of guard rebuilding. Installing this
+helper does not start the runner or override usage halts.

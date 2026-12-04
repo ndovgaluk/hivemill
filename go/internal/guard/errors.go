@@ -36,8 +36,9 @@ func IsPrivBlock(err error) bool {
 	var p *PrivBlock
 	var u *UnitBlock
 	var r *RepoProtBlock
+	var g *leadGoalBlock
 	var h *HqDenyBlock
-	return errors.As(err, &p) || errors.As(err, &u) || errors.As(err, &r) || errors.As(err, &h)
+	return errors.As(err, &p) || errors.As(err, &u) || errors.As(err, &r) || errors.As(err, &h) || errors.As(err, &g)
 }
 
 // IsClaudeBlock reports whether err is a ClaudeBlock or a DynamicBlock.
@@ -63,8 +64,11 @@ func Explain(err error) string {
 	var rp *RepoProtBlock
 	var hd *HqDenyBlock
 	var pb *PublicBlock
+	var lg *leadGoalBlock
 	var gb *GitBlock
 	switch {
+	case errors.As(err, &lg):
+		return "worker-guard: blocked (" + lg.Error() + ")\n"
 	case errors.As(err, &pb):
 		return fmt.Sprintf("worker-guard: blocked (%s)\n", pb.Msg)
 	case errors.As(err, &u):
@@ -78,7 +82,7 @@ func Explain(err error) string {
 			"(owner M803)\n", p.Word)
 	case errors.As(err, &rp):
 		return fmt.Sprintf("worker-guard: blocked (`%s`): branch protection and repository settings are changed only by "+
-			"the owner (ci/publish_repo.py, rule R-a); agents may only read them with a plain GET. "+
+			"the owner (ci-publish-repo, rule R-a); agents may only read them with a plain GET. "+
 			"Tell your lead if this is wrong.\n", rp.Msg)
 	case errors.As(err, &gb):
 		return fmt.Sprintf("worker-guard: blocked %s\n", gb.Msg)
