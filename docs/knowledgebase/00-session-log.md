@@ -300,3 +300,5 @@ One line per turn: what was asked, what was done or found. Explanations live in 
 - 2026-12-05: Laptop LocalAccountTokenFilterPolicy = 1 set by the owner; \\<laptop-ip>\D$ now opens from the second PC (checked the value).
 - 2026-12-05: File-sharing fixes recorded in the PC-wide notes: new C:\Users\<you>\.claude\docs\LAN-FILE-SHARING.md, pointer line in the Windows ~/.claude/CLAUDE.md, MINT-SSH.md "Files" updated (backup .bak-20261205).
 - 2026-12-05: LinuxMint ~/.config/factory/tsr-url set to the Taskosaur API on RX (port 4000; old value saved as tsr-url.bak-localhost); API and token answer 200 from LinuxMint.
+- 2026-12-05: Pushed 7cc65cd3 (knowledge base). LinuxMint factory did not fast-forward: since 04:00 its ~/factory/.git/config (root:dev) has core.sharedrepository=group, and git_config_guard skips every git action (events live-checkout-heal-failed); fix proposed to the owner (unset the key with sudo), nothing changed.
+- 2026-12-05: Owner removed core.sharedrepository from /opt/factory (LinuxMint, option a) and chowned .git/config to nick:dev; the live checkout fast-forwarded to 7cc65cd, ticks succeed.
