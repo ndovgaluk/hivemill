@@ -26,6 +26,7 @@ Pages about `hivemill`, the runner: a Go binary that runs one Claude Code sessio
 - [fork-console-pages.md](fork-console-pages.md): each upstream console page, the templates that draw it, its React screen and a hash that flags upstream changes.
 - [fork-features-on-go-runner.md](fork-features-on-go-runner.md): the fork's features from its Python line as they work on the Go runner (sidebar lists), and the old tests that replace them.
 - [fork-dev-mode.md](fork-dev-mode.md): console dev mode: React hot reload through Vite, Go rebuilt and restarted on save.
+- [fork-teamcity.md](fork-teamcity.md): the TeamCity configurations that check, build and deploy the Go line to a trial home.
 - [coder-rules.md](coder-rules.md), [review-rules.md](review-rules.md), [role-rules.md](role-rules.md), [planning-rules.md](planning-rules.md): the quality bar.
 - [pr-descriptions.md](pr-descriptions.md), [pr-flow.md](pr-flow.md): PR text and flow.
 - [tests-and-ci.md](tests-and-ci.md), [go-toolchain.md](go-toolchain.md), [diff-checklist.md](diff-checklist.md), [verify.md](verify.md): tests and checks.
