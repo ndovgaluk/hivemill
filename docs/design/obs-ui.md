@@ -19,6 +19,8 @@ The audit that led here is `docs/design/obs-ui-audit.md`.
 6. **Calm motion.** Colours ease on hover and focus, a screen change cross-fades, and a panel slides in once. Nothing else moves. Every motion sits behind `prefers-reduced-motion: no-preference`.
 7. **No script, ever.** The pages use links, GET forms, `<details>` and server-drawn SVG, under a strict CSP. That keeps the console fast, safe and printable, and it shapes the component list below.
 
+**Fork: script.** This fork does not keep principle 7 (owner decision of 2026-12-21). The console may run the fork's own script and React, loaded as one module (`/assets/obs/fork/app.js`) from the console's own origin, and the policy says `script-src 'self'; connect-src 'self'`. Inline script and script from any other origin stay forbidden. Inline styles are allowed (`style-src 'self' 'unsafe-inline'`), because the copied Taskosaur components (Radix, sonner, charts) insert style elements; the policy is the one constant `forkCSP` (`go/internal/hm/fork_assets.go`), owner decision I1. Only the React app shell (`assets/obs/fork/shell.html`, served to browsers) loads the script; upstream's pages are drawn as before, with no script, and stay reachable with `classic=1` ([fork-ui.md](../fork-ui.md)). `TestForkShellPolicy` and `TestForkScriptPolicy` (`go/internal/hm/`) pin this, and `docs/fork-seams.md` lists the lines changed for it.
+
 ## Design system
 
 Three layers, all in `app.css`:

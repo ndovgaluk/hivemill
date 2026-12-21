@@ -596,7 +596,7 @@ func obsRoutes() []string {
 // false: the answer is written.
 func obsGuard(w http.ResponseWriter, req *http.Request, wide bool) bool {
 	h := w.Header()
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", forkCSP)
 	h.Set("X-Content-Type-Options", "nosniff")
 	// same-origin, not no-referrer: under no-referrer a browser sends "Origin: null" with a form POST, and the
 	// console's origin check (obs_console_auth.go) needs the real one. Nothing is sent to another origin.
@@ -656,13 +656,16 @@ func serveObsAsset(w http.ResponseWriter, req *http.Request) bool {
 			_, _ = w.Write(b)
 		}
 	default:
-		return false
+		return serveForkAsset(w, req)
 	}
 	return true
 }
 
 // renderObs writes one page of the shell.
 func renderObs(w http.ResponseWriter, req *http.Request, t *template.Template, p *obsPage, code int) {
+	if forkPageJSON(w, req, p, code) {
+		return
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(code)
 	if req.Method == http.MethodHead {
@@ -693,6 +696,9 @@ func (s *obsServer) loadFail(w http.ResponseWriter, req *http.Request, err error
 	p.Theme = pageTheme(w, req)
 	p.Crumbs = []crumb{{"now", p.Q("/")}}
 	p.Rail = s.rail(p)
+	if forkPageJSON(w, req, p, http.StatusInternalServerError) {
+		return
+	}
 	var buf bytes.Buffer
 	if xerr := s.tmpl.Execute(&buf, p); xerr != nil {
 		http.Error(w, msg, http.StatusInternalServerError)
@@ -720,6 +726,12 @@ func redactSources(srcs []ObsSource) {
 
 func (s *obsServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if !obsGuard(w, req, s.wide) {
+		return
+	}
+	if w, req = forkPageRequest(w, req, s.consoleDir(), s.now()); req == nil {
+		return
+	}
+	if forkShell(w, req, s.r.Store.Cfg(forkConsoleKey)) {
 		return
 	}
 	if serveObsAsset(w, req) {

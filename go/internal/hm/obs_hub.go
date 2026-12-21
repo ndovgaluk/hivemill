@@ -411,6 +411,12 @@ func (s *hubServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if serveObsAsset(w, req) {
 		return
 	}
+	if w, req = forkPageRequest(w, req, "", s.hub.now()); req == nil {
+		return
+	}
+	if forkShell(w, req, "") {
+		return
+	}
 	switch req.URL.Path {
 	case "/api/obs/v1/factories":
 		writeFactories(w, s.hub.Factories(req.Context(), nil), s.hub.now())

@@ -1,0 +1,262 @@
+/* ================================
+   Animations & Enhanced UI Effects
+   ================================ */
+
+@layer components {
+  /* Enhanced Calendar Styles */
+  .calendar-day-task {
+    @apply transition-all duration-200;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .calendar-day-task:hover {
+    @apply -translate-y-px;
+  }
+
+  /* Enhanced Kanban Board Styles */
+  .kanban-wrapper {
+    background: linear-gradient(135deg, var(--background) 0%, var(--muted) 100%);
+  }
+
+  /* Custom scrollbar for Kanban columns */
+  .custom-scrollbar::-webkit-scrollbar {
+    @apply w-2;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(var(--muted-foreground-rgb, 107, 114, 128), 0.1);
+    @apply rounded-[var(--radius)] mx-1;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      180deg,
+      var(--muted-foreground) 0%,
+      rgba(var(--muted-foreground-rgb, 107, 114, 128), 0.7) 100%
+    );
+    @apply rounded-[var(--radius)] border border-white/20;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+    @apply scale-110;
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+
+  /* Kanban card animations */
+  .kanban-card {
+    @apply transition-all duration-300;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+  }
+
+  .kanban-card:hover {
+    @apply -translate-y-0.5 scale-[1.01];
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .kanban-card.dragging {
+    @apply rotate-3 scale-105 z-[1000];
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Kanban column animations */
+  .kanban-column {
+    @apply transition-all duration-200;
+  }
+
+  .kanban-column.drag-over {
+    @apply scale-[1.01] border-2 border-[var(--primary)];
+    background: linear-gradient(
+      135deg,
+      var(--primary) 0%,
+      rgba(var(--primary-rgb, 139, 92, 246), 0.1) 100%
+    );
+    box-shadow: 0 0 0 4px rgba(var(--primary-rgb, 139, 92, 246), 0.1);
+  }
+
+  /* Priority badge animations */
+  .priority-badge {
+    @apply transition-all duration-200;
+  }
+
+  .priority-badge:hover {
+    @apply scale-110 -rotate-2;
+  }
+
+  /* Task card shimmer effect */
+  .kanban-card::before {
+    content: "";
+    @apply absolute inset-0 opacity-0 pointer-events-none rounded-[inherit];
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    background-size: 200px 100%;
+    animation: shimmer 3s infinite;
+  }
+
+  .kanban-card:hover::before {
+    @apply opacity-100;
+  }
+
+  /* Animation utilities */
+  .slide-in-up {
+    animation: slideInUp 0.3s ease-out;
+  }
+
+  .fade-in-scale {
+    animation: fadeInScale 0.2s ease-out;
+  }
+}
+
+/* Keyframe animations */
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-status {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+/* Status indicator animations */
+.status-indicator {
+  animation: pulse-status 2s infinite;
+}
+
+/* Green tick beside a copied batch chip (CopyIdBadge plain): pops in, then fades; 1.5 s = its `copied` timer */
+@keyframes copy-tick-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15%,
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.copy-tick-fade {
+  animation: copy-tick-fade 1.5s ease-out forwards;
+}
+
+/* Board card pulse when its task's ID is clicked in sidebar Messages (flashBoardCard in utils/taskEvents.ts) */
+@keyframes board-card-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--primary), 0 0 18px 6px color-mix(in srgb, var(--primary) 55%, transparent);
+    transform: scale(1.03);
+  }
+}
+
+/* 5 × 1 s = BOARD_CARD_FLASH_MS; runs also with reduced motion, like the sidebar pulse (user's choice) */
+.board-card-flash {
+  animation: board-card-flash 1s ease-in-out 5;
+}
+
+/* Row variant for the List and Tree views (ROW_FLASH_ATTR): same ring + glow and timing, no scale (it breaks
+   table layout and sticky cells). Browsers don't paint box-shadow on a <tr>, so table rows paint it on their cells. */
+@keyframes row-flash {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  50% {
+    /* the tint is an inset shadow, not a background, so opaque sticky cells stay opaque */
+    box-shadow: var(--row-flash-ring), inset 0 0 0 100vmax color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+}
+
+.row-flash:not(tr),
+tr.row-flash > td {
+  --row-flash-ring: inset 0 0 0 2px var(--primary), inset 0 0 14px 2px color-mix(in srgb, var(--primary) 55%, transparent);
+  animation: row-flash 1s ease-in-out 5;
+}
+
+tr.row-flash > td {
+  --row-flash-ring: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+}
+
+tr.row-flash > td:first-child {
+  --row-flash-ring: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary), inset 2px 0 0 var(--primary);
+}
+
+tr.row-flash > td:last-child {
+  --row-flash-ring: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary), inset -2px 0 0 var(--primary);
+}
+
+/* Gantt rows (div role=row, DVDG-289): the info panel and the timeline cover the row, so paint on them too. */
+div[role="row"].row-flash > * {
+  --row-flash-ring: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+  animation: row-flash 1s ease-in-out 5;
+}
+
+/* Pulsing glow on an agent's card avatar while its session works on / has queued that task (DVDG-210).
+   --agent-glow-color is set inline from the agent's avatarColor; defaults to the theme primary. */
+@keyframes agent-avatar-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 0 transparent;
+  }
+  50% {
+    /* edges light up: a brightened ring in the agent's color plus a tight halo */
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--agent-glow-color, var(--primary)) 55%, white),
+      0 0 8px 2px color-mix(in srgb, var(--agent-glow-color, var(--primary)) 70%, transparent);
+  }
+}
+
+/* Pulses under prefers-reduced-motion too: a stationary glow fade is not vestibular
+   motion, and the reduced-motion static fallback was invisible in practice. */
+.agent-avatar-glow {
+  animation: agent-avatar-glow 1.8s ease-in-out infinite;
+}

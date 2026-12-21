@@ -17,7 +17,7 @@ import (
 var obsDocTokens = []string{"--bg", "--panel", "--head", "--rail", "--col", "--card", "--sel", "--line2", "--honey-bg", "--fg", "--muted", "--line", "--edge",
 	"--honey", "--honey-fg", "--ok", "--warn", "--bad", "--ok-bg", "--warn-bg", "--bad-bg", "--s0", "--s1", "--s2", "--lift", "--blue", "--blue-fg"}
 
-const obsCSP = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+const obsCSP = forkCSP
 
 // obsShellPages are the pages the shell tests walk: the top sections, a drill-down and a not-found page.
 var obsShellPages = []string{"/", "/board", "/spend", "/flow", "/machines", "/limits", "/project?p=demo-app", "/nope"}

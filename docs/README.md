@@ -22,6 +22,7 @@ Pages about `hivemill`, the runner: a Go binary that runs one Claude Code sessio
 ## Contribute
 
 - [contributor-flow.md](contributor-flow.md): pull requests from forks.
+- [fork-ui.md](fork-ui.md): the fork's React part of the console (web/app), its build and the committed bundle.
 - [coder-rules.md](coder-rules.md), [review-rules.md](review-rules.md), [role-rules.md](role-rules.md), [planning-rules.md](planning-rules.md): the quality bar.
 - [pr-descriptions.md](pr-descriptions.md), [pr-flow.md](pr-flow.md): PR text and flow.
 - [tests-and-ci.md](tests-and-ci.md), [go-toolchain.md](go-toolchain.md), [diff-checklist.md](diff-checklist.md), [verify.md](verify.md): tests and checks.
@@ -36,6 +37,8 @@ Pages about `hivemill`, the runner: a Go binary that runs one Claude Code sessio
 - [skills.md](skills.md), [kit/ADD-A-SKILL.md](kit/ADD-A-SKILL.md): skills.
 - [token-discipline.md](token-discipline.md), [ci-cost.md](ci-cost.md), [native-freshbox.md](native-freshbox.md): cost and fresh-box testing.
 - [cursor-session-audit.md](cursor-session-audit.md), [pilot-results.md](pilot-results.md): measurements.
+- [fork-seams.md](fork-seams.md): every line this fork changes in an upstream file, pinned by a test.
+- [fork-console-api.md](fork-console-api.md): the fork console's page JSON: one twin per console page, its envelope and rules.
 
 **Old roles** (kept to try, unsupported)
 

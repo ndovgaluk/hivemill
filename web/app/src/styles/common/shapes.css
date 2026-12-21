@@ -1,0 +1,38 @@
+/*
+ * Component theme shape tokens (DVDG-293): the `default` theme = today's look. Keep in sync with
+ * SHAPE_TOKEN_DEFAULTS (utils/data/themeTokens.ts). Every other theme is one generated style element
+ * (#component-theme-active) under html[data-shape="{slug}"], which outranks this layer.
+ * The Tailwind scale is redefined here so every rounded-* class follows a theme even when Tailwind
+ * would not emit the variable itself.
+ */
+@layer base {
+  :root {
+    --radius: 0.25rem;
+    --radius-xs: 0.125rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-pill: 9999px;
+    --radius-avatar: 9999px;
+    /* --card-radius differs per colour mode (theme.css) */
+    --radius-card: var(--card-radius);
+    --radius-button: var(--radius-md);
+    --radius-input: var(--radius-md);
+    --radius-popover: var(--radius-md);
+    --border-width: 1px;
+    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --icon-stroke: 2;
+  }
+}
+
+/*
+ * Tailwind compiles the plain `rounded` class to a fixed 0.25rem; point it at --radius (same value by
+ * default) so a theme reaches the many `rounded` elements too. Comes after Tailwind's own utilities.
+ */
+@layer utilities {
+  .rounded {
+    border-radius: var(--radius);
+  }
+}

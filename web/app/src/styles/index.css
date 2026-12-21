@@ -1,0 +1,115 @@
+/*
+ * Entry of the fork console's styles: Tailwind v4, the copied Taskosaur style subset (docs/fork-ui.md, "UI kit").
+ * Taskosaur has no Tailwind theme mapping, so its token classes (bg-card, text-muted-foreground, border-input ...)
+ * produced no CSS there; the @theme inline block below maps every colour variable of theme.css (the radius scale
+ * comes from shapes.css itself), and `dark:` follows the theme class on the root element instead of the operating system.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *, .gray, .gray *));
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-avatar: var(--avatar);
+  --color-avatar-foreground: var(--avatar-foreground);
+  --color-background: var(--background);
+  --color-border: var(--border);
+  --color-button-outline-border: var(--button-outline-border);
+  --color-button-primary: var(--button-primary);
+  --color-button-primary-foreground: var(--button-primary-foreground);
+  --color-button-primary-hover: var(--button-primary-hover);
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-border: var(--button-secondary-border);
+  --color-button-secondary-hover: var(--button-secondary-hover);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-category-blue: var(--category-blue);
+  --color-category-blue-10: var(--category-blue-10);
+  --color-category-blue-20: var(--category-blue-20);
+  --color-category-blue-light: var(--category-blue-light);
+  --color-category-cyan: var(--category-cyan);
+  --color-category-cyan-10: var(--category-cyan-10);
+  --color-category-cyan-20: var(--category-cyan-20);
+  --color-category-cyan-light: var(--category-cyan-light);
+  --color-category-green: var(--category-green);
+  --color-category-green-10: var(--category-green-10);
+  --color-category-green-20: var(--category-green-20);
+  --color-category-green-light: var(--category-green-light);
+  --color-category-lime: var(--category-lime);
+  --color-category-lime-10: var(--category-lime-10);
+  --color-category-lime-20: var(--category-lime-20);
+  --color-category-lime-light: var(--category-lime-light);
+  --color-category-sage: var(--category-sage);
+  --color-category-sage-10: var(--category-sage-10);
+  --color-category-sage-20: var(--category-sage-20);
+  --color-category-sage-light: var(--category-sage-light);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-destructive: var(--destructive);
+  --color-even-row: var(--even-row);
+  --color-foreground: var(--foreground);
+  --color-hover-bg: var(--hover-bg);
+  --color-input: var(--input);
+  --color-kanban-column: var(--kanban-column);
+  --color-mini-sidebar: var(--mini-sidebar);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-odd-row: var(--odd-row);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popup-border: var(--popup-border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-foreground: var(--skeleton-foreground);
+  --color-skeleton-muted: var(--skeleton-muted);
+  --color-status-active-bg: var(--status-active-bg);
+  --color-status-active-border: var(--status-active-border);
+  --color-status-active-text: var(--status-active-text);
+  --color-status-inactive-bg: var(--status-inactive-bg);
+  --color-status-inactive-border: var(--status-inactive-border);
+  --color-status-inactive-text: var(--status-inactive-text);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-border: var(--status-pending-border);
+  --color-status-pending-text: var(--status-pending-text);
+  --color-status-suspended-bg: var(--status-suspended-bg);
+  --color-status-suspended-border: var(--status-suspended-border);
+  --color-status-suspended-text: var(--status-suspended-text);
+  --color-task-color-base: var(--task-color-base);
+}
+
+@import "./common/theme.css";
+@import "./common/shapes.css";
+@import "./common/typography.css";
+
+@import "./components/ui.css";
+@import "./components/badges.css";
+@import "./components/buttons.css";
+@import "./components/layout.css";
+@import "./components/tables.css";
+@import "./components/modals.css";
+
+@import "./common/components.css";
+@import "./common/forms.css";
+@import "./common/indicators.css";
+@import "./common/states.css";
+@import "./common/utilities.css";
+@import "./common/animations.css";
+

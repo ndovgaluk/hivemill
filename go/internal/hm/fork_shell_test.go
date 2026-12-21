@@ -1,0 +1,87 @@
+package hm
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+const (
+	forkShellRoot     = `<div id="fork-app"></div>`
+	forkBrowserAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+	obsStylePath      = "/assets/obs/app.css"
+	obsTableMarkup    = "<table"
+)
+
+func forkBrowse(t *testing.T, h http.Handler, target, accept string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, target, nil)
+	req.Host = forkTestHost
+	if accept != "" {
+		req.Header.Set("Accept", accept)
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	return w
+}
+
+func TestForkShellServed(t *testing.T) {
+	h := obsFixtureHandler(t)
+	for _, p := range []string{"/", "/tasks", "/settings/limits", "/goal?g=G-002", "/nope-is-not-a-page"} {
+		w := forkBrowse(t, h, p, forkBrowserAccept)
+		body := w.Body.String()
+		shell := strings.Contains(body, forkShellRoot)
+		if want := p != "/nope-is-not-a-page"; shell != want {
+			t.Errorf("%s: shell %v, want %v (%d)", p, shell, want, w.Code)
+		}
+		if shell && (w.Code != http.StatusOK || strings.Contains(body, obsTableMarkup)) {
+			t.Errorf("%s: %d, upstream markup in the shell", p, w.Code)
+		}
+	}
+}
+
+func TestForkShellNotForTests(t *testing.T) {
+	h, r := obsFixture(t)
+	for name, w := range map[string]*httptest.ResponseRecorder{
+		"no Accept":   forkBrowse(t, h, "/tasks", ""),
+		"Accept json": forkBrowse(t, h, "/tasks", forkJSONType),
+		"classic=1":   forkBrowse(t, h, "/tasks?"+forkClassicQuery+"="+forkClassicOn, forkBrowserAccept),
+		"twin":        forkBrowse(t, h, forkTwin("/tasks"), forkBrowserAccept),
+		"asset":       forkBrowse(t, h, obsStylePath, forkBrowserAccept),
+	} {
+		if strings.Contains(w.Body.String(), forkShellRoot) {
+			t.Errorf("%s: got the shell", name)
+		}
+	}
+	if err := r.Store.SetCfg(forkConsoleKey, forkConsoleClassic); err != nil {
+		t.Fatal(err)
+	}
+	if w := forkBrowse(t, h, "/tasks", forkBrowserAccept); strings.Contains(w.Body.String(), forkShellRoot) ||
+		!strings.Contains(w.Body.String(), obsTableMarkup) {
+		t.Errorf("fork_console=classic: not upstream's page (%d)", w.Code)
+	}
+}
+
+func TestForkShellLoginUntouched(t *testing.T) {
+	c := newConsoleRig(t)
+	w := c.do(http.MethodGet, "/settings/login?t=wrong", nil, "", map[string]string{"Accept": forkBrowserAccept})
+	if w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), forkShellRoot) {
+		t.Errorf("login: %d, shell %v", w.Code, strings.Contains(w.Body.String(), forkShellRoot))
+	}
+}
+
+// TestForkShellPolicy: the shell loads the fork's bundle once, no other script and no upstream stylesheet.
+func TestForkShellPolicy(t *testing.T) {
+	h := obsFixtureHandler(t)
+	body := forkBrowse(t, h, "/", forkBrowserAccept).Body.String()
+	if strings.Count(body, forkScriptTag) != 1 || strings.Count(body, forkStyleLink) != 1 || !forkScriptsOK(body) {
+		t.Errorf("shell scripts or stylesheet wrong: %s", body)
+	}
+	if strings.Contains(body, obsStylePath) {
+		t.Error("the shell loads upstream's stylesheet")
+	}
+	if got := forkBrowse(t, h, "/", forkBrowserAccept).Header().Get(cspHeader); got != forkCSP {
+		t.Errorf("CSP %q", got)
+	}
+}

@@ -1,0 +1,118 @@
+import { JSON_TYPE, PAGE_API, SETTINGS_PREFIX } from "./constants.ts";
+
+export interface NavItem {
+  Label: string;
+  Href: string;
+  Icon: string;
+  Current: string;
+}
+
+export interface Crumb {
+  Label: string;
+  Href: string;
+}
+
+export interface RailProject {
+  Name: string;
+  Open: number;
+  Waits: boolean;
+}
+
+export interface RailPeer {
+  Label: string;
+  Href: string;
+  Known: boolean;
+  Open: number;
+  Waits: boolean;
+  Age: string;
+  Tone: string;
+}
+
+export interface RailMachine {
+  name: string;
+  label: string;
+  down: boolean;
+  running: number;
+  free_slots: number;
+  mem_available_mb: number | null;
+}
+
+export interface Rail {
+  Open: number;
+  Needs: number;
+  Waits: boolean;
+  Projects: RailProject[] | null;
+  Peers: RailPeer[] | null;
+  Machines: RailMachine[] | null;
+  Cap: number;
+  Running: number;
+}
+
+/** derived.shell: values the server's template methods compute for the shell. */
+export interface ShellDerived {
+  scope_label: string;
+  home: string;
+  reload: string;
+  waits: string;
+  usage_note: string;
+}
+
+export interface Envelope {
+  api: number;
+  kind: string;
+  path: string;
+  title: string;
+  crumbs: Crumb[] | null;
+  now: string;
+  tz_offset_min: number;
+  signed: boolean;
+  csrf?: string;
+  page: Record<string, unknown>;
+  derived: { shell?: ShellDerived } & Record<string, unknown>;
+  nav: { primary: NavItem[] | null; section: NavItem[] | null; rail: Rail | null };
+}
+
+export const FetchError = { Network: "network", NotJson: "not-json", Status: "status" } as const;
+export type FetchErrorKind = (typeof FetchError)[keyof typeof FetchError];
+
+export type PageResult =
+  | { ok: true; status: number; envelope: Envelope; href: string }
+  | { ok: false; error: FetchErrorKind; status: number; message: string };
+
+/** Where the JSON of a page lives: settings pages at their own address (the session cookie's path), others under the twin prefix. */
+export function pageJSONAddress(href: string): string {
+  return href.startsWith(SETTINGS_PREFIX) ? href : PAGE_API + href;
+}
+
+/** The page address a JSON answer came from (after redirects), without the twin prefix. */
+function pageHref(url: string, fallback: string): string {
+  if (!url) return fallback;
+  const u = new URL(url, location.origin);
+  const path = u.pathname.startsWith(PAGE_API) ? u.pathname.slice(PAGE_API.length) || "/" : u.pathname;
+  return path + u.search;
+}
+
+function isEnvelope(v: unknown): v is Envelope {
+  return typeof v === "object" && v !== null && typeof (v as Envelope).kind === "string" && "page" in v;
+}
+
+/** Loads a page's envelope. A page's own status (404, 409 ...) still comes with its envelope; an answer without one is an error. */
+export async function fetchPage(href: string, fetchImpl: typeof fetch = fetch): Promise<PageResult> {
+  let res: Response;
+  try {
+    res = await fetchImpl(pageJSONAddress(href), { headers: { Accept: JSON_TYPE }, credentials: "same-origin" });
+  } catch (e) {
+    return { ok: false, error: FetchError.Network, status: 0, message: String(e) };
+  }
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    return { ok: false, error: FetchError.NotJson, status: res.status, message: `${res.status} ${res.statusText}` };
+  }
+  if (!isEnvelope(body)) {
+    const msg = typeof body === "object" && body !== null && "error" in body ? String((body as { error: unknown }).error) : "";
+    return { ok: false, error: FetchError.Status, status: res.status, message: msg || `${res.status}` };
+  }
+  return { ok: true, status: res.status, envelope: body, href: pageHref(res.url, href) };
+}
