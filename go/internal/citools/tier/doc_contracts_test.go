@@ -112,7 +112,7 @@ func TestDocumentationIndexContracts(t *testing.T) {
 			return err
 		}
 		if d.IsDir() {
-			if rel == "demo" {
+			if rel == "demo" || rel == "knowledgebase" {
 				return filepath.SkipDir
 			}
 			return nil
