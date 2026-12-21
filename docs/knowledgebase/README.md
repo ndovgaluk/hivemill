@@ -56,3 +56,4 @@ live install at the time; anything marked "not verified" was not.
 | 44 | [44-handover-for-opus.md](44-handover-for-opus.md) | Work order for Opus 5.5 for 2026-11-15: state, rules, the ordered task list, known engine defects |
 | 45 | [45-claude-code-diff-panel.md](45-claude-code-diff-panel.md) | The changed-files panel beside the chat: Claude Code `/diff`, how to open and close it, what Orca adds |
 | 46 | [46-linuxmint-files-from-windows.md](46-linuxmint-files-from-windows.md) | Reaching the LinuxMint box's files from Windows: SSH key, VS Code Remote-SSH, WinSCP, SSHFS-Win, Samba |
+| 47 | [47-go-runner-port-decisions.md](47-go-runner-port-decisions.md) | Port of the fork's features onto upstream's Go runner: the owner's decisions, price limits by Taskosaur size, planner choices |
