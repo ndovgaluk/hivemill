@@ -51,6 +51,22 @@ func forkDerived(p *obsPage) map[string]any {
 		d[forkDerivedTask] = forkTaskDerived(p)
 	case p.Kind == obsKindSession && p.Session != nil:
 		d[forkDerivedSession] = forkSessionDerived(p)
+	case p.Kind == obsKindNow:
+		d[forkDerivedHome] = forkHomeDerived(p)
+	case p.Kind == obsKindBoard && p.BoardPg != nil:
+		d[forkDerivedBoard] = forkBoardDerived(p)
+	case p.Kind == obsKindMachines && p.MachPg != nil && p.MachPg.View != nil:
+		d[forkDerivedMachines] = forkMachinesViewT{MachinesView: p.MachPg.View, ReadyText: p.MachPg.View.ReadyText()}
+	case p.Kind == obsKindHub && p.HubPg != nil:
+		d[forkDerivedHub] = forkHubDerived(p)
+	case p.Kind == obsKindFlow && p.FlowPg != nil:
+		d[forkDerivedFlow] = forkFlowDerived(p)
+	case p.Kind == obsKindQuality && p.QualityPg != nil:
+		d[forkDerivedQuality] = forkQualityDerived(p)
+	case p.Kind == obsKindSpend && p.SpendPg != nil:
+		d[forkDerivedSpend] = forkSpendDerived(p)
+	case p.Kind == obsKindChangelog && p.ChangesPg != nil:
+		d[forkDerivedChangelog] = forkChangelogDerived(p)
 	case p.Kind == obsKindProject:
 		v := forkProjectView{Cost: []string{}, Href: []string{}, Machines: []string{}}
 		for _, g := range p.Goals {

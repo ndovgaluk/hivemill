@@ -1,0 +1,639 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "board": {
+      "all": true,
+      "columns": [
+        {
+          "count": 0,
+          "groups": [],
+          "id": "queued",
+          "name": "Queued",
+          "text": "Nothing waits to start."
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": false,
+              "cards": [
+                {
+                  "age_sec": 1200,
+                  "href": "/board?t=box-a%2FT-1\u0026view=all#c-box-a/T-1",
+                  "key": "box-a/T-1",
+                  "on": false,
+                  "project": "www",
+                  "stage": "dispatched",
+                  "task": "T-1"
+                }
+              ],
+              "count": 1,
+              "listed": 1,
+              "more": [],
+              "more_n": 0,
+              "more_open": false,
+              "name": "At work"
+            }
+          ],
+          "id": "working",
+          "name": "Working",
+          "text": ""
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": false,
+              "cards": [
+                {
+                  "age_sec": 2400,
+                  "href": "/board?t=box-a%2FT-2\u0026view=all#c-box-a/T-2",
+                  "key": "box-a/T-2",
+                  "on": false,
+                  "project": "www",
+                  "stage": "ci",
+                  "task": "T-2"
+                }
+              ],
+              "count": 1,
+              "listed": 1,
+              "more": [],
+              "more_n": 0,
+              "more_open": false,
+              "name": "Checks running"
+            }
+          ],
+          "id": "ci",
+          "name": "In CI",
+          "text": ""
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "age_sec": 22800,
+                  "href": "/board?t=box-a%2FT-3\u0026view=all#c-box-a/T-3",
+                  "key": "box-a/T-3",
+                  "on": false,
+                  "project": "www",
+                  "stage": "merge",
+                  "task": "T-3"
+                }
+              ],
+              "count": 1,
+              "listed": 1,
+              "more": [],
+              "more_n": 0,
+              "more_open": false,
+              "name": "Merging"
+            }
+          ],
+          "id": "merge",
+          "name": "To merge",
+          "text": ""
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "age_sec": 1920,
+                  "href": "/board?t=box-a%2FT-4\u0026view=all#c-box-a/T-4",
+                  "key": "box-a/T-4",
+                  "note": "tier T3 is above T2; the owner merges",
+                  "on": false,
+                  "pr": "https://github.com/zz-test/www/pull/7",
+                  "project": "www",
+                  "stage": "held",
+                  "task": "T-4"
+                }
+              ],
+              "count": 1,
+              "listed": 1,
+              "more": [],
+              "more_n": 0,
+              "more_open": false,
+              "name": "Needs your answer"
+            }
+          ],
+          "id": "held",
+          "name": "Held for you",
+          "text": ""
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "at": "2026-01-02T11:00:00Z",
+                  "href": "/board?t=box-a%2FT-5\u0026view=all#c-box-a/T-5",
+                  "key": "box-a/T-5",
+                  "note": "stalled",
+                  "on": false,
+                  "project": "www",
+                  "task": "T-5"
+                }
+              ],
+              "count": 1,
+              "listed": 1,
+              "more": [],
+              "more_n": 0,
+              "more_open": false,
+              "name": "Failed, not re-filed"
+            }
+          ],
+          "id": "done",
+          "name": "Done today",
+          "text": "1 failed, not re-filed."
+        }
+      ],
+      "empty": [],
+      "line": "4 open tasks. 2 things wait for you. 1 is in trouble.",
+      "panel": null,
+      "toggle_href": "/board"
+    },
+    "filters": {
+      "action": "",
+      "date_filters": false,
+      "days": 0,
+      "from": "",
+      "harness": "",
+      "harnesses": null,
+      "hidden": null,
+      "machine": "",
+      "machines": null,
+      "on": false,
+      "open": false,
+      "preset_days": "",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": null,
+      "reset": "",
+      "show": false,
+      "summary": "",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/board?refresh=1\u0026view=all",
+      "scope_label": "Workshop / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    }
+  },
+  "kind": "board",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "page",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks?view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": {
+      "api": 1,
+      "columns": [
+        {
+          "count": 0,
+          "groups": [],
+          "id": "queued",
+          "name": "Queued"
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": false,
+              "cards": [
+                {
+                  "age_sec": 1200,
+                  "key": "box-a/T-1",
+                  "project": "www",
+                  "stage": "dispatched",
+                  "task": "T-1"
+                }
+              ],
+              "cause": "",
+              "count": 1
+            }
+          ],
+          "id": "working",
+          "name": "Working"
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": false,
+              "cards": [
+                {
+                  "age_sec": 2400,
+                  "key": "box-a/T-2",
+                  "project": "www",
+                  "stage": "ci",
+                  "task": "T-2"
+                }
+              ],
+              "cause": "",
+              "count": 1
+            }
+          ],
+          "id": "ci",
+          "name": "In CI"
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "age_sec": 22800,
+                  "key": "box-a/T-3",
+                  "project": "www",
+                  "stage": "merge",
+                  "task": "T-3"
+                }
+              ],
+              "cause": "Merging",
+              "count": 1
+            }
+          ],
+          "id": "merge",
+          "name": "To merge"
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "age_sec": 1920,
+                  "key": "box-a/T-4",
+                  "note": "tier T3 is above T2; the owner merges",
+                  "pr": "https://github.com/zz-test/www/pull/7",
+                  "project": "www",
+                  "stage": "held",
+                  "task": "T-4"
+                }
+              ],
+              "cause": "",
+              "count": 1
+            }
+          ],
+          "id": "held",
+          "name": "Held for you"
+        },
+        {
+          "count": 1,
+          "groups": [
+            {
+              "bad": true,
+              "cards": [
+                {
+                  "at": "2026-01-02T11:00:00Z",
+                  "key": "box-a/T-5",
+                  "note": "stalled",
+                  "project": "www",
+                  "task": "T-5"
+                }
+              ],
+              "cause": "Failed, not re-filed",
+              "count": 1
+            }
+          ],
+          "id": "done",
+          "name": "Done today"
+        }
+      ],
+      "done": {
+        "cancelled": 0,
+        "failed": 1,
+        "failed_refiled": 0,
+        "merged": 0
+      },
+      "now": "2026-01-02T12:00:00Z",
+      "project": "",
+      "projects": [
+        "www"
+      ],
+      "runner": {
+        "hub": "",
+        "id": "r-000000000000",
+        "label": "Workshop",
+        "projects": [
+          "www"
+        ],
+        "version": "dev"
+      }
+    },
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": true,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "board",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "board",
+    "Sel": {
+      "view": [
+        "all"
+      ]
+    },
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Board",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 2
+  },
+  "path": "/board",
+  "signed": false,
+  "title": "Board",
+  "tz_offset_min": 660
+}

@@ -1,0 +1,803 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/",
+      "date_filters": false,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": [
+        {
+          "K": "tab",
+          "V": "results"
+        }
+      ],
+      "machine": "",
+      "machines": [
+        "box-a"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "30 days",
+      "to": ""
+    },
+    "home": {
+      "activity_href": "/?tab=activity",
+      "agents_href": "/machines#agents",
+      "all_week": "$0.00",
+      "board_href": "/board",
+      "changelog_href": "/changelog",
+      "inbox": [
+        {
+          "investigate_href": "/task?k=box-a%2FT-4\u0026view=investigate",
+          "need_word": "held",
+          "pr_href": "https://github.com/zz-test/www/pull/7",
+          "prompts_href": "/task?k=box-a%2FT-4\u0026view=history#steps"
+        },
+        {
+          "investigate_href": "/task?k=box-a%2FT-1\u0026view=investigate",
+          "need_word": "asked",
+          "pr_href": "",
+          "prompts_href": "/task?k=box-a%2FT-1\u0026view=history#steps"
+        }
+      ],
+      "limits_href": "/limits",
+      "look": [
+        {
+          "all_projects": false,
+          "href": "/task?k=box-a%2FT-5"
+        },
+        {
+          "all_projects": false,
+          "href": "/task?k=box-a%2FT-3"
+        }
+      ],
+      "machines": [
+        {
+          "href": "/?machine=box-a\u0026tab=activity",
+          "last_age": "20m",
+          "last_stale": false,
+          "pulled_age": "",
+          "pulled_stale": false
+        }
+      ],
+      "no_machine_events": false,
+      "planner_cost": [],
+      "planner_href": [],
+      "portfolio_cost": [
+        [
+          "$0.00",
+          "$0.00",
+          "$0.00"
+        ],
+        [
+          "$0.00",
+          "$0.00",
+          "$0.00"
+        ]
+      ],
+      "portfolio_href": [
+        "/project?p=www",
+        "/project?p=all"
+      ],
+      "running": [
+        {
+          "cost": "$0.00",
+          "history_href": "/task?k=box-a%2FT-3\u0026view=history#steps",
+          "href": "/task?k=box-a%2FT-3",
+          "investigate_href": "/task?k=box-a%2FT-3\u0026view=investigate"
+        },
+        {
+          "cost": "$0.00",
+          "history_href": "/task?k=box-a%2FT-2\u0026view=history#steps",
+          "href": "/task?k=box-a%2FT-2",
+          "investigate_href": "/task?k=box-a%2FT-2\u0026view=investigate"
+        },
+        {
+          "cost": "$0.00",
+          "history_href": "/task?k=box-a%2FT-1\u0026view=history#steps",
+          "href": "/task?k=box-a%2FT-1",
+          "investigate_href": "/task?k=box-a%2FT-1\u0026view=investigate"
+        }
+      ],
+      "spend_href": "/spend",
+      "spent_today": "$0.00",
+      "spent_week": "$0.00",
+      "tabs": [
+        {
+          "Hint": "failed and stuck runs, and system notes",
+          "Key": "look",
+          "Label": "Worth a look",
+          "N": "2",
+          "Tone": "bad",
+          "current": false,
+          "href": "/"
+        },
+        {
+          "Hint": "runs in progress",
+          "Key": "activity",
+          "Label": "Activity",
+          "N": "3",
+          "Tone": "",
+          "current": false,
+          "href": "/?tab=activity"
+        },
+        {
+          "Hint": "merged in the last 30 days",
+          "Key": "results",
+          "Label": "Results",
+          "N": "0",
+          "Tone": "",
+          "current": true,
+          "href": "/?tab=results"
+        }
+      ],
+      "week_cap": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/?refresh=1\u0026tab=results",
+      "scope_label": "Workshop / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": ""
+    }
+  },
+  "kind": "now",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "page",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": null
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": true,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": true,
+    "Head": {
+      "Acts": [
+        {
+          "act": true,
+          "age_sec": 0,
+          "ask": 1,
+          "href": "/#ask-1",
+          "key": "box-a/T-1",
+          "kind": "question",
+          "project": "www",
+          "since": "2026-01-02T12:00:00Z",
+          "task": "T-1",
+          "text": "Ship with the old colours?"
+        },
+        {
+          "act": true,
+          "age_sec": 1920,
+          "href": "https://github.com/zz-test/www/pull/7",
+          "key": "box-a/T-4",
+          "kind": "held",
+          "pr": "https://github.com/zz-test/www/pull/7",
+          "project": "www",
+          "since": "2026-01-02T11:28:00Z",
+          "task": "T-4",
+          "text": "tier T3 is above T2; the owner merges"
+        }
+      ],
+      "Counts": {
+        "ci": 1,
+        "held": 1,
+        "merge": 1,
+        "working": 1
+      },
+      "Lead": "2 things wait for you, and 3 runs are in progress.",
+      "Look": [
+        {
+          "act": false,
+          "age_sec": 3600,
+          "href": "/task?k=box-a%2FT-5",
+          "key": "box-a/T-5",
+          "kind": "failed",
+          "project": "www",
+          "since": "2026-01-02T11:00:00Z",
+          "task": "T-5",
+          "text": "stalled: the task session stayed idle"
+        },
+        {
+          "act": false,
+          "age_sec": 22800,
+          "href": "/task?k=box-a%2FT-3",
+          "key": "box-a/T-3",
+          "kind": "stuck",
+          "project": "www",
+          "since": "2026-01-02T05:40:00Z",
+          "task": "T-3",
+          "text": "merge for 6h 20m, limit 2h 00m"
+        }
+      ],
+      "More": 0,
+      "Needs": 2,
+      "Planner": "on",
+      "PlannerBad": false,
+      "Project": "",
+      "Results": "0 merged today, 1 waiting to merge.",
+      "Spent": 0
+    },
+    "HomePg": {
+      "Agents": {
+        "Boss": "Not running",
+        "BossTone": "warn",
+        "BossWhy": "The daemon opens it on its next pass.",
+        "Planner": "On",
+        "PlannerTone": "ok",
+        "Project": "",
+        "Rows": null,
+        "Unread": ""
+      },
+      "AllWeek": 0,
+      "Back": "/",
+      "CSRF": "",
+      "Confirm": null,
+      "Flash": "",
+      "FlashBad": false,
+      "Inbox": [
+        {
+          "Anchor": "held-T-4",
+          "Approve": false,
+          "Cut": false,
+          "Full": "",
+          "Head": "",
+          "Held": false,
+          "HoldAsk": 0,
+          "Name": "Held run",
+          "NoApprove": "",
+          "Open": false,
+          "Options": null,
+          "PRN": "#7",
+          "Preview": "",
+          "Release": "",
+          "Round": 0,
+          "Run": "",
+          "T3": false,
+          "TaskHref": "/task?k=box-a%2FT-4",
+          "Text": "tier T3 is above T2; the owner merges",
+          "Why": "tier T3 is above T2; the owner merges",
+          "act": true,
+          "age_sec": 1920,
+          "href": "https://github.com/zz-test/www/pull/7",
+          "key": "box-a/T-4",
+          "kind": "held",
+          "pr": "https://github.com/zz-test/www/pull/7",
+          "project": "www",
+          "since": "2026-01-02T11:28:00Z",
+          "task": "T-4",
+          "text": "tier T3 is above T2; the owner merges"
+        },
+        {
+          "Anchor": "ask-1",
+          "Approve": false,
+          "Cut": false,
+          "Full": "",
+          "Head": "",
+          "Held": false,
+          "HoldAsk": 0,
+          "Name": "Question about www",
+          "NoApprove": "",
+          "Open": true,
+          "Options": null,
+          "PRN": "",
+          "Preview": "",
+          "Release": "",
+          "Round": 0,
+          "Run": "",
+          "T3": false,
+          "TaskHref": "/task?k=box-a%2FT-1",
+          "Text": "Ship with the old colours?",
+          "Why": "Ship with the old colours?",
+          "act": true,
+          "age_sec": 0,
+          "ask": 1,
+          "href": "/#ask-1",
+          "key": "box-a/T-1",
+          "kind": "question",
+          "project": "www",
+          "since": "2026-01-02T12:00:00Z",
+          "task": "T-1",
+          "text": "Ship with the old colours?"
+        }
+      ],
+      "InboxUnset": "",
+      "Project": "",
+      "Shipped": {
+        "Days": 30,
+        "FirstCohort": {
+          "first_try": 0,
+          "merged": 0
+        },
+        "FirstDef": "share of PRs merged in the range that the judge never answered REJECT",
+        "FirstTry": "-",
+        "HasMerges": false,
+        "Median": "-",
+        "Spark": "2.0,22.0 28.0,22.0 54.0,22.0 80.0,22.0 106.0,22.0 132.0,22.0 158.0,22.0",
+        "SparkLabel": "Merged per day, last 7 days, flat",
+        "Today": 0,
+        "Week": 0
+      },
+      "Signed": false,
+      "SpentToday": 0,
+      "SpentWeek": 0,
+      "Unlisted": 0,
+      "Usage": [
+        {
+          "Aria": "",
+          "Has": false,
+          "High": 92,
+          "Label": "5-hour usage",
+          "Low": 82,
+          "Stop": 92,
+          "Sub": "stops new runs at 92%",
+          "Text": "no reading",
+          "Tone": "",
+          "Value": 0,
+          "Word": ""
+        },
+        {
+          "Aria": "",
+          "Has": false,
+          "High": 95,
+          "Label": "Weekly usage",
+          "Low": 85,
+          "Stop": 95,
+          "Sub": "stops new runs at 95%",
+          "Text": "no reading",
+          "Tone": "",
+          "Value": 0,
+          "Word": ""
+        }
+      ],
+      "Waiting": 2,
+      "WeekCap": 0
+    },
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "now",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": {
+      "held": [
+        {
+          "age_sec": 1920,
+          "goal": "G-1",
+          "key": "box-a/T-4",
+          "machine": "box-a",
+          "outcome": "held: owner",
+          "project": "www",
+          "seconds": {
+            "dispatched": 3480,
+            "held": 1920
+          },
+          "sessions": 0,
+          "since": "2026-01-02T11:28:00Z",
+          "stage": "held",
+          "task": "T-4",
+          "total_sec": 5400,
+          "usd": 0
+        }
+      ],
+      "machines": [
+        {
+          "Last": "2026-01-02T11:40:00Z",
+          "label": "box-a",
+          "local": true,
+          "machine": "box-a",
+          "path": "/home/user/trial/state/hivemill/events.jsonl"
+        }
+      ],
+      "open_asks": [
+        {
+          "open": 1,
+          "project": "www"
+        }
+      ],
+      "open_asks_local_only": true,
+      "planner": null,
+      "projects": [
+        {
+          "active": 3,
+          "cost_pending": 1,
+          "median_hours_to_merge": null,
+          "merged": 0,
+          "open_asks": 1,
+          "project": "www",
+          "tasks": 5,
+          "two_plus_rounds_pct": null,
+          "usd_30d": 0,
+          "usd_7d": 0,
+          "usd_per_merged_pr": null,
+          "usd_today": 0,
+          "usd_window": 0
+        },
+        {
+          "active": 3,
+          "cost_pending": 1,
+          "median_hours_to_merge": null,
+          "merged": 0,
+          "open_asks": 1,
+          "project": "all",
+          "tasks": 5,
+          "two_plus_rounds_pct": null,
+          "usd_30d": 0,
+          "usd_7d": 0,
+          "usd_per_merged_pr": null,
+          "usd_today": 0,
+          "usd_window": 0
+        }
+      ],
+      "running": [
+        {
+          "age_sec": 22800,
+          "goal": "G-1",
+          "key": "box-a/T-3",
+          "machine": "box-a",
+          "outcome": "open",
+          "project": "www",
+          "seconds": {
+            "ci": 600,
+            "dispatched": 600,
+            "merge": 22800
+          },
+          "sessions": 1,
+          "since": "2026-01-02T05:40:00Z",
+          "stage": "merge",
+          "task": "T-3",
+          "total_sec": 24000,
+          "usd": 0
+        },
+        {
+          "age_sec": 2400,
+          "goal": "G-1",
+          "key": "box-a/T-2",
+          "machine": "box-a",
+          "outcome": "open",
+          "project": "www",
+          "seconds": {
+            "ci": 2400,
+            "dispatched": 600
+          },
+          "sessions": 0,
+          "since": "2026-01-02T11:20:00Z",
+          "stage": "ci",
+          "task": "T-2",
+          "total_sec": 3000,
+          "usd": 0
+        },
+        {
+          "age_sec": 1200,
+          "goal": "G-1",
+          "key": "box-a/T-1",
+          "machine": "box-a",
+          "outcome": "open",
+          "project": "www",
+          "seconds": {
+            "dispatched": 1200
+          },
+          "sessions": 0,
+          "since": "2026-01-02T11:40:00Z",
+          "stage": "dispatched",
+          "task": "T-1",
+          "total_sec": 1200,
+          "usd": 0
+        }
+      ]
+    },
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": [
+      {
+        "active": 3,
+        "cost_pending": 1,
+        "median_hours_to_merge": null,
+        "merged": 0,
+        "open_asks": 1,
+        "project": "www",
+        "tasks": 5,
+        "two_plus_rounds_pct": null,
+        "usd_30d": 0,
+        "usd_7d": 0,
+        "usd_per_merged_pr": null,
+        "usd_today": 0,
+        "usd_window": 0
+      },
+      {
+        "active": 3,
+        "cost_pending": 1,
+        "median_hours_to_merge": null,
+        "merged": 0,
+        "open_asks": 1,
+        "project": "all",
+        "tasks": 5,
+        "two_plus_rounds_pct": null,
+        "usd_30d": 0,
+        "usd_7d": 0,
+        "usd_per_merged_pr": null,
+        "usd_today": 0,
+        "usd_window": 0
+      }
+    ],
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "now",
+    "Sel": {
+      "tab": [
+        "results"
+      ]
+    },
+    "Session": null,
+    "Sessions": null,
+    "Sources": [
+      {
+        "Last": "2026-01-02T11:40:00Z",
+        "label": "box-a",
+        "local": true,
+        "machine": "box-a",
+        "path": "/home/user/trial/state/hivemill/events.jsonl"
+      }
+    ],
+    "SpendPg": null,
+    "Tab": "results",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Home",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/",
+  "signed": false,
+  "title": "Home",
+  "tz_offset_min": 660
+}

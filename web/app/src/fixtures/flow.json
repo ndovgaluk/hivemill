@@ -1,0 +1,786 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/flow",
+      "date_filters": true,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": null,
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": [
+        {
+          "current": false,
+          "href": "/flow?days=7",
+          "label": "Last 7 days"
+        },
+        {
+          "current": true,
+          "href": "/flow?days=30",
+          "label": "Last 30 days"
+        },
+        {
+          "current": false,
+          "href": "/flow?days=90",
+          "label": "Last 90 days"
+        }
+      ],
+      "range_err": "",
+      "range_note": "Last 30 days. Live status, usage limits and waste reports keep their own time windows.",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "Last 30 days",
+      "to": ""
+    },
+    "flow": {
+      "board_href": "/board",
+      "chart": {
+        "days": [
+          {
+            "day": "2025-12-28",
+            "label": "",
+            "tip": "28 Dec 2025: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-29",
+            "label": "29 Dec",
+            "tip": "29 Dec 2025: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-30",
+            "label": "",
+            "tip": "30 Dec 2025: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-31",
+            "label": "31 Dec",
+            "tip": "31 Dec 2025: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2026-01-01",
+            "label": "",
+            "tip": "1 Jan 2026: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2026-01-02",
+            "label": "2 Jan",
+            "tip": "2 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-03",
+            "label": "",
+            "tip": "3 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-04",
+            "label": "4 Jan",
+            "tip": "4 Jan 2026: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2026-01-05",
+            "label": "",
+            "tip": "5 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-06",
+            "label": "6 Jan",
+            "tip": "6 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-07",
+            "label": "",
+            "tip": "7 Jan 2026: 0 merged",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2026-01-08",
+            "label": "8 Jan",
+            "tip": "8 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-09",
+            "label": "",
+            "tip": "9 Jan 2026: 1 merged",
+            "vals": [
+              1
+            ]
+          },
+          {
+            "day": "2026-01-10",
+            "label": "10 Jan",
+            "tip": "10 Jan 2026: 0 merged",
+            "vals": [
+              0
+            ]
+          }
+        ],
+        "name": "merged PRs",
+        "note": "The chart starts on 28 Dec: the 16 days before it had no merge.",
+        "peak": 12,
+        "peak_label": "1",
+        "skip": 16,
+        "ticks": [
+          {
+            "label": "0",
+            "v": 0
+          },
+          {
+            "label": "1",
+            "v": 1
+          }
+        ],
+        "top": 1
+      },
+      "history": null,
+      "long": [],
+      "long_all_href": "/flow?status=long\u0026view=timing",
+      "long_shown": 0,
+      "peak": {
+        "day": "2026-01-09",
+        "n": 1
+      },
+      "range": {
+        "custom": false,
+        "period": "the last 30 days",
+        "text": "Last 30 days",
+        "to": "",
+        "wider": 90
+      },
+      "stage_totals": [
+        {
+          "Name": "dispatched",
+          "Seconds": 20700
+        },
+        {
+          "Name": "gate",
+          "Seconds": 5820
+        },
+        {
+          "Name": "ci",
+          "Seconds": 95940
+        },
+        {
+          "Name": "judge",
+          "Seconds": 6480
+        },
+        {
+          "Name": "merge",
+          "Seconds": 6480
+        },
+        {
+          "Name": "held",
+          "Seconds": 78600
+        }
+      ],
+      "stuck": [],
+      "stuck_all_href": "/flow?dir=desc\u0026sort=total\u0026status=stuck\u0026view=timing",
+      "stuck_shown": 0,
+      "timing": false,
+      "toggle_href": "/flow?view=timing",
+      "wider_href": "/flow?days=90"
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/flow?refresh=1",
+      "scope_label": "This factory / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "1 thing waits for you"
+    }
+  },
+  "kind": "flow",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": [
+          {
+            "aria": "Merged, T-106, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-106",
+            "id": "T-106",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-105, goal G-001",
+            "goal": "G-001",
+            "href": "/task?k=box-a%2FT-105",
+            "id": "T-105",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-104, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-104",
+            "id": "T-104",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          }
+        ],
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-107, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-a%2FT-107",
+            "id": "T-107",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "true",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "page",
+        "Href": "/flow",
+        "Icon": "",
+        "Label": "Flow"
+      },
+      {
+        "Current": "",
+        "Href": "/quality",
+        "Icon": "",
+        "Label": "Quality"
+      },
+      {
+        "Current": "",
+        "Href": "/spend",
+        "Icon": "",
+        "Label": "Spend \u0026 tokens"
+      },
+      {
+        "Current": "",
+        "Href": "/changelog",
+        "Icon": "",
+        "Label": "Changelog"
+      }
+    ]
+  },
+  "now": "2026-01-10T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-10T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": {
+      "banners": [
+        "4 of 7 PRs (57%) needed 2+ review rounds.",
+        "ci holds 27 of 59 stage hours (45%)."
+      ],
+      "days": 30,
+      "guard_blocks": {},
+      "long_working": null,
+      "merged": 6,
+      "merged_per_day": [
+        {
+          "day": "2025-12-12",
+          "n": 0
+        },
+        {
+          "day": "2025-12-13",
+          "n": 0
+        },
+        {
+          "day": "2025-12-14",
+          "n": 0
+        },
+        {
+          "day": "2025-12-15",
+          "n": 0
+        },
+        {
+          "day": "2025-12-16",
+          "n": 0
+        },
+        {
+          "day": "2025-12-17",
+          "n": 0
+        },
+        {
+          "day": "2025-12-18",
+          "n": 0
+        },
+        {
+          "day": "2025-12-19",
+          "n": 0
+        },
+        {
+          "day": "2025-12-20",
+          "n": 0
+        },
+        {
+          "day": "2025-12-21",
+          "n": 0
+        },
+        {
+          "day": "2025-12-22",
+          "n": 0
+        },
+        {
+          "day": "2025-12-23",
+          "n": 0
+        },
+        {
+          "day": "2025-12-24",
+          "n": 0
+        },
+        {
+          "day": "2025-12-25",
+          "n": 0
+        },
+        {
+          "day": "2025-12-26",
+          "n": 0
+        },
+        {
+          "day": "2025-12-27",
+          "n": 0
+        },
+        {
+          "day": "2025-12-28",
+          "n": 0
+        },
+        {
+          "day": "2025-12-29",
+          "n": 0
+        },
+        {
+          "day": "2025-12-30",
+          "n": 0
+        },
+        {
+          "day": "2025-12-31",
+          "n": 0
+        },
+        {
+          "day": "2026-01-01",
+          "n": 0
+        },
+        {
+          "day": "2026-01-02",
+          "n": 1
+        },
+        {
+          "day": "2026-01-03",
+          "n": 1
+        },
+        {
+          "day": "2026-01-04",
+          "n": 0
+        },
+        {
+          "day": "2026-01-05",
+          "n": 1
+        },
+        {
+          "day": "2026-01-06",
+          "n": 1
+        },
+        {
+          "day": "2026-01-07",
+          "n": 0
+        },
+        {
+          "day": "2026-01-08",
+          "n": 1
+        },
+        {
+          "day": "2026-01-09",
+          "n": 1
+        },
+        {
+          "day": "2026-01-10",
+          "n": 0
+        }
+      ],
+      "prs": 7,
+      "prs_2plus_rounds": 4,
+      "stages": [
+        "dispatched",
+        "gate",
+        "ci",
+        "judge",
+        "merge"
+      ],
+      "stuck": null,
+      "stuck_after": "dispatched 2h 00m, gate 15m, ci 45m, judge 15m, merge 2h 00m",
+      "stuck_limits_min": {
+        "ci": 45,
+        "dispatched": 120,
+        "gate": 15,
+        "judge": 15,
+        "merge": 120
+      },
+      "tasks": [
+        {
+          "age_sec": 78600,
+          "goal": "G-002",
+          "key": "box-a/T-107",
+          "machine": "box-a",
+          "outcome": "held: owner",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 4500,
+            "dispatched": 1800,
+            "gate": 1500,
+            "held": 78600
+          },
+          "since": "2026-01-09T14:10:00Z",
+          "stage": "held",
+          "task": "T-107",
+          "total_sec": 86400
+        },
+        {
+          "goal": "G-002",
+          "key": "box-b/T-104",
+          "machine": "box-b",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 30960,
+            "dispatched": 5400,
+            "gate": 720,
+            "judge": 2160,
+            "merge": 1080
+          },
+          "task": "T-104",
+          "total_sec": 40320
+        },
+        {
+          "goal": "G-001",
+          "key": "box-b/T-102",
+          "machine": "box-b",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 23400,
+            "dispatched": 2400,
+            "gate": 720,
+            "judge": 720,
+            "merge": 1080
+          },
+          "task": "T-102",
+          "total_sec": 28320
+        },
+        {
+          "goal": "G-001",
+          "key": "box-a/T-101",
+          "machine": "box-a",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 15180,
+            "dispatched": 3900,
+            "gate": 720,
+            "judge": 1440,
+            "merge": 1080
+          },
+          "task": "T-101",
+          "total_sec": 22320
+        },
+        {
+          "goal": "G-001",
+          "key": "box-a/T-105",
+          "machine": "box-a",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 9000,
+            "dispatched": 2400,
+            "gate": 720,
+            "judge": 720,
+            "merge": 1080
+          },
+          "task": "T-105",
+          "total_sec": 13920
+        },
+        {
+          "goal": "G-002",
+          "key": "box-a/T-103",
+          "machine": "box-a",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 7200,
+            "dispatched": 2400,
+            "gate": 720,
+            "judge": 720,
+            "merge": 1080
+          },
+          "task": "T-103",
+          "total_sec": 12120
+        },
+        {
+          "goal": "G-002",
+          "key": "box-b/T-106",
+          "machine": "box-b",
+          "outcome": "merged",
+          "project": "demo-app",
+          "seconds": {
+            "ci": 5700,
+            "dispatched": 2400,
+            "gate": 720,
+            "judge": 720,
+            "merge": 1080
+          },
+          "task": "T-106",
+          "total_sec": 10620
+        }
+      ]
+    },
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "flow",
+    "Label": "",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-10 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "demo-app"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "flow",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Flow",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/flow",
+  "signed": false,
+  "title": "Flow",
+  "tz_offset_min": 660
+}

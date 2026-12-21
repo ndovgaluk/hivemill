@@ -1,0 +1,708 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "changelog": {
+      "all_goals": {
+        "current": true,
+        "href": "/changelog"
+      },
+      "bad_goal": "",
+      "by_date": {
+        "current": true,
+        "href": "/changelog"
+      },
+      "by_goal": {
+        "current": false,
+        "href": "/changelog?group=goal"
+      },
+      "cost": "$22.10",
+      "entries": [
+        [
+          {
+            "cost": "$1.75",
+            "foreign": true,
+            "goal_href": "/changelog?goal=G-002",
+            "href": "/task?k=box-b%2FT-106",
+            "investigate_href": "/task?k=box-b%2FT-106\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/16",
+            "pr_n": "16",
+            "when": "10:57"
+          }
+        ],
+        [
+          {
+            "cost": "$2.70",
+            "foreign": false,
+            "goal_href": "/changelog?goal=G-001",
+            "href": "/task?k=box-a%2FT-105",
+            "investigate_href": "/task?k=box-a%2FT-105\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/15",
+            "pr_n": "15",
+            "when": "11:52"
+          }
+        ],
+        [
+          {
+            "cost": "$6.60",
+            "foreign": true,
+            "goal_href": "/changelog?goal=G-002",
+            "href": "/task?k=box-b%2FT-104",
+            "investigate_href": "/task?k=box-b%2FT-104\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/14",
+            "pr_n": "14",
+            "when": "19:12"
+          }
+        ],
+        [
+          {
+            "cost": "$2.30",
+            "foreign": false,
+            "goal_href": "/changelog?goal=G-002",
+            "href": "/task?k=box-a%2FT-103",
+            "investigate_href": "/task?k=box-a%2FT-103\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/13",
+            "pr_n": "13",
+            "when": "11:22"
+          }
+        ],
+        [
+          {
+            "cost": "$4.85",
+            "foreign": true,
+            "goal_href": "/changelog?goal=G-001",
+            "href": "/task?k=box-b%2FT-102",
+            "investigate_href": "/task?k=box-b%2FT-102\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/12",
+            "pr_n": "12",
+            "when": "15:52"
+          }
+        ],
+        [
+          {
+            "cost": "$3.90",
+            "foreign": false,
+            "goal_href": "/changelog?goal=G-001",
+            "href": "/task?k=box-a%2FT-101",
+            "investigate_href": "/task?k=box-a%2FT-101\u0026view=investigate",
+            "pr_href": "https://github.com/example/demo-app/pull/11",
+            "pr_n": "11",
+            "when": "14:12"
+          }
+        ]
+      ],
+      "goal_href": "",
+      "goals": [
+        {
+          "current": false,
+          "href": "/changelog?goal=G-001"
+        },
+        {
+          "current": false,
+          "href": "/changelog?goal=G-002"
+        }
+      ],
+      "group_cost": [
+        "$1.75",
+        "$2.70",
+        "$6.60",
+        "$2.30",
+        "$4.85",
+        "$3.90"
+      ],
+      "more_href": "",
+      "more_n": 0,
+      "peak_day": {
+        "day": "2026-01-09",
+        "n": 1
+      },
+      "peak_label": "9 Jan",
+      "per_pr": "$3.68",
+      "range": {
+        "custom": false,
+        "period": "the last 30 days",
+        "text": "Last 30 days",
+        "to": "",
+        "wider": 90
+      },
+      "spark_label": "Merged PRs per day, last 30 days, rising",
+      "trend": "rising",
+      "wider_href": "/changelog?days=90"
+    },
+    "filters": {
+      "action": "/changelog",
+      "date_filters": true,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": null,
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": [
+        {
+          "current": false,
+          "href": "/changelog?days=7",
+          "label": "Last 7 days"
+        },
+        {
+          "current": true,
+          "href": "/changelog?days=30",
+          "label": "Last 30 days"
+        },
+        {
+          "current": false,
+          "href": "/changelog?days=90",
+          "label": "Last 90 days"
+        }
+      ],
+      "range_err": "",
+      "range_note": "Last 30 days. Live status, usage limits and waste reports keep their own time windows.",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "Last 30 days",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/changelog?refresh=1",
+      "scope_label": "This factory / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "1 thing waits for you"
+    }
+  },
+  "kind": "changelog",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": [
+          {
+            "aria": "Merged, T-106, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-106",
+            "id": "T-106",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-105, goal G-001",
+            "goal": "G-001",
+            "href": "/task?k=box-a%2FT-105",
+            "id": "T-105",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-104, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-104",
+            "id": "T-104",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          }
+        ],
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-107, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-a%2FT-107",
+            "id": "T-107",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "true",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "",
+        "Label": "Flow"
+      },
+      {
+        "Current": "",
+        "Href": "/quality",
+        "Icon": "",
+        "Label": "Quality"
+      },
+      {
+        "Current": "",
+        "Href": "/spend",
+        "Icon": "",
+        "Label": "Spend \u0026 tokens"
+      },
+      {
+        "Current": "page",
+        "Href": "/changelog",
+        "Icon": "",
+        "Label": "Changelog"
+      }
+    ]
+  },
+  "now": "2026-01-10T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-10T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": {
+      "days": 30,
+      "goals": [
+        {
+          "id": "G-001",
+          "n": 3
+        },
+        {
+          "id": "G-002",
+          "n": 3
+        }
+      ],
+      "group": "date",
+      "groups": [
+        {
+          "entries": [
+            {
+              "goal": "G-002",
+              "key": "box-b/T-106",
+              "machine": "box-b",
+              "merged": "2026-01-09T10:57:00Z",
+              "pr": "https://github.com/example/demo-app/pull/16",
+              "project": "demo-app",
+              "task": "T-106",
+              "usd": 1.75
+            }
+          ],
+          "head": "Yesterday",
+          "id": "2026-01-09",
+          "usd": 1.75
+        },
+        {
+          "entries": [
+            {
+              "goal": "G-001",
+              "key": "box-a/T-105",
+              "machine": "box-a",
+              "merged": "2026-01-08T11:52:00Z",
+              "pr": "https://github.com/example/demo-app/pull/15",
+              "project": "demo-app",
+              "task": "T-105",
+              "usd": 2.7
+            }
+          ],
+          "head": "Thu 8 Jan",
+          "id": "2026-01-08",
+          "usd": 2.7
+        },
+        {
+          "entries": [
+            {
+              "goal": "G-002",
+              "key": "box-b/T-104",
+              "machine": "box-b",
+              "merged": "2026-01-06T19:12:00Z",
+              "pr": "https://github.com/example/demo-app/pull/14",
+              "project": "demo-app",
+              "task": "T-104",
+              "usd": 6.6
+            }
+          ],
+          "head": "Tue 6 Jan",
+          "id": "2026-01-06",
+          "usd": 6.6
+        },
+        {
+          "entries": [
+            {
+              "goal": "G-002",
+              "key": "box-a/T-103",
+              "machine": "box-a",
+              "merged": "2026-01-05T11:22:00Z",
+              "pr": "https://github.com/example/demo-app/pull/13",
+              "project": "demo-app",
+              "task": "T-103",
+              "usd": 2.3
+            }
+          ],
+          "head": "Mon 5 Jan",
+          "id": "2026-01-05",
+          "usd": 2.3
+        },
+        {
+          "entries": [
+            {
+              "goal": "G-001",
+              "key": "box-b/T-102",
+              "machine": "box-b",
+              "merged": "2026-01-03T15:52:00Z",
+              "pr": "https://github.com/example/demo-app/pull/12",
+              "project": "demo-app",
+              "task": "T-102",
+              "usd": 4.85
+            }
+          ],
+          "head": "Sat 3 Jan",
+          "id": "2026-01-03",
+          "usd": 4.85
+        },
+        {
+          "entries": [
+            {
+              "goal": "G-001",
+              "key": "box-a/T-101",
+              "machine": "box-a",
+              "merged": "2026-01-02T14:12:00Z",
+              "pr": "https://github.com/example/demo-app/pull/11",
+              "project": "demo-app",
+              "task": "T-101",
+              "usd": 3.9
+            }
+          ],
+          "head": "Fri 2 Jan",
+          "id": "2026-01-02",
+          "usd": 3.9
+        }
+      ],
+      "per_day": [
+        {
+          "day": "2025-12-12",
+          "n": 0
+        },
+        {
+          "day": "2025-12-13",
+          "n": 0
+        },
+        {
+          "day": "2025-12-14",
+          "n": 0
+        },
+        {
+          "day": "2025-12-15",
+          "n": 0
+        },
+        {
+          "day": "2025-12-16",
+          "n": 0
+        },
+        {
+          "day": "2025-12-17",
+          "n": 0
+        },
+        {
+          "day": "2025-12-18",
+          "n": 0
+        },
+        {
+          "day": "2025-12-19",
+          "n": 0
+        },
+        {
+          "day": "2025-12-20",
+          "n": 0
+        },
+        {
+          "day": "2025-12-21",
+          "n": 0
+        },
+        {
+          "day": "2025-12-22",
+          "n": 0
+        },
+        {
+          "day": "2025-12-23",
+          "n": 0
+        },
+        {
+          "day": "2025-12-24",
+          "n": 0
+        },
+        {
+          "day": "2025-12-25",
+          "n": 0
+        },
+        {
+          "day": "2025-12-26",
+          "n": 0
+        },
+        {
+          "day": "2025-12-27",
+          "n": 0
+        },
+        {
+          "day": "2025-12-28",
+          "n": 0
+        },
+        {
+          "day": "2025-12-29",
+          "n": 0
+        },
+        {
+          "day": "2025-12-30",
+          "n": 0
+        },
+        {
+          "day": "2025-12-31",
+          "n": 0
+        },
+        {
+          "day": "2026-01-01",
+          "n": 0
+        },
+        {
+          "day": "2026-01-02",
+          "n": 1
+        },
+        {
+          "day": "2026-01-03",
+          "n": 1
+        },
+        {
+          "day": "2026-01-04",
+          "n": 0
+        },
+        {
+          "day": "2026-01-05",
+          "n": 1
+        },
+        {
+          "day": "2026-01-06",
+          "n": 1
+        },
+        {
+          "day": "2026-01-07",
+          "n": 0
+        },
+        {
+          "day": "2026-01-08",
+          "n": 1
+        },
+        {
+          "day": "2026-01-09",
+          "n": 1
+        },
+        {
+          "day": "2026-01-10",
+          "n": 0
+        }
+      ],
+      "shown": 6,
+      "total": 6,
+      "usd": 22.1
+    },
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "changelog",
+    "Label": "",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-10 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "demo-app"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "changelog",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Changelog",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/changelog",
+  "signed": false,
+  "title": "Changelog",
+  "tz_offset_min": 660
+}

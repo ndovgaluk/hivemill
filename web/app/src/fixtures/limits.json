@@ -1,0 +1,1053 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "",
+      "date_filters": false,
+      "days": 0,
+      "from": "",
+      "harness": "",
+      "harnesses": null,
+      "hidden": null,
+      "machine": "",
+      "machines": null,
+      "on": false,
+      "open": false,
+      "preset_days": "",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": null,
+      "reset": "",
+      "show": false,
+      "summary": "",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/limits?refresh=1",
+      "scope_label": "Workshop",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    }
+  },
+  "kind": "limits",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "page",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": null
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": true,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "limits",
+    "Label": "Workshop",
+    "LimitsPg": {
+      "api": 1,
+      "groups": [
+        {
+          "changed": 0,
+          "id": "money",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config task_total_budget_usd off",
+              "default": "off",
+              "help": "All coding, review and judge sessions across attempts. At the limit the runner stops the task and refuses further sessions.",
+              "key": "task_total_budget_usd",
+              "name": "Combined cost cap per task",
+              "value": "off"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config task_budget_usd 5",
+              "default": "$5",
+              "help": "A task whose coding sessions cost more is stopped and fails. Judge sessions have their own cap.",
+              "key": "task_budget_usd",
+              "name": "Cost cap per task",
+              "value": "$5"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config budget_warn_pct 50,75",
+              "default": "50,75",
+              "help": "Parts of the task cap at which the task session is told to push and open its PR, then to wrap up. Each is sent once per run.",
+              "key": "budget_warn_pct",
+              "name": "Budget warnings",
+              "value": "50,75"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config retry_min_headroom_pct 33",
+              "default": "33%",
+              "help": "A task with less of its cap left is not retried until its budget is raised.",
+              "key": "retry_min_headroom_pct",
+              "name": "Budget left for a retry",
+              "value": "33%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config judge_budget_usd 6",
+              "default": "$6",
+              "help": "When the judge sessions of a task cost this much, no further judge starts and the run is held for you.",
+              "key": "judge_budget_usd",
+              "name": "Judge cost cap per task",
+              "value": "$6"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config project_daily_budget_usd off",
+              "default": "off",
+              "help": "No new run in a project that has spent this much today.",
+              "key": "project_daily_budget_usd",
+              "name": "Daily cap per project",
+              "now": "$0.00 spent today, all projects",
+              "value": "off"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config weekly_budget_usd off",
+              "default": "off",
+              "help": "No new run once all projects have spent this much in 7 days.",
+              "key": "weekly_budget_usd",
+              "name": "Weekly cap",
+              "now": "$0.00 in the last 7 days",
+              "value": "off"
+            }
+          ],
+          "name": "Money"
+        },
+        {
+          "changed": 0,
+          "id": "usage",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config max_five_hour_pct 92",
+              "default": "92%",
+              "help": "No new run while plan usage in the 5-hour window is at or over this.",
+              "key": "max_five_hour_pct",
+              "name": "Stop at 5-hour usage",
+              "now": "no reading",
+              "value": "92%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config max_seven_day_pct 95",
+              "default": "95%",
+              "help": "No new run while plan usage in the 7-day window is at or over this.",
+              "key": "max_seven_day_pct",
+              "name": "Stop at 7-day usage",
+              "now": "no reading",
+              "value": "95%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config usage_max_age_s 600",
+              "default": "600 s",
+              "help": "An older reading counts as unknown and holds new runs.",
+              "key": "usage_max_age_s",
+              "name": "Oldest usage reading trusted",
+              "value": "600 s"
+            }
+          ],
+          "name": "Claude usage"
+        },
+        {
+          "changed": 0,
+          "id": "capacity",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config max_concurrent 2",
+              "default": "2",
+              "help": "Working and judging runs, over all machines. Only decreases here; raising it adds cost, so raise it in the boss chat.",
+              "key": "max_concurrent",
+              "name": "Sessions at one time",
+              "now": "1 working now",
+              "now_pct": 50,
+              "value": "2"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config max_waiting 20",
+              "default": "20",
+              "help": "Runs in CI, waiting to merge or held. Reached: no new run. Only decreases here; raise it in the boss chat.",
+              "key": "max_waiting",
+              "name": "Runs waiting at one time",
+              "now": "3 waiting now",
+              "now_pct": 15,
+              "value": "20"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config local_ci_jobs 1",
+              "default": "1",
+              "help": "The rest queue.",
+              "key": "local_ci_jobs",
+              "name": "Local CI jobs per machine",
+              "value": "1"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config mem_floor_mb 1024",
+              "default": "1024 MB",
+              "help": "No new run while less memory than this is available.",
+              "key": "mem_floor_mb",
+              "name": "Memory floor",
+              "value": "1024 MB"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config disk_trim_pct 80",
+              "default": "80%",
+              "help": "Above this, idle Go build caches are emptied. Only increases here, so cleanup starts later.",
+              "key": "disk_trim_pct",
+              "name": "Disk level that starts cleanup",
+              "value": "80%"
+            }
+          ],
+          "name": "Capacity"
+        },
+        {
+          "changed": 0,
+          "id": "local-ci",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config local_ci_job_cpus 2",
+              "default": "2",
+              "help": "Used when Local CI jobs is auto. More reserved CPUs allow fewer jobs; only increases here.",
+              "key": "local_ci_job_cpus",
+              "name": "CPUs reserved per CI job",
+              "value": "2"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config local_ci_job_mem_gb 4",
+              "default": "4 GB",
+              "help": "Used when Local CI jobs is auto. More reserved memory allows fewer jobs; only increases here.",
+              "key": "local_ci_job_mem_gb",
+              "name": "Memory reserved per CI job",
+              "value": "4 GB"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config local_ci_jobs_max 6",
+              "default": "6",
+              "help": "Used when Local CI jobs is auto. Only decreases here.",
+              "key": "local_ci_jobs_max",
+              "name": "Automatic CI job cap",
+              "value": "6"
+            }
+          ],
+          "name": "Local CI resources"
+        },
+        {
+          "changed": 0,
+          "id": "planner",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_queue_min 3",
+              "default": "3",
+              "help": "For each active goal. 0 disables this queue target; event-driven planning continues.",
+              "key": "planner_queue_min",
+              "name": "Ready tasks wanted per project",
+              "value": "3"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_min_gap_s 900",
+              "default": "900 s",
+              "help": "Owner answers and manual wakes bypass this delay. Only increases here; 0 means no delay. Uses the legacy wake gap until this key is saved.",
+              "key": "planner_min_gap_s",
+              "name": "Minimum time between planner wakes",
+              "value": "900 s"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_ack_s 900",
+              "default": "900 s",
+              "help": "After three unacknowledged deliveries the planner may be restarted.",
+              "key": "planner_ack_s",
+              "name": "Redeliver unanswered work after",
+              "value": "900 s"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_level_quiet_s 3600",
+              "default": "3600 s",
+              "help": "Only increases here; 0 disables the quiet period. Disabling an active throttle stays in the boss chat.",
+              "key": "planner_level_quiet_s",
+              "name": "Quiet period for repeated planner reasons",
+              "value": "3600 s"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_busy_max_s 1800",
+              "default": "1800 s",
+              "help": "Then restart it within the existing restart limit. Only decreases here. 0 means no timeout. You can set a timeout here when it is off; removing an active timeout stays in the boss chat.",
+              "key": "planner_busy_max_s",
+              "name": "Longest busy planner with work due",
+              "value": "1800 s"
+            }
+          ],
+          "name": "Planner queue and timing"
+        },
+        {
+          "changed": 0,
+          "id": "patience",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config run_max_working_min 120",
+              "default": "120 min",
+              "help": "Per round, 120 by default. Then one resume; at the round start plus the limit plus 30 minutes the branch is pushed and the run fails as timed out (an open PR at the head goes to evaluation instead), however late the runner looks.",
+              "key": "run_max_working_min",
+              "name": "Longest working time",
+              "value": "120 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_stuck_dispatched_min 120",
+              "default": "120 min",
+              "help": "Shown as trouble on the board and in the lists.",
+              "key": "obs_stuck_dispatched_min",
+              "name": "Building counts as stuck after",
+              "value": "120 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_stuck_gate_min 15",
+              "default": "15 min",
+              "help": "Shown as trouble on the board and in the lists.",
+              "key": "obs_stuck_gate_min",
+              "name": "Gate fixing counts as stuck after",
+              "value": "15 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_stuck_ci_min 45",
+              "default": "45 min",
+              "help": "Shown as trouble on the board and in the lists.",
+              "key": "obs_stuck_ci_min",
+              "name": "CI counts as stuck after",
+              "value": "45 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_stuck_judge_min 15",
+              "default": "15 min",
+              "help": "Shown as trouble on the board and in the lists.",
+              "key": "obs_stuck_judge_min",
+              "name": "Judging counts as stuck after",
+              "value": "15 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_stuck_merge_min 120",
+              "default": "120 min",
+              "help": "Shown as trouble on the board and in the lists.",
+              "key": "obs_stuck_merge_min",
+              "name": "Merging counts as stuck after",
+              "value": "120 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config gate_hold_blocks 2",
+              "default": "2",
+              "help": "Then corrective input is needed; 0 or a value at least the failure cap disables the early hold.",
+              "key": "gate_hold_blocks",
+              "name": "Gate blocks before a hold",
+              "value": "2"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config gate_max_blocks 3",
+              "default": "3",
+              "help": "Then the task fails for the owner.",
+              "key": "gate_max_blocks",
+              "name": "Gate blocks per round",
+              "value": "3"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config judge_rounds_max 2",
+              "default": "2",
+              "help": "Then the task fails.",
+              "key": "judge_rounds_max",
+              "name": "Judge rejections",
+              "value": "2"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config ci_rounds_max 3",
+              "default": "3",
+              "help": "Sent back to the session this often, then the task fails.",
+              "key": "ci_rounds_max",
+              "name": "Red CI rounds",
+              "value": "3"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config resume_max 3",
+              "default": "3",
+              "help": "Per run, then it fails as session lost.",
+              "key": "resume_max",
+              "name": "Lost sessions resumed",
+              "value": "3"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config retry_max 2",
+              "default": "2",
+              "help": "After its first run; then the owner decides.",
+              "key": "retry_max",
+              "name": "Retries per task",
+              "value": "2"
+            }
+          ],
+          "name": "Patience"
+        },
+        {
+          "changed": 0,
+          "id": "models",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config model claude-sonnet-5-5",
+              "default": "claude-sonnet-5-5",
+              "help": "",
+              "key": "model",
+              "name": "Task and judge model",
+              "value": "claude-sonnet-5-5"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config risk_model claude-opus-5-5",
+              "default": "claude-opus-5-5",
+              "help": "A sensitive path in scope or in the diff; also the judge of a T3 task.",
+              "key": "risk_model",
+              "name": "Model for risky tasks",
+              "value": "claude-opus-5-5"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config risk_model_tier judge",
+              "default": "judge",
+              "help": "judge: only the judge of a T3 task; all: its task session too. A sensitive path always picks it.",
+              "key": "risk_model_tier",
+              "name": "T3 tasks use the risk model for",
+              "value": "judge"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config effort medium",
+              "default": "medium",
+              "help": "The effort of every session.",
+              "key": "effort",
+              "name": "Effort",
+              "value": "medium"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_model claude-opus-5-5",
+              "default": "claude-opus-5-5",
+              "help": "",
+              "key": "planner_model",
+              "name": "Planner model",
+              "value": "claude-opus-5-5"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config planner_effort medium",
+              "default": "medium",
+              "help": "",
+              "key": "planner_effort",
+              "name": "Planner effort",
+              "value": "medium"
+            }
+          ],
+          "name": "Models"
+        },
+        {
+          "changed": 0,
+          "id": "housekeeping",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config backup_interval off",
+              "default": "off",
+              "help": "Off: only when asked.",
+              "key": "backup_interval",
+              "name": "Backup every",
+              "value": "off"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config backup_keep 7",
+              "default": "7",
+              "help": "Only increases here, to retain more backups.",
+              "key": "backup_keep",
+              "name": "Backups kept",
+              "value": "7"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config worktree_keep_h 24",
+              "default": "24 h",
+              "help": "Only increases here, to keep worktrees longer.",
+              "key": "worktree_keep_h",
+              "name": "Finished worktrees kept",
+              "value": "24 h"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config spec_defect_grace 72",
+              "default": "72 h",
+              "help": "A run that failed on a spec defect keeps its PR this long for the planner's retry; 0 or off closes it after 30 minutes.",
+              "key": "spec_defect_grace",
+              "name": "Spec-defect PRs kept open",
+              "value": "72 h"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config transcript_keep_d 30",
+              "default": "30 d",
+              "help": "Only increases here, to delay compression.",
+              "key": "transcript_keep_d",
+              "name": "Transcripts kept before they are compressed",
+              "value": "30 d"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config clean_every_min 60",
+              "default": "60 min",
+              "help": "",
+              "key": "clean_every_min",
+              "name": "Cleanup every",
+              "value": "60 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config go_cache_max_gb 12",
+              "default": "12 GB",
+              "help": "Only increases here; 0 or off disables cache trimming.",
+              "key": "go_cache_max_gb",
+              "name": "Go build cache cap",
+              "value": "12 GB"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config clean_attic_after_d 3",
+              "default": "3 d",
+              "help": "Dirty or unmerged worktrees are saved after this age. Only increases here; off leaves them in place indefinitely.",
+              "key": "clean_attic_after_d",
+              "name": "Ended worktrees saved to attic after",
+              "value": "3 d"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config clean_tmp_pressure_pct 80",
+              "default": "80%",
+              "help": "Known build/test leftovers idle for two hours may be removed above this level. Only increases here; 0 or off disables this cleanup.",
+              "key": "clean_tmp_pressure_pct",
+              "name": "Temp disk level that starts cleanup",
+              "value": "80%"
+            }
+          ],
+          "name": "Housekeeping"
+        },
+        {
+          "changed": 0,
+          "id": "runtime",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config pass_interval_s 60",
+              "default": "60 s",
+              "help": "The running daemon reads this before its next wait.",
+              "key": "pass_interval_s",
+              "name": "Time between daemon passes",
+              "value": "60 s"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config standby_check_days 30",
+              "default": "30 d",
+              "help": "Whole days, only decreases here. 0 disables checks; enabling is allowed, disabling stays in the boss chat. Requires a configured standby source.",
+              "key": "standby_check_days",
+              "name": "Check warm standby every",
+              "value": "30 d"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config health_max_age_s 300",
+              "default": "300 s",
+              "help": "Older successful passes make the health check fail. Only decreases here.",
+              "key": "health_max_age_s",
+              "name": "Oldest healthy pass trusted",
+              "value": "300 s"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config goal_token_tally_s 0",
+              "default": "off",
+              "help": "Scans local transcripts for cached token totals. 0 disables scans.",
+              "key": "goal_token_tally_s",
+              "name": "Refresh goal token totals every",
+              "value": "off"
+            }
+          ],
+          "name": "Daemon and health"
+        },
+        {
+          "changed": 2,
+          "id": "reports",
+          "limits": [
+            {
+              "changed": true,
+              "cmd": "hivemill config obs_label \"Workshop\"",
+              "default": "not set",
+              "help": "Shown in the page header and the API. One line, at most 40 characters; empty shows no name. Never a host name.",
+              "key": "obs_label",
+              "name": "Factory name",
+              "value": "Workshop"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_banner_polling_pct 20",
+              "default": "20%",
+              "help": "The Spend page warns when polling is above this share of spend.",
+              "key": "obs_banner_polling_pct",
+              "name": "Warn when polling is above",
+              "value": "20%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_banner_rounds_pct 30",
+              "default": "30%",
+              "help": "The Flow page warns when more than this share of PRs needed two or more review rounds.",
+              "key": "obs_banner_rounds_pct",
+              "name": "Warn when review rounds are above",
+              "value": "30%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config obs_banner_stage_pct 30",
+              "default": "30%",
+              "help": "The Flow page warns when one stage holds more than this share of stage hours.",
+              "key": "obs_banner_stage_pct",
+              "name": "Warn when one stage holds more than",
+              "value": "30%"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config waste_every_min 15",
+              "default": "15 min",
+              "help": "The daemon writes the waste report this often. 0 turns the report off.",
+              "key": "waste_every_min",
+              "name": "Waste report every",
+              "value": "15 min"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config waste_window_h 2",
+              "default": "2 h",
+              "help": "The hours each waste report covers; also the rolling window with no outcome.",
+              "key": "waste_window_h",
+              "name": "Waste report window",
+              "value": "2 h"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config waste_held_h 4",
+              "default": "4 h",
+              "help": "A run held longer than this is a held-waiting finding.",
+              "key": "waste_held_h",
+              "name": "Held run counts as waste after",
+              "value": "4 h"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config waste_alert_usd 5",
+              "default": "$5",
+              "help": "One owner alert when waste in the window passes this many dollars (API prices) and nothing merged. Only decreases here.",
+              "key": "waste_alert_usd",
+              "name": "Waste alert above",
+              "value": "$5"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config waste_alert_pct 40",
+              "default": "40%",
+              "help": "Or when waste is more than this share of the window's spend. Only decreases here.",
+              "key": "waste_alert_pct",
+              "name": "Waste alert above share",
+              "value": "40%"
+            },
+            {
+              "changed": true,
+              "cmd": "hivemill config obs_machine_labels \"box-a=Bench 1, box-z=Bench 9\"",
+              "default": "not set",
+              "help": "Names this page shows for machines, as name=Label pairs separated by commas: box-a=Studio,box-b=Build. Keys and links keep the machine names. Empty shows the names. Not the Herdr label of a machine, which is on Machines.",
+              "key": "obs_machine_labels",
+              "name": "Machine display names",
+              "value": "box-a=Bench 1, box-z=Bench 9"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config herdr_spaces on",
+              "default": "on",
+              "help": "On: sessions start with the Herdr app's space labels. Off: without them. Enter on or off.",
+              "key": "herdr_spaces",
+              "name": "Herdr app labels",
+              "value": "on"
+            }
+          ],
+          "name": "Display and reports"
+        },
+        {
+          "changed": 0,
+          "id": "workflow",
+          "limits": [
+            {
+              "changed": false,
+              "cmd": "hivemill config task_workflows large",
+              "default": "large",
+              "help": "Read-only: changes how task sessions delegate work; change it in the boss chat.",
+              "key": "task_workflows",
+              "name": "Tasks using workflows",
+              "value": "large"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config task_workflow_agents 6",
+              "default": "6",
+              "help": "Read-only: changes task delegation capacity; change it in the boss chat.",
+              "key": "task_workflow_agents",
+              "name": "Agents per workflow",
+              "value": "6"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config task_goal 1",
+              "default": "1",
+              "help": "Read-only: changes session behavior; change it in the boss chat.",
+              "key": "task_goal",
+              "name": "Start task sessions with a goal",
+              "value": "1"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config task_goal_turns 60",
+              "default": "60",
+              "help": "Read-only: changes the task execution limit; change it in the boss chat.",
+              "key": "task_goal_turns",
+              "name": "Turns per task goal",
+              "value": "60"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config spec_max_criteria 6",
+              "default": "6",
+              "help": "A task filed with more is refused and must be split; tasks already filed still run. Read-only: loosening the spec gate is the owner's; change it in the boss chat.",
+              "key": "spec_max_criteria",
+              "name": "Most criteria per filed task",
+              "value": "6"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config spec_max_files 6",
+              "default": "6",
+              "help": "A task whose spec FILES: line lists more paths (a directory counts as one) is refused and must be split; tasks already filed still run. Read-only: loosening the spec gate is the owner's; change it in the boss chat.",
+              "key": "spec_max_files",
+              "name": "Most FILES: paths per filed task",
+              "value": "6"
+            },
+            {
+              "changed": false,
+              "cmd": "hivemill config spec_manual_rule on",
+              "default": "on",
+              "help": "On: a task filed with more manual: criteria than cmd:/test:/flow: ones, or with a manual: criterion asking for a head-bound review, an owner confirmation or a manual capture (unless marked [owner-checked at merge]), is refused; tasks already filed still run. Read-only: change it in the boss chat.",
+              "key": "spec_manual_rule",
+              "name": "Manual criteria may not outnumber automatic ones",
+              "value": "on"
+            }
+          ],
+          "name": "Workflow limits"
+        }
+      ],
+      "runner": {
+        "hub": "",
+        "id": "r-000000000000",
+        "label": "Workshop",
+        "projects": [],
+        "version": "dev"
+      }
+    },
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "limits",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Limits",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/limits",
+  "signed": false,
+  "title": "Limits",
+  "tz_offset_min": 660
+}

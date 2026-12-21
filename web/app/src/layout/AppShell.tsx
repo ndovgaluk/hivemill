@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchPage, type PageResult } from "../api.ts";
-import { APP_NAME, GO_RESTART_EVENT, KIT_QUERY, MAIN_ID } from "../constants.ts";
+import { APP_NAME, GO_RESTART_EVENT, KIT_QUERY, MAIN_ID, REFRESH_QUERY } from "../constants.ts";
+import { withQuery } from "../lib/query.ts";
 import { Kit } from "../Kit.tsx";
 import { navigate, onDocumentClick, useHref } from "../router.ts";
 import { Fallback } from "../screens/Fallback.tsx";
-import { screens } from "../screens/registry.ts";
+import { liveKinds, screens } from "../screens/registry.ts";
+import { useLiveRefetch } from "./useLiveRefetch.ts";
 import { Sidebar } from "./Sidebar.tsx";
 import { TopBar } from "./TopBar.tsx";
 import { Filters } from "../components/Filters.tsx";
@@ -21,18 +23,20 @@ export function AppShell({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const latest = useRef(0);
   const redirected = useRef<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
+  const focused = useRef<string | null>(null);
 
+  /** quiet: a background refetch, which shows no loading state and leaves focus alone. */
   const load = useCallback(
-    async (target: string) => {
+    async (target: string, quiet = false) => {
       const id = ++latest.current;
-      setState((s) => ({ loading: true, result: s.result }));
+      if (!quiet) setState((s) => ({ loading: true, result: s.result }));
       const result = await fetchPage(target, fetchImpl);
       if (id !== latest.current) return; // a newer navigation won
-      if (result.ok && result.href !== href) {
+      if (result.ok && result.href !== target) {
         redirected.current = result.href; // the server redirected: show its address without loading it again
         navigate(result.href, true);
       }
+      if (quiet && !result.ok) return; // keep the screen; the next tick or the user's reload tries again
       setState({ loading: false, result });
     },
     [href, fetchImpl],
@@ -66,9 +70,14 @@ export function AppShell({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   useEffect(() => {
     if (state.loading || !env) return;
     document.title = env.title ? `${env.title} · ${APP_NAME}` : APP_NAME;
-    if (first.current) first.current = false;
-    else heading.current?.focus(); // after a navigation, focus the new page's heading
-  }, [state.loading, env]);
+    if (focused.current === href) return; // the same address again (a refetch): leave focus where it is
+    if (focused.current !== null) heading.current?.focus(); // after a navigation, focus the new page's heading
+    focused.current = href;
+  }, [state.loading, env, href]);
+
+  // The overview screens stay current; never with refresh=1, which forces a rebuild and only the Reload button sends.
+  const refetch = useCallback(() => void load(withQuery(href, { [REFRESH_QUERY.Name]: null }), true), [href, load]);
+  useLiveRefetch(!!env && liveKinds.has(env.kind), refetch);
 
   const showKit = new URLSearchParams(href.split("?")[1] ?? "").get(KIT_QUERY.Name) === KIT_QUERY.On;
   const Screen = env ? screens[env.kind] : undefined;

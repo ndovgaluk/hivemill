@@ -21,22 +21,22 @@ Every settings route lists all six settings templates: a change in any of them f
 
 | Route | Kind | Template files | React screen | Template hash | State |
 |---|---|---|---|---|---|
-| `/` | now | page.html, now.html, home.html | - | ff35d36dd56f | todo |
-| `/now` | now | page.html, now.html, home.html | - | ff35d36dd56f | todo |
-| `/all` | hub | page.html, hub.html | - | 28842b4d2e68 | todo |
-| `/board` | board | page.html, board.html | - | a28235254ee6 | todo |
+| `/` | now | page.html, now.html, home.html | `screens/overview/Home.tsx` | ff35d36dd56f | done |
+| `/now` | now | page.html, now.html, home.html | `screens/overview/Home.tsx` | ff35d36dd56f | done |
+| `/all` | hub | page.html, hub.html | `screens/overview/Hub.tsx` | 28842b4d2e68 | done |
+| `/board` | board | page.html, board.html | `screens/overview/Board.tsx` | a28235254ee6 | done |
 | `/tasks` | tasks | page.html, work.html | `screens/work/Tasks.tsx` | 3b820c40f6f6 | done |
 | `/goals` | goals | page.html, work.html | `screens/work/Goals.tsx` | 3b820c40f6f6 | done |
 | `/goal` | goals | page.html, work.html | `screens/work/Goal.tsx` | 3b820c40f6f6 | done |
 | `/project` | project | page.html, drill.html | `screens/work/Project.tsx` | ea12e727147a | done |
 | `/task` | task | page.html, drill.html, investigate.html | `screens/task/Task.tsx` | 7890714c67a7 | done |
 | `/session` | session | page.html, drill.html | `screens/task/Session.tsx` | ea12e727147a | done |
-| `/spend` | spend | page.html, spend.html | - | d35679d7833b | todo |
-| `/flow` | flow | page.html, flow.html | - | 6b5292675a67 | todo |
-| `/quality` | quality | page.html, quality.html | - | bb69552d625a | todo |
-| `/changelog` | changelog | page.html, changelog.html | - | 1f00e0f283d6 | todo |
-| `/limits` | limits | page.html, limits.html | - | 6b3b1899cdf5 | todo |
-| `/machines` | machines | page.html, machines.html | - | 9b6d5af31859 | todo |
+| `/spend` | spend | page.html, spend.html | `screens/insights/Spend.tsx` | d35679d7833b | done |
+| `/flow` | flow | page.html, flow.html | `screens/insights/Flow.tsx` | 6b5292675a67 | done |
+| `/quality` | quality | page.html, quality.html | `screens/insights/Quality.tsx` | bb69552d625a | done |
+| `/changelog` | changelog | page.html, changelog.html | `screens/insights/Changelog.tsx` | 1f00e0f283d6 | done |
+| `/limits` | limits | page.html, limits.html | `screens/overview/Limits.tsx` | 6b3b1899cdf5 | done |
+| `/machines` | machines | page.html, machines.html | `screens/overview/Machines.tsx` | 9b6d5af31859 | done |
 | `/settings/limits` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
 | `/settings/projects` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
 | `/settings/agents` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |

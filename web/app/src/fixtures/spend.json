@@ -1,0 +1,1363 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/spend",
+      "date_filters": true,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": [
+        {
+          "K": "by",
+          "V": "goal"
+        }
+      ],
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": [
+        {
+          "current": false,
+          "href": "/spend?days=7",
+          "label": "Last 7 days"
+        },
+        {
+          "current": true,
+          "href": "/spend?days=30",
+          "label": "Last 30 days"
+        },
+        {
+          "current": false,
+          "href": "/spend?days=90",
+          "label": "Last 90 days"
+        }
+      ],
+      "range_err": "",
+      "range_note": "Last 30 days. Live status, usage limits and waste reports keep their own time windows.",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "Last 30 days",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/spend?refresh=1",
+      "scope_label": "This factory / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "1 thing waits for you"
+    },
+    "spend": {
+      "cache_share": "85%",
+      "chart": {
+        "days": [
+          {
+            "day": "2025-12-28",
+            "label": "",
+            "tip": "28 Dec 2025: $0.00 (task $0.00, judge $0.00, planner $0.00)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-29",
+            "label": "29 Dec",
+            "tip": "29 Dec 2025: $0.00 (task $0.00, judge $0.00, planner $0.00)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-30",
+            "label": "",
+            "tip": "30 Dec 2025: $0.00 (task $0.00, judge $0.00, planner $0.00)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-31",
+            "label": "31 Dec",
+            "tip": "31 Dec 2025: $0.00 (task $0.00, judge $0.00, planner $0.00)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-01",
+            "label": "",
+            "tip": "1 Jan 2026: $1.60 (task $0.00, judge $0.00, planner $1.60)",
+            "vals": [
+              0,
+              0,
+              1.6
+            ]
+          },
+          {
+            "day": "2026-01-02",
+            "label": "2 Jan",
+            "tip": "2 Jan 2026: $3.90 (task $3.10, judge $0.80, planner $0.00)",
+            "vals": [
+              3.1,
+              0.8,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-03",
+            "label": "",
+            "tip": "3 Jan 2026: $4.85 (task $4.25, judge $0.60, planner $0.00)",
+            "vals": [
+              4.25,
+              0.6,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-04",
+            "label": "4 Jan",
+            "tip": "4 Jan 2026: $0.95 (task $0.00, judge $0.00, planner $0.95)",
+            "vals": [
+              0,
+              0,
+              0.95
+            ]
+          },
+          {
+            "day": "2026-01-05",
+            "label": "",
+            "tip": "5 Jan 2026: $2.30 (task $1.75, judge $0.55, planner $0.00)",
+            "vals": [
+              1.75,
+              0.55,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-06",
+            "label": "6 Jan",
+            "tip": "6 Jan 2026: $6.60 (task $5.40, judge $1.20, planner $0.00)",
+            "vals": [
+              5.4,
+              1.2000000000000002,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-07",
+            "label": "",
+            "tip": "7 Jan 2026: $1.15 (task $0.00, judge $0.00, planner $1.15)",
+            "vals": [
+              0,
+              0,
+              1.15
+            ]
+          },
+          {
+            "day": "2026-01-08",
+            "label": "8 Jan",
+            "tip": "8 Jan 2026: $2.70 (task $2.20, judge $0.50, planner $0.00)",
+            "vals": [
+              2.2,
+              0.5,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-09",
+            "label": "",
+            "tip": "9 Jan 2026: $1.75 (task $1.30, judge $0.45, planner $0.00)",
+            "vals": [
+              1.3,
+              0.45,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-10",
+            "label": "10 Jan",
+            "tip": "10 Jan 2026: $0.00 (task $0.00, judge $0.00, planner $0.00)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "name": "USD per day",
+        "note": "The chart starts on 28 Dec: the 16 days before it had no cost.",
+        "peak": 9,
+        "peak_label": "$6.60",
+        "skip": 16,
+        "ticks": [
+          {
+            "label": "$0",
+            "v": 0
+          },
+          {
+            "label": "$2",
+            "v": 2
+          },
+          {
+            "label": "$4",
+            "v": 4
+          },
+          {
+            "label": "$6",
+            "v": 6
+          },
+          {
+            "label": "$8",
+            "v": 8
+          }
+        ],
+        "top": 8
+      },
+      "day_tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1126400,
+        2745600,
+        3414400,
+        668800,
+        1619200,
+        4646400,
+        809600,
+        1900800,
+        1232000,
+        0
+      ],
+      "day_usd": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.6,
+        3.9000000000000004,
+        4.85,
+        0.95,
+        2.3,
+        6.6000000000000005,
+        1.15,
+        2.7,
+        1.75,
+        0
+      ],
+      "estimate_scope": "all projects · all recorded machines · all harnesses",
+      "failed": false,
+      "group_label": "goal",
+      "groups": [
+        {
+          "by": "goal",
+          "current": true,
+          "href": "/spend?by=goal",
+          "label": "goal"
+        },
+        {
+          "by": "task",
+          "current": false,
+          "href": "/spend?by=task",
+          "label": "task"
+        },
+        {
+          "by": "role",
+          "current": false,
+          "href": "/spend?by=role",
+          "label": "agent role"
+        },
+        {
+          "by": "model",
+          "current": false,
+          "href": "/spend?by=model",
+          "label": "model"
+        },
+        {
+          "by": "machine",
+          "current": false,
+          "href": "/spend?by=machine",
+          "label": "machine"
+        },
+        {
+          "by": "project",
+          "current": false,
+          "href": "/spend?by=project",
+          "label": "project"
+        }
+      ],
+      "key": [
+        {
+          "N": 0,
+          "Role": "task",
+          "USD": 18
+        },
+        {
+          "N": 1,
+          "Role": "judge",
+          "USD": 4.1000000000000005
+        },
+        {
+          "N": 2,
+          "Role": "planner",
+          "USD": 3.6999999999999997
+        }
+      ],
+      "limits_href": "/limits",
+      "pending": false,
+      "per_merged": true,
+      "poll_top": [],
+      "polling_how": "It is estimated as the full model-priced cost of every request, after the first in each session, that wrote fewer than 300 output tokens.",
+      "range": {
+        "custom": false,
+        "period": "the last 30 days",
+        "text": "Last 30 days",
+        "to": "",
+        "wider": 90
+      },
+      "rows": [
+        {
+          "href": "/goal?g=G-001\u0026p=demo-app",
+          "investigate_href": "",
+          "share": "44%",
+          "tokens": 8060800
+        },
+        {
+          "href": "/goal?g=G-002\u0026p=demo-app",
+          "investigate_href": "",
+          "share": "41%",
+          "tokens": 7497600
+        },
+        {
+          "href": "",
+          "investigate_href": "",
+          "share": "14%",
+          "tokens": 2604800
+        }
+      ],
+      "takeaway": "Task sessions are 70% of the cost; the highest day was 6 Jan at $6.60.",
+      "tick_x": [
+        [
+          "92.0"
+        ],
+        [
+          "95.0",
+          "95.0"
+        ],
+        []
+      ],
+      "today_cost": "$0.00",
+      "token_chart": {
+        "days": [
+          {
+            "day": "2025-12-28",
+            "label": "",
+            "tip": "28 Dec 2025: 0 tokens (cache read 0, cache write 0, input and output 0)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-29",
+            "label": "29 Dec",
+            "tip": "29 Dec 2025: 0 tokens (cache read 0, cache write 0, input and output 0)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-30",
+            "label": "",
+            "tip": "30 Dec 2025: 0 tokens (cache read 0, cache write 0, input and output 0)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2025-12-31",
+            "label": "31 Dec",
+            "tip": "31 Dec 2025: 0 tokens (cache read 0, cache write 0, input and output 0)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "day": "2026-01-01",
+            "label": "",
+            "tip": "1 Jan 2026: 1.1M tokens (cache read 960k, cache write 88k, input and output 78k)",
+            "vals": [
+              960000,
+              88000,
+              78400
+            ]
+          },
+          {
+            "day": "2026-01-02",
+            "label": "2 Jan",
+            "tip": "2 Jan 2026: 2.7M tokens (cache read 2.3M, cache write 215k, input and output 191k)",
+            "vals": [
+              2340000,
+              214500,
+              191100
+            ]
+          },
+          {
+            "day": "2026-01-03",
+            "label": "",
+            "tip": "3 Jan 2026: 3.4M tokens (cache read 2.9M, cache write 267k, input and output 238k)",
+            "vals": [
+              2910000,
+              266750,
+              237650
+            ]
+          },
+          {
+            "day": "2026-01-04",
+            "label": "4 Jan",
+            "tip": "4 Jan 2026: 669k tokens (cache read 570k, cache write 52k, input and output 47k)",
+            "vals": [
+              570000,
+              52250,
+              46550
+            ]
+          },
+          {
+            "day": "2026-01-05",
+            "label": "",
+            "tip": "5 Jan 2026: 1.6M tokens (cache read 1.4M, cache write 127k, input and output 113k)",
+            "vals": [
+              1380000,
+              126500,
+              112700
+            ]
+          },
+          {
+            "day": "2026-01-06",
+            "label": "6 Jan",
+            "tip": "6 Jan 2026: 4.6M tokens (cache read 4M, cache write 363k, input and output 323k)",
+            "vals": [
+              3960000,
+              363000,
+              323400
+            ]
+          },
+          {
+            "day": "2026-01-07",
+            "label": "",
+            "tip": "7 Jan 2026: 810k tokens (cache read 690k, cache write 63k, input and output 56k)",
+            "vals": [
+              690000,
+              63250,
+              56350
+            ]
+          },
+          {
+            "day": "2026-01-08",
+            "label": "8 Jan",
+            "tip": "8 Jan 2026: 1.9M tokens (cache read 1.6M, cache write 149k, input and output 132k)",
+            "vals": [
+              1620000,
+              148500,
+              132300
+            ]
+          },
+          {
+            "day": "2026-01-09",
+            "label": "",
+            "tip": "9 Jan 2026: 1.2M tokens (cache read 1.1M, cache write 96k, input and output 86k)",
+            "vals": [
+              1050000,
+              96250,
+              85750
+            ]
+          },
+          {
+            "day": "2026-01-10",
+            "label": "10 Jan",
+            "tip": "10 Jan 2026: 0 tokens (cache read 0, cache write 0, input and output 0)",
+            "vals": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "name": "Tokens per day",
+        "note": "The chart starts on 28 Dec: the 16 days before it had no tokens.",
+        "peak": 9,
+        "peak_label": "4.6M",
+        "skip": 16,
+        "ticks": [
+          {
+            "label": "0",
+            "v": 0
+          },
+          {
+            "label": "2 M",
+            "v": 2000000
+          },
+          {
+            "label": "4 M",
+            "v": 4000000
+          },
+          {
+            "label": "6 M",
+            "v": 6000000
+          }
+        ],
+        "top": 6000000
+      },
+      "token_key": [
+        {
+          "N": 0,
+          "Name": "cache read",
+          "Tok": 15480000
+        },
+        {
+          "N": 1,
+          "Name": "cache write",
+          "Tok": 1419000
+        },
+        {
+          "N": 2,
+          "Name": "input and output",
+          "Tok": 1264200
+        }
+      ],
+      "token_takeaway": "Cache reads are 85% of the tokens; the highest day was 6 Jan at 4.6M tokens.",
+      "waste": [],
+      "waste_window_end": "",
+      "wider_href": "/spend?days=90"
+    }
+  },
+  "kind": "spend",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": [
+          {
+            "aria": "Merged, T-106, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-106",
+            "id": "T-106",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-105, goal G-001",
+            "goal": "G-001",
+            "href": "/task?k=box-a%2FT-105",
+            "id": "T-105",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-104, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-104",
+            "id": "T-104",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          }
+        ],
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-107, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-a%2FT-107",
+            "id": "T-107",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "true",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "",
+        "Label": "Flow"
+      },
+      {
+        "Current": "",
+        "Href": "/quality",
+        "Icon": "",
+        "Label": "Quality"
+      },
+      {
+        "Current": "page",
+        "Href": "/spend",
+        "Icon": "",
+        "Label": "Spend \u0026 tokens"
+      },
+      {
+        "Current": "",
+        "Href": "/changelog",
+        "Icon": "",
+        "Label": "Changelog"
+      }
+    ]
+  },
+  "now": "2026-01-10T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-10T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "spend",
+    "Label": "",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-10 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "demo-app"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "spend",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": {
+      "banners": [
+        "Session-start estimate: $6.35 (25% of spend)."
+      ],
+      "by": "goal",
+      "cost_pending": 1,
+      "daily": [
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-12",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-13",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-14",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-15",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-16",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-17",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-18",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-19",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-20",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-21",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-22",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-23",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-24",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-25",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-26",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-27",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-28",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-29",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-30",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2025-12-31",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 960000,
+          "cache_write_tokens": 88000,
+          "day": "2026-01-01",
+          "input_tokens": 64000,
+          "judge": 0,
+          "output_tokens": 14400,
+          "planner": 1.6,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 2340000,
+          "cache_write_tokens": 214500,
+          "day": "2026-01-02",
+          "input_tokens": 156000,
+          "judge": 0.8,
+          "output_tokens": 35100,
+          "planner": 0,
+          "task": 3.1
+        },
+        {
+          "cache_read_tokens": 2910000,
+          "cache_write_tokens": 266750,
+          "day": "2026-01-03",
+          "input_tokens": 194000,
+          "judge": 0.6,
+          "output_tokens": 43650,
+          "planner": 0,
+          "task": 4.25
+        },
+        {
+          "cache_read_tokens": 570000,
+          "cache_write_tokens": 52250,
+          "day": "2026-01-04",
+          "input_tokens": 38000,
+          "judge": 0,
+          "output_tokens": 8550,
+          "planner": 0.95,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 1380000,
+          "cache_write_tokens": 126500,
+          "day": "2026-01-05",
+          "input_tokens": 92000,
+          "judge": 0.55,
+          "output_tokens": 20700,
+          "planner": 0,
+          "task": 1.75
+        },
+        {
+          "cache_read_tokens": 3960000,
+          "cache_write_tokens": 363000,
+          "day": "2026-01-06",
+          "input_tokens": 264000,
+          "judge": 1.2000000000000002,
+          "output_tokens": 59400,
+          "planner": 0,
+          "task": 5.4
+        },
+        {
+          "cache_read_tokens": 690000,
+          "cache_write_tokens": 63250,
+          "day": "2026-01-07",
+          "input_tokens": 46000,
+          "judge": 0,
+          "output_tokens": 10350,
+          "planner": 1.15,
+          "task": 0
+        },
+        {
+          "cache_read_tokens": 1620000,
+          "cache_write_tokens": 148500,
+          "day": "2026-01-08",
+          "input_tokens": 108000,
+          "judge": 0.5,
+          "output_tokens": 24300,
+          "planner": 0,
+          "task": 2.2
+        },
+        {
+          "cache_read_tokens": 1050000,
+          "cache_write_tokens": 96250,
+          "day": "2026-01-09",
+          "input_tokens": 70000,
+          "judge": 0.45,
+          "output_tokens": 15750,
+          "planner": 0,
+          "task": 1.3
+        },
+        {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "day": "2026-01-10",
+          "input_tokens": 0,
+          "judge": 0,
+          "output_tokens": 0,
+          "planner": 0,
+          "task": 0
+        }
+      ],
+      "days": 30,
+      "limits": {
+        "day_cap": {
+          "has_reading": false,
+          "max": 0,
+          "name": "Today, top project",
+          "state": "",
+          "text": "",
+          "ticks": null,
+          "value": 0,
+          "word": ""
+        },
+        "day_cap_on": false,
+        "day_cap_usd": 0,
+        "day_limit_points": 0,
+        "day_points": 0,
+        "day_ready": false,
+        "five_hour": {
+          "has_reading": false,
+          "max": 100,
+          "name": "5-hour usage",
+          "state": "warn",
+          "text": "no reading",
+          "ticks": [
+            {
+              "full_stop": false,
+              "label": "no new tasks",
+              "pct": 92
+            }
+          ],
+          "value": 0,
+          "word": "no reading"
+        },
+        "halt_pct": 95,
+        "halted": false,
+        "has_day_cap": false,
+        "has_reading": false,
+        "override": false,
+        "seven_day": {
+          "has_reading": false,
+          "max": 100,
+          "name": "Weekly usage",
+          "state": "warn",
+          "text": "no reading",
+          "ticks": [
+            {
+              "full_stop": false,
+              "label": "no new tasks",
+              "pct": 95
+            },
+            {
+              "full_stop": true,
+              "label": "full stop",
+              "pct": 95
+            }
+          ],
+          "value": 0,
+          "word": "no reading"
+        },
+        "stale": false,
+        "today_usd": 0,
+        "top_project_usd": 0
+      },
+      "merged_prs": 6,
+      "per_merged_pr_usd": 4.3,
+      "polling": {
+        "estimated": true,
+        "requests": 0,
+        "runs": 0,
+        "sessions": 0,
+        "since": "2025-12-11T23:59:59Z",
+        "tools": [],
+        "unpriced_requests": 0,
+        "usd": 0
+      },
+      "polling_pct": 24.612403100775197,
+      "polling_usd": 6.35,
+      "project_model": [
+        {
+          "model": "claude-sonnet-5-5",
+          "project": "demo-app",
+          "sessions": 7,
+          "tokens": 12672000,
+          "usd": 18
+        },
+        {
+          "model": "claude-opus-5-5",
+          "project": "demo-app",
+          "sessions": 12,
+          "tokens": 5491200,
+          "usd": 7.800000000000002
+        }
+      ],
+      "roles": [
+        {
+          "polling_pct": 30.27777777777777,
+          "polling_usd": 5.449999999999999,
+          "role": "task",
+          "usd": 18
+        },
+        {
+          "polling_pct": 0,
+          "polling_usd": 0,
+          "role": "judge",
+          "usd": 4.1
+        },
+        {
+          "polling_pct": 24.32432432432432,
+          "polling_usd": 0.8999999999999999,
+          "role": "planner",
+          "usd": 3.7
+        }
+      ],
+      "rows": [
+        {
+          "cache_read_tokens": 6870000,
+          "cache_write_tokens": 629750,
+          "cost_pending": 0,
+          "goal": "G-001",
+          "input_tokens": 458000,
+          "key": "G-001",
+          "merged_prs": 3,
+          "output_tokens": 103050,
+          "per_merged_pr_usd": 3.8166666666666664,
+          "project": "demo-app",
+          "sessions": 7,
+          "usd": 11.45
+        },
+        {
+          "cache_read_tokens": 6390000,
+          "cache_write_tokens": 585750,
+          "cost_pending": 1,
+          "goal": "G-002",
+          "input_tokens": 426000,
+          "key": "G-002",
+          "merged_prs": 3,
+          "output_tokens": 95850,
+          "per_merged_pr_usd": 3.5500000000000003,
+          "project": "demo-app",
+          "sessions": 9,
+          "usd": 10.65
+        },
+        {
+          "cache_read_tokens": 2220000,
+          "cache_write_tokens": 203500,
+          "cost_pending": 0,
+          "input_tokens": 148000,
+          "key": "(no goal)",
+          "merged_prs": 0,
+          "output_tokens": 33300,
+          "per_merged_pr_usd": 0,
+          "project": "demo-app",
+          "sessions": 3,
+          "usd": 3.7
+        }
+      ],
+      "sessions": 19,
+      "today_usd": 0,
+      "tokens": {
+        "cache_read_tokens": 15480000,
+        "cache_write_tokens": 1419000,
+        "input_tokens": 1032000,
+        "output_tokens": 232200,
+        "polling_usd": 6.35,
+        "usd": 25.799999999999997
+      },
+      "unattributed_cost_pending": 0,
+      "unattributed_pct": 14.341085271317832,
+      "unattributed_usd": 3.7,
+      "usd": 25.799999999999997,
+      "waste": {
+        "context": 0,
+        "findings": [],
+        "found": false,
+        "old": false,
+        "outcomes": 0,
+        "spend_usd": 0,
+        "waste_pct": 0,
+        "waste_usd": 0,
+        "window": ""
+      }
+    },
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Spend \u0026 tokens",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/spend",
+  "signed": false,
+  "title": "Spend \u0026 tokens",
+  "tz_offset_min": 660
+}

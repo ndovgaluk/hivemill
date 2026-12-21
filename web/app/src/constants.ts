@@ -35,3 +35,6 @@ export const WORK_ICON = "tasks";
 /** Dev mode only: the HMR event Vite sends after scripts/fork-dev.sh restarted the Go server (docs/fork-dev-mode.md). */
 export const GO_RESTART_EVENT = "fork:go-restart";
 export const APP_NAME = "hivemill obs";
+
+/** The overview screens read their page again this often while the tab is visible and nobody is typing. */
+export const REFRESH_MS = 30_000;

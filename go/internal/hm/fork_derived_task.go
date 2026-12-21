@@ -48,7 +48,7 @@ func forkEvents(p *obsPage) []forkEventView {
 	return out
 }
 
-// forkSessionCost is the sessioncost template; forkSessionTokens the sessiontokens one.
+// forkSessionCost is the sessioncost template; forkSessTokens the sessiontokens one.
 func forkSessionCost(p *obsPage, s *ObsSession) forkCell {
 	switch {
 	case p.UsageRead.Pending():
@@ -59,7 +59,7 @@ func forkSessionCost(p *obsPage, s *ObsSession) forkCell {
 	return forkCell{forkCellPending, forkToneWarn}
 }
 
-func forkSessionTokens(p *obsPage, s *ObsSession) string {
+func forkSessTokens(p *obsPage, s *ObsSession) string {
 	switch {
 	case p.UsageRead.Pending():
 		return p.UsageRead.Waiting()
@@ -130,7 +130,7 @@ func forkTaskDerived(p *obsPage) forkTaskView {
 	}
 	for _, s := range p.Sessions {
 		row := forkSessionRow{Href: p.EvidenceQ("/session", "s", s.ID), ToolsHref: p.EvidenceQ("/session", "s", s.ID, forkViewKey, forkViewTools),
-			Cost: forkSessionCost(p, s), Tokens: forkSessionTokens(p, s)}
+			Cost: forkSessionCost(p, s), Tokens: forkSessTokens(p, s)}
 		switch { // investigate.html's model usage line
 		case p.UsageRead.Pending():
 			row.Usage = p.UsageRead.Waiting()

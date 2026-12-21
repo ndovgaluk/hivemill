@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -132,18 +133,94 @@ func forkScreenEnvelope(t *testing.T, h http.Handler, route string) []byte {
 	return append(b, '\n')
 }
 
+// forkOverviewFixtures are Home's tabs, the board (plain, all stages, a task's panel), machines, limits and the hub
+// page, from upstream's summary runner with one peer factory (TestHubPageOnAFactoryAndAlone).
+var forkOverviewFixtures = map[string]string{
+	"home":         "/",
+	"home-act":     "/?tab=activity",
+	"home-results": "/?tab=results",
+	"board":        "/board",
+	"board-all":    "/board?view=all",
+	"board-panel":  "/board?t=box-a%2FT-4",
+	"machines":     "/machines",
+	"limits":       "/limits",
+	"hub":          "/all",
+}
+
+// The temp home and the runner id a fresh home draws differ per run: the saved envelopes name placeholders.
+var (
+	forkFixtureHome   = regexp.MustCompile(`/[^"]*?/TestForkScreenFixtures[^/"]*/[0-9]+`)
+	forkFixtureRunner = regexp.MustCompile(`r-[0-9a-f]{12}`)
+)
+
+const (
+	forkFixtureHomeText   = "/home/user/trial"
+	forkFixtureRunnerText = "r-000000000000"
+)
+
+// forkPeerURL stands for the peer test server's random address in the saved envelopes.
+const forkPeerURL = "http://peer.example"
+
+// forkInsightsFixtures are the Flow (overview and timing), Quality, Spend (two groupings) and Changelog (two
+// groupings) pages, from forkInsightsRunner.
+var forkInsightsFixtures = map[string]string{
+	"flow":           "/flow",
+	"flow-timing":    "/flow?view=timing&sort=total&dir=asc",
+	"quality":        "/quality",
+	"spend":          "/spend",
+	"spend-task":     "/spend?by=task",
+	"changelog":      "/changelog",
+	"changelog-goal": "/changelog?group=goal",
+}
+
+// forkInsightsRunner is upstream's obs fixture (obsFixture: two machines' logs over nine days) at the day after its
+// newest event, so the logs need no date shift and the saved envelopes keep their days.
+func forkInsightsRunner(t *testing.T) (*Runner, time.Time) {
+	t.Helper()
+	r, _ := testRunner(t, "")
+	emptyObsTranscripts(t, r)
+	r.Log.Machine = "box-a"
+	box := filepath.Join("box-b", "events.jsonl")
+	for name, dst := range map[string]string{"events.jsonl": r.Log.Path, box: filepath.Join(r.Env.ObsDir(), box)} {
+		b, err := os.ReadFile(filepath.Join("testdata", "obs_fixture", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return r, time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)
+}
+
 func TestForkScreenFixtures(t *testing.T) {
 	t.Run("work", func(t *testing.T) {
 		r, now := workRunner(t)
-		forkCheckFixtures(t, r, now, forkScreenFixtures)
+		forkCheckFixtures(t, r, now, forkScreenFixtures, "")
 	})
 	t.Run("task", func(t *testing.T) {
 		r, now := forkTaskRunner(t)
-		forkCheckFixtures(t, r, now, forkTaskFixtures)
+		forkCheckFixtures(t, r, now, forkTaskFixtures, "")
+	})
+	t.Run("insights", func(t *testing.T) {
+		r, now := forkInsightsRunner(t)
+		forkCheckFixtures(t, r, now, forkInsightsFixtures, "")
+	})
+	t.Run("overview", func(t *testing.T) {
+		now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+		peer := peerServer(t, "Pilot", nil, func(sum *Summary) { sum.Now = now })
+		r, s := summaryRunnerAt(t, now)
+		if err := s.SetCfg("obs_peers", peer.URL); err != nil {
+			t.Fatal(err)
+		}
+		forkCheckFixtures(t, r, now, forkOverviewFixtures, peer.URL)
 	})
 }
 
-func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string]string) {
+func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string]string, peer string) {
 	hh, err := r.ObsHandler()
 	if err != nil {
 		t.Fatal(err)
@@ -151,8 +228,23 @@ func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string
 	hh.(*obsServer).now = func() time.Time { return now }
 	hh.(*obsServer).warmUsages() // the transcript read runs in the background: wait for it, or cost cells vary by run
 	waitUsageRefresh(t, hh.(*obsServer))
+	if hub := hh.(*obsServer).hub; hub != nil { // the hub page never waits for a peer: ask once, then wait for the answer
+		hub.now = func() time.Time { return now }
+		forkScreenEnvelope(t, hh, "/all")
+		hub.wait()
+	}
+	for _, route := range routes { // a page may start its own background read (spend's polling estimate): start them all, then wait
+		forkScreenEnvelope(t, hh, route)
+	}
+	waitPollingReads(t, hh.(*obsServer))
+	waitUsageRefresh(t, hh.(*obsServer))
 	for kind, route := range routes {
 		got := forkScreenEnvelope(t, hh, route)
+		if peer != "" {
+			got = bytes.ReplaceAll(got, []byte(peer), []byte(forkPeerURL))
+		}
+		got = forkFixtureHome.ReplaceAll(got, []byte(forkFixtureHomeText))
+		got = forkFixtureRunner.ReplaceAll(got, []byte(forkFixtureRunnerText))
 		path := filepath.Join(filepath.FromSlash(forkFixtureDir), kind+".json")
 		if os.Getenv(forkFixtureUpdate) != "" {
 			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

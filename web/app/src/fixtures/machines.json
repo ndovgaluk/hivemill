@@ -1,0 +1,598 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "",
+      "date_filters": false,
+      "days": 0,
+      "from": "",
+      "harness": "",
+      "harnesses": null,
+      "hidden": null,
+      "machine": "",
+      "machines": null,
+      "on": false,
+      "open": false,
+      "preset_days": "",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": null,
+      "reset": "",
+      "show": false,
+      "summary": "",
+      "to": ""
+    },
+    "machines": {
+      "Agents": {
+        "Chips": [
+          {
+            "Current": true,
+            "Href": "/machines#agents",
+            "Label": "All",
+            "N": 0
+          },
+          {
+            "Current": false,
+            "Href": "/machines?agents=live#agents",
+            "Label": "Live",
+            "N": 0
+          },
+          {
+            "Current": false,
+            "Href": "/machines?agents=queued#agents",
+            "Label": "Queued",
+            "N": 0
+          },
+          {
+            "Current": false,
+            "Href": "/machines?agents=ended#agents",
+            "Label": "Ended",
+            "N": 0
+          }
+        ],
+        "Empty": "No agent is live, queued or ended in the last 24 hours. Sessions appear here when the runner starts a task, a judge, the planner or the boss.",
+        "EmptyHref": "/board",
+        "EmptyLink": "See the board",
+        "Heads": [
+          {
+            "Href": "/machines?dir=asc\u0026sort=agent#agents",
+            "Label": "Agent",
+            "Num": false,
+            "Sort": ""
+          },
+          {
+            "Href": "/machines?dir=asc\u0026sort=role#agents",
+            "Label": "Role",
+            "Num": false,
+            "Sort": ""
+          },
+          {
+            "Href": "",
+            "Label": "Model",
+            "Num": false,
+            "Sort": ""
+          },
+          {
+            "Href": "/machines?dir=asc\u0026sort=machine#agents",
+            "Label": "Machine",
+            "Num": false,
+            "Sort": ""
+          },
+          {
+            "Href": "",
+            "Label": "State",
+            "Num": false,
+            "Sort": ""
+          },
+          {
+            "Href": "/machines?dir=desc\u0026sort=elapsed#agents",
+            "Label": "Elapsed",
+            "Num": true,
+            "Sort": ""
+          },
+          {
+            "Href": "",
+            "Label": "Activity",
+            "Num": false,
+            "Sort": ""
+          }
+        ],
+        "Live": 0,
+        "Rows": null,
+        "Show": "all",
+        "Unread": ""
+      },
+      "AnySeen": true,
+      "Cards": [
+        {
+          "Alias": true,
+          "Down": false,
+          "ID": "m0",
+          "Meters": [
+            {
+              "Aria": "Sessions on box-a: 0 of 2 slots",
+              "High": "",
+              "Kind": "meter",
+              "Label": "Sessions",
+              "Low": "",
+              "Max": "2",
+              "Optimum": "",
+              "Sub": "slots, max_concurrent",
+              "Text": "0 of 2",
+              "Tone": "",
+              "Value": "0",
+              "Word": ""
+            },
+            {
+              "Aria": "Memory free on box-a: 8.0 GB free, OK",
+              "High": "2048",
+              "Kind": "meter",
+              "Label": "Memory",
+              "Low": "1024",
+              "Max": "8192",
+              "Optimum": "8192",
+              "Sub": "floor 1.0 GB, mem_floor_mb",
+              "Text": "8.0 GB free",
+              "Tone": "ok",
+              "Value": "8192",
+              "Word": "OK"
+            },
+            {
+              "Aria": "Swap in use on box-a: 0.0 GB used, drawn on an 8 GB scale",
+              "High": "",
+              "Kind": "bar",
+              "Label": "Swap",
+              "Low": "",
+              "Max": "8192",
+              "Optimum": "",
+              "Sub": "in use; no limit applies",
+              "Text": "0.0 GB used",
+              "Tone": "",
+              "Value": "0",
+              "Word": ""
+            },
+            {
+              "Aria": "Disk used on box-a: 10% used, OK",
+              "High": "80",
+              "Kind": "meter",
+              "Label": "Disk",
+              "Low": "68",
+              "Max": "100",
+              "Optimum": "0",
+              "Sub": "trims at 80%, disk_trim_pct",
+              "Text": "10% used",
+              "Tone": "ok",
+              "Value": "10",
+              "Word": "OK"
+            },
+            {
+              "Aria": "Load on box-a: 0.5 on 4 CPUs, OK",
+              "High": "6",
+              "Kind": "meter",
+              "Label": "Load",
+              "Low": "4",
+              "Max": "8",
+              "Optimum": "0",
+              "Sub": "1-minute average; over 1.5 per CPU is overloaded",
+              "Text": "0.5 on 4 CPUs",
+              "Tone": "ok",
+              "Value": "0.5",
+              "Word": "OK"
+            }
+          ],
+          "Name": "box-a",
+          "NoReading": "",
+          "Role": "Standalone",
+          "Running": null,
+          "Seen": "Last event 20m ago",
+          "Stale": false,
+          "State": "Online",
+          "StateTone": "ok",
+          "Tags": null,
+          "Title": "This machine"
+        }
+      ],
+      "Free": 2,
+      "Gate": {
+        "Checks": [
+          {
+            "Help": "Working and judging runs, on every machine",
+            "Limit": "max_concurrent 2",
+            "Name": "Sessions working",
+            "Now": "0",
+            "Tone": "ok",
+            "Word": "OK"
+          },
+          {
+            "Help": "Waiting for CI, a merge or the owner",
+            "Limit": "max_waiting 20",
+            "Name": "Runs waiting",
+            "Now": "0",
+            "Tone": "ok",
+            "Word": "OK"
+          },
+          {
+            "Help": "No new run starts while it is on",
+            "Limit": "",
+            "Name": "Drain mode",
+            "Now": "off",
+            "Tone": "ok",
+            "Word": "Off"
+          },
+          {
+            "Help": "no usage reading (~/.claude/usage-limits.json is missing or unreadable)",
+            "Limit": "usage_max_age_s 600",
+            "Name": "Usage reading",
+            "Now": "none",
+            "Tone": "bad",
+            "Word": "Unknown"
+          },
+          {
+            "Help": "",
+            "Limit": "max_five_hour_pct 92%",
+            "Name": "5-hour usage",
+            "Now": "no reading",
+            "Tone": "",
+            "Word": "Unknown"
+          },
+          {
+            "Help": "",
+            "Limit": "max_seven_day_pct 95%",
+            "Name": "Weekly usage",
+            "Now": "no reading",
+            "Tone": "",
+            "Word": "Unknown"
+          },
+          {
+            "Help": "Memory available on this machine",
+            "Limit": "floor 1.0 GB",
+            "Name": "Memory",
+            "Now": "8.0 GB",
+            "Tone": "ok",
+            "Word": "OK"
+          }
+        ],
+        "Note": "",
+        "Open": false,
+        "Sentence": "No session starts now: usage unknown: no usage reading (~/.claude/usage-limits.json is missing or unreadable)"
+      },
+      "InUse": 0,
+      "Ready": 0,
+      "ReadyWarn": "",
+      "Slots": 2,
+      "Solo": true,
+      "ready_text": "0"
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/machines?refresh=1",
+      "scope_label": "Workshop",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    }
+  },
+  "kind": "machines",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "page",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks?view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": true,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "machines",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": {
+      "cap": 2,
+      "machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": [],
+          "swap_used_mb": 0
+        }
+      ]
+    },
+    "Machines": [
+      "box-a"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 2,
+      "Cap": 2,
+      "Hub": true,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": [
+        {
+          "Age": "answered 0s ago",
+          "Href": "http://peer.example/",
+          "Known": true,
+          "Label": "Pilot",
+          "Open": 3,
+          "Projects": null,
+          "Tone": "",
+          "Waits": true
+        }
+      ],
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "machines",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Machines",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/machines",
+  "signed": false,
+  "title": "Machines",
+  "tz_offset_min": 660
+}

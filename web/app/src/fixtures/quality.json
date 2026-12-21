@@ -1,0 +1,693 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/quality",
+      "date_filters": true,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": null,
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": [
+        {
+          "current": false,
+          "href": "/quality?days=7",
+          "label": "Last 7 days"
+        },
+        {
+          "current": true,
+          "href": "/quality?days=30",
+          "label": "Last 30 days"
+        },
+        {
+          "current": false,
+          "href": "/quality?days=90",
+          "label": "Last 90 days"
+        }
+      ],
+      "range_err": "",
+      "range_note": "Last 30 days. Live status, usage limits and waste reports keep their own time windows.",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "Last 30 days",
+      "to": ""
+    },
+    "quality": {
+      "board_href": "/board",
+      "bouncing": [
+        {
+          "href": "/task?k=box-a%2FT-107",
+          "investigate_href": "/task?k=box-a%2FT-107\u0026view=investigate",
+          "last_age": "21h 55m",
+          "waste": []
+        }
+      ],
+      "chart": {
+        "days": [
+          {
+            "day": "2025-10-20",
+            "label": "",
+            "tip": "20 Oct 2025: week starting 20 Oct, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-10-27",
+            "label": "27 Oct",
+            "tip": "27 Oct 2025: week starting 27 Oct, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-11-03",
+            "label": "",
+            "tip": "3 Nov 2025: week starting 3 Nov, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-11-10",
+            "label": "10 Nov",
+            "tip": "10 Nov 2025: week starting 10 Nov, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-11-17",
+            "label": "",
+            "tip": "17 Nov 2025: week starting 17 Nov, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-11-24",
+            "label": "24 Nov",
+            "tip": "24 Nov 2025: week starting 24 Nov, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-01",
+            "label": "",
+            "tip": "1 Dec 2025: week starting 1 Dec, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-08",
+            "label": "8 Dec",
+            "tip": "8 Dec 2025: week starting 8 Dec, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-15",
+            "label": "",
+            "tip": "15 Dec 2025: week starting 15 Dec, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-22",
+            "label": "22 Dec",
+            "tip": "22 Dec 2025: week starting 22 Dec, 0 rejections",
+            "vals": [
+              0
+            ]
+          },
+          {
+            "day": "2025-12-29",
+            "label": "",
+            "tip": "29 Dec 2025: week starting 29 Dec, 4 rejections",
+            "vals": [
+              4
+            ]
+          },
+          {
+            "day": "2026-01-05",
+            "label": "5 Jan",
+            "tip": "5 Jan 2026: week starting 5 Jan, 11 rejections",
+            "vals": [
+              11
+            ]
+          }
+        ],
+        "name": "rejections per week",
+        "note": "",
+        "peak": 11,
+        "peak_label": "11",
+        "skip": 0,
+        "ticks": [
+          {
+            "label": "0",
+            "v": 0
+          },
+          {
+            "label": "5",
+            "v": 5
+          },
+          {
+            "label": "10",
+            "v": 10
+          },
+          {
+            "label": "15",
+            "v": 15
+          }
+        ],
+        "top": 15
+      },
+      "churn": [],
+      "cols": [
+        {
+          "Aria": "",
+          "Href": "/quality?dir=asc\u0026sort=project#q-projects",
+          "Key": "project",
+          "Label": "project",
+          "Num": false
+        },
+        {
+          "Aria": "descending",
+          "Href": "/quality?dir=asc\u0026sort=merged#q-projects",
+          "Key": "merged",
+          "Label": "merged",
+          "Num": true
+        },
+        {
+          "Aria": "",
+          "Href": "/quality?dir=desc\u0026sort=first#q-projects",
+          "Key": "first",
+          "Label": "without judge rejection",
+          "Num": true
+        },
+        {
+          "Aria": "",
+          "Href": "/quality?dir=desc\u0026sort=rejections#q-projects",
+          "Key": "rejections",
+          "Label": "gate and judge rejections",
+          "Num": true
+        },
+        {
+          "Aria": "",
+          "Href": "/quality?dir=desc\u0026sort=rate#q-projects",
+          "Key": "rate",
+          "Label": "activity per merge",
+          "Num": true
+        },
+        {
+          "Aria": "",
+          "Href": "/quality?dir=desc\u0026sort=ci#q-projects",
+          "Key": "ci",
+          "Label": "red CI rounds per merged PR",
+          "Num": true
+        },
+        {
+          "Aria": "",
+          "Href": "/quality?dir=desc\u0026sort=median#q-projects",
+          "Key": "median",
+          "Label": "median to merge",
+          "Num": true
+        }
+      ],
+      "gauge_pct": 67,
+      "no_prev": true,
+      "project_href": [
+        "/project?p=demo-app"
+      ],
+      "range": {
+        "custom": false,
+        "period": "the last 30 days",
+        "text": "Last 30 days",
+        "to": "",
+        "wider": 90
+      },
+      "spend_href": "/spend",
+      "waste_age": "",
+      "waste_stale": false,
+      "week_peak": {
+        "day": "2026-01-05",
+        "n": 11
+      },
+      "week_total": 15,
+      "wider_href": "/quality?days=90"
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/quality?refresh=1",
+      "scope_label": "This factory / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "1 thing waits for you"
+    }
+  },
+  "kind": "quality",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": [
+          {
+            "aria": "Merged, T-106, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-106",
+            "id": "T-106",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-105, goal G-001",
+            "goal": "G-001",
+            "href": "/task?k=box-a%2FT-105",
+            "id": "T-105",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          },
+          {
+            "aria": "Merged, T-104, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-b%2FT-104",
+            "id": "T-104",
+            "label": "Merged",
+            "status": "merged",
+            "title": "",
+            "tone": "ok"
+          }
+        ],
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-107, goal G-002",
+            "goal": "G-002",
+            "href": "/task?k=box-a%2FT-107",
+            "id": "T-107",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "true",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "",
+        "Label": "Flow"
+      },
+      {
+        "Current": "page",
+        "Href": "/quality",
+        "Icon": "",
+        "Label": "Quality"
+      },
+      {
+        "Current": "",
+        "Href": "/spend",
+        "Icon": "",
+        "Label": "Spend \u0026 tokens"
+      },
+      {
+        "Current": "",
+        "Href": "/changelog",
+        "Icon": "",
+        "Label": "Changelog"
+      }
+    ]
+  },
+  "now": "2026-01-10T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-10T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "quality",
+    "Label": "",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-10 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "demo-app"
+    ],
+    "QualityPg": {
+      "bouncing": [
+        {
+          "attempts": 1,
+          "by_source": {
+            "ci": 2,
+            "gate": 2,
+            "review": 1
+          },
+          "key": "box-a/T-107",
+          "last": "2026-01-09T14:05:00Z",
+          "machine": "box-a",
+          "project": "demo-app",
+          "task": "T-107",
+          "total": 5
+        }
+      ],
+      "churn": null,
+      "days": 30,
+      "merged": 6,
+      "projects": [
+        {
+          "ci_rounds_per_pr": 0.16666666666666666,
+          "first_try": 4,
+          "first_try_pct": 66.66666666666667,
+          "median_to_merge_sec": 18126,
+          "merged": 6,
+          "project": "demo-app",
+          "rejections": 11,
+          "rejections_per_merged": 1.8333333333333333
+        }
+      ],
+      "rejections": 15,
+      "sources": [
+        {
+          "churn_findings": 0,
+          "churn_usd": 0,
+          "key": "gate",
+          "n": 8,
+          "name": "Gate",
+          "share_pct": 53.3,
+          "waste_kind": "gate_churn",
+          "what": "the Stop gate blocked the session (gate.blocked)"
+        },
+        {
+          "churn_findings": 0,
+          "churn_usd": 0,
+          "key": "ci",
+          "n": 3,
+          "name": "CI",
+          "share_pct": 20,
+          "waste_kind": "ci_churn",
+          "what": "the PR's checks went red (ci.red)"
+        },
+        {
+          "churn_findings": 0,
+          "churn_usd": 0,
+          "key": "judge",
+          "n": 3,
+          "name": "Judge",
+          "share_pct": 20,
+          "waste_kind": "review_churn",
+          "what": "the judge answered REJECT (judge.verdict)"
+        },
+        {
+          "churn_findings": 0,
+          "churn_usd": 0,
+          "key": "review",
+          "n": 1,
+          "name": "Review",
+          "share_pct": 6.7,
+          "what": "the review pass raised findings (review.findings)"
+        }
+      ],
+      "tiles": [
+        {
+          "label": "Merged without judge rejection",
+          "sub": "4 of 6 merged PRs · no recorded judge REJECT",
+          "value": "67%"
+        },
+        {
+          "label": "Gate + judge activity per merge",
+          "sub": "11 events / 6 merged PRs in this range. Events can belong to unmerged work.",
+          "value": "1.83"
+        },
+        {
+          "label": "Dispatch to merge, median",
+          "sub": "6 merged PRs with recorded dispatch time",
+          "value": "5h 02m"
+        },
+        {
+          "label": "Red CI rounds per merged PR",
+          "sub": "1 red round across 6 merged PRs",
+          "value": "0.17"
+        }
+      ],
+      "weeks": [
+        {
+          "day": "2025-10-20",
+          "n": 0
+        },
+        {
+          "day": "2025-10-27",
+          "n": 0
+        },
+        {
+          "day": "2025-11-03",
+          "n": 0
+        },
+        {
+          "day": "2025-11-10",
+          "n": 0
+        },
+        {
+          "day": "2025-11-17",
+          "n": 0
+        },
+        {
+          "day": "2025-11-24",
+          "n": 0
+        },
+        {
+          "day": "2025-12-01",
+          "n": 0
+        },
+        {
+          "day": "2025-12-08",
+          "n": 0
+        },
+        {
+          "day": "2025-12-15",
+          "n": 0
+        },
+        {
+          "day": "2025-12-22",
+          "n": 0
+        },
+        {
+          "day": "2025-12-29",
+          "n": 4
+        },
+        {
+          "day": "2026-01-05",
+          "n": 11
+        }
+      ]
+    },
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "demo-app"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-09T14:10:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 1,
+      "Open": 1,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "demo-app",
+          "Open": 1,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "quality",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Quality",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/quality",
+  "signed": false,
+  "title": "Quality",
+  "tz_offset_min": 660
+}
