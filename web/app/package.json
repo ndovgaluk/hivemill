@@ -4,6 +4,7 @@
   "type": "module",
   "description": "The fork's part of the hivemill console (docs/fork-ui.md). Built into go/internal/hm/assets/obs/fork/; the server and CI need no Node.",
   "scripts": {
+    "dev": "vite",
     "build": "tsc --noEmit && vite build && (cd ../../go && go run ./cmd/fork-ui-manifest)",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

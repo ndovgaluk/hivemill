@@ -11,9 +11,9 @@ import (
 )
 
 const (
-	forkTestSecretName  = "FORK_TEST_KEY"
-	forkTestSecretValue = "fork-secret-value-4711"
-	forkBadRange        = "?from=wrong&to=2026-02-01"
+	forkTestEnvName  = "FORK_TEST_KEY"
+	forkTestEnvValue = "fork-secret-value-4711"
+	forkBadRange     = "?from=wrong&to=2026-02-01"
 )
 
 // forkTwin is the twin address of a page route and query.
@@ -194,7 +194,7 @@ func TestForkPageJSONStatus(t *testing.T) {
 
 func TestForkPageJSONSecrets(t *testing.T) {
 	c := newConsoleRig(t)
-	if err := SetSecret(c.r.Env, forkTestSecretName, forkTestSecretValue, time.Now()); err != nil {
+	if err := SetSecret(c.r.Env, forkTestEnvName, forkTestEnvValue, time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	keys := forkTwin("/settings/keys")
@@ -214,15 +214,15 @@ func TestForkPageJSONSecrets(t *testing.T) {
 		if forkDig(env, "signed") != true || forkDig(env, "csrf") != csrfToken(sess) {
 			t.Errorf("%s: signed %v, csrf %v", name, forkDig(env, "signed"), forkDig(env, "csrf"))
 		}
-		if strings.Contains(body, forkTestSecretValue) {
+		if strings.Contains(body, forkTestEnvValue) {
 			t.Errorf("%s: the secret's value is in the JSON", name)
 		}
 		// the form cookie alone signs the envelope, not upstream's settings view (it reads the session cookie)
-		if ck == sessCookie && (!strings.Contains(body, forkTestSecretName) || !strings.Contains(page, forkTestSecretName)) {
-			t.Errorf("%s: the secret's name is missing (page has it: %v)", name, strings.Contains(page, forkTestSecretName))
+		if ck == sessCookie && (!strings.Contains(body, forkTestEnvName) || !strings.Contains(page, forkTestEnvName)) {
+			t.Errorf("%s: the secret's name is missing (page has it: %v)", name, strings.Contains(page, forkTestEnvName))
 		}
 	}
-	if strings.Contains(page, forkTestSecretValue) {
+	if strings.Contains(page, forkTestEnvValue) {
 		t.Fatal("the HTML page shows the secret's value")
 	}
 	// reject: a made-up form token does not sign in

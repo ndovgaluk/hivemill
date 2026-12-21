@@ -728,7 +728,7 @@ func (s *obsServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if !obsGuard(w, req, s.wide) {
 		return
 	}
-	if w, req = forkPageRequest(w, req, s.consoleDir(), s.now()); req == nil {
+	if w, req = forkPageRequest(w, req, s.consoleDir(), s.now(), s.forkNav); req == nil {
 		return
 	}
 	if forkShell(w, req, s.r.Store.Cfg(forkConsoleKey)) {

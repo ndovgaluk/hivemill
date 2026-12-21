@@ -28,4 +28,10 @@ export const REFRESH_QUERY = { Name: "refresh", On: "1" } as const;
 export const NavCurrent = { Page: "page", True: "true" } as const;
 
 export const MAIN_ID = "fork-main";
+
+/** The Icon of upstream's Work item (obsNavItem): the sidebar lists go under it. */
+export const WORK_ICON = "tasks";
+
+/** Dev mode only: the HMR event Vite sends after scripts/fork-dev.sh restarted the Go server (docs/fork-dev-mode.md). */
+export const GO_RESTART_EVENT = "fork:go-restart";
 export const APP_NAME = "hivemill obs";

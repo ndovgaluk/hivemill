@@ -1,0 +1,783 @@
+{
+  "tz_offset_min": 660,
+  "now": "2026-03-01T12:00:00Z",
+  "cases": [
+    {
+      "fn": "usd",
+      "args": [
+        0
+      ],
+      "want": "$0.00"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        0.004
+      ],
+      "want": "$0.00"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        -0.004
+      ],
+      "want": "$0.00"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        -0.005
+      ],
+      "want": "-$0.01"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        0.005
+      ],
+      "want": "$0.01"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        1.5
+      ],
+      "want": "$1.50"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        12.345
+      ],
+      "want": "$12.35"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        -12.345
+      ],
+      "want": "-$12.35"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        999.995
+      ],
+      "want": "$1,000.00"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        1234.5
+      ],
+      "want": "$1,234.50"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        1234567.891
+      ],
+      "want": "$1,234,567.89"
+    },
+    {
+      "fn": "usd",
+      "args": [
+        -1234567.891
+      ],
+      "want": "-$1,234,567.89"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        0
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        1
+      ],
+      "want": "1s"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        59
+      ],
+      "want": "59s"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        60
+      ],
+      "want": "1m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        61
+      ],
+      "want": "1m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        3599
+      ],
+      "want": "59m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        3600
+      ],
+      "want": "1h 00m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        3661
+      ],
+      "want": "1h 01m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        7260
+      ],
+      "want": "2h 01m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        86399
+      ],
+      "want": "23h 59m"
+    },
+    {
+      "fn": "dur",
+      "args": [
+        90061
+      ],
+      "want": "25h 01m"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        null
+      ],
+      "want": "-"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        0
+      ],
+      "want": "0.00"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        0.125
+      ],
+      "want": "0.12"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        0.375
+      ],
+      "want": "0.38"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        1.005
+      ],
+      "want": "1.00"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        2
+      ],
+      "want": "2.00"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        -3.14159
+      ],
+      "want": "-3.14"
+    },
+    {
+      "fn": "fp",
+      "args": [
+        1234.5
+      ],
+      "want": "1234.50"
+    },
+    {
+      "fn": "short",
+      "args": [
+        ""
+      ],
+      "want": ""
+    },
+    {
+      "fn": "short",
+      "args": [
+        "abc"
+      ],
+      "want": "abc"
+    },
+    {
+      "fn": "short",
+      "args": [
+        "abcdefgh"
+      ],
+      "want": "abcdefgh"
+    },
+    {
+      "fn": "short",
+      "args": [
+        "abcdefghij"
+      ],
+      "want": "abcdefgh"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        0
+      ],
+      "want": "0"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        7
+      ],
+      "want": "7"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        999
+      ],
+      "want": "999"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1000
+      ],
+      "want": "1k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1499
+      ],
+      "want": "1k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1500
+      ],
+      "want": "2k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        2500
+      ],
+      "want": "2k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        3500
+      ],
+      "want": "4k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        999499
+      ],
+      "want": "999k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        999999
+      ],
+      "want": "1000k"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1000000
+      ],
+      "want": "1.0M"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1250000
+      ],
+      "want": "1.2M"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1350000
+      ],
+      "want": "1.4M"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        999999999
+      ],
+      "want": "1000.0M"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1000000000
+      ],
+      "want": "1.0B"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        1234567890
+      ],
+      "want": "1.2B"
+    },
+    {
+      "fn": "tokens",
+      "args": [
+        2250000000
+      ],
+      "want": "2.2B"
+    },
+    {
+      "fn": "when",
+      "args": [
+        ""
+      ],
+      "want": ""
+    },
+    {
+      "fn": "clock",
+      "args": [
+        ""
+      ],
+      "want": ""
+    },
+    {
+      "fn": "when",
+      "args": [
+        "not a time"
+      ],
+      "want": "not a time"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "not a time"
+      ],
+      "want": "not a time"
+    },
+    {
+      "fn": "when",
+      "args": [
+        "2026-03-01T10:05:00Z"
+      ],
+      "want": "2026-03-01 21:05"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "2026-03-01T10:05:00Z"
+      ],
+      "want": "21:05"
+    },
+    {
+      "fn": "when",
+      "args": [
+        "2026-03-01T23:59:59Z"
+      ],
+      "want": "2026-03-02 10:59"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "2026-03-01T23:59:59Z"
+      ],
+      "want": "10:59"
+    },
+    {
+      "fn": "when",
+      "args": [
+        "2026-03-01T10:05:00+02:00"
+      ],
+      "want": "2026-03-01 19:05"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "2026-03-01T10:05:00+02:00"
+      ],
+      "want": "19:05"
+    },
+    {
+      "fn": "when",
+      "args": [
+        "2026-03-01T10:05:00.123Z"
+      ],
+      "want": "2026-03-01 21:05"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "2026-03-01T10:05:00.123Z"
+      ],
+      "want": "21:05"
+    },
+    {
+      "fn": "when",
+      "args": [
+        "2026-03-01"
+      ],
+      "want": "2026-03-01"
+    },
+    {
+      "fn": "clock",
+      "args": [
+        "2026-03-01"
+      ],
+      "want": "2026-03-01"
+    },
+    {
+      "fn": "took",
+      "args": [
+        "2026-03-01T10:00:00Z",
+        "2026-03-01T10:00:40Z"
+      ],
+      "want": "40s"
+    },
+    {
+      "fn": "took",
+      "args": [
+        "2026-03-01T10:00:00Z",
+        "2026-03-01T11:05:00Z"
+      ],
+      "want": "1h 05m"
+    },
+    {
+      "fn": "took",
+      "args": [
+        "2026-03-01T10:00:00Z",
+        ""
+      ],
+      "want": ""
+    },
+    {
+      "fn": "took",
+      "args": [
+        "",
+        "2026-03-01T10:00:00Z"
+      ],
+      "want": ""
+    },
+    {
+      "fn": "took",
+      "args": [
+        "2026-03-01T10:00:00Z",
+        "2026-03-01T09:00:00Z"
+      ],
+      "want": ""
+    },
+    {
+      "fn": "took",
+      "args": [
+        "2026-03-01T10:00:00Z",
+        "2026-03-01T10:00:00Z"
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        ""
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        "bad"
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        "2026-03-01T11:59:30Z"
+      ],
+      "want": "30s"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        "2026-03-01T11:00:00Z"
+      ],
+      "want": "1h 00m"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        "2026-02-28T09:30:00Z"
+      ],
+      "want": "26h 30m"
+    },
+    {
+      "fn": "ago",
+      "args": [
+        "2026-03-01T12:00:05Z"
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "plural",
+      "args": [
+        0,
+        "task",
+        "tasks"
+      ],
+      "want": "0 tasks"
+    },
+    {
+      "fn": "plural",
+      "args": [
+        1,
+        "task",
+        "tasks"
+      ],
+      "want": "1 task"
+    },
+    {
+      "fn": "plural",
+      "args": [
+        2,
+        "task",
+        "tasks"
+      ],
+      "want": "2 tasks"
+    },
+    {
+      "fn": "plural",
+      "args": [
+        11,
+        "task",
+        "tasks"
+      ],
+      "want": "11 tasks"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        null
+      ],
+      "want": ""
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        0
+      ],
+      "want": "0.0 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        512
+      ],
+      "want": "0.5 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        1024
+      ],
+      "want": "1.0 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        1280
+      ],
+      "want": "1.2 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        1536
+      ],
+      "want": "1.5 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        16384
+      ],
+      "want": "16.0 GB"
+    },
+    {
+      "fn": "memGB",
+      "args": [
+        15999
+      ],
+      "want": "15.6 GB"
+    },
+    {
+      "fn": "prNum",
+      "args": [
+        "https://github.com/o/r/pull/42"
+      ],
+      "want": "42"
+    },
+    {
+      "fn": "prNum",
+      "args": [
+        "42"
+      ],
+      "want": "42"
+    },
+    {
+      "fn": "prNum",
+      "args": [
+        ""
+      ],
+      "want": ""
+    },
+    {
+      "fn": "prNum",
+      "args": [
+        "https://github.com/o/r/pull/"
+      ],
+      "want": ""
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        null
+      ],
+      "want": "-"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        0
+      ],
+      "want": "0%"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        12.5
+      ],
+      "want": "12%"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        13.5
+      ],
+      "want": "14%"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        99.4
+      ],
+      "want": "99%"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        99.5
+      ],
+      "want": "100%"
+    },
+    {
+      "fn": "qlPct",
+      "args": [
+        100
+      ],
+      "want": "100%"
+    },
+    {
+      "fn": "qlDur",
+      "args": [
+        null
+      ],
+      "want": "-"
+    },
+    {
+      "fn": "qlDur",
+      "args": [
+        0
+      ],
+      "want": "0s"
+    },
+    {
+      "fn": "qlDur",
+      "args": [
+        45
+      ],
+      "want": "45s"
+    },
+    {
+      "fn": "qlDur",
+      "args": [
+        3700
+      ],
+      "want": "1h 01m"
+    },
+    {
+      "fn": "insDay",
+      "args": [
+        "2026-03-01"
+      ],
+      "want": "1 Mar"
+    },
+    {
+      "fn": "insDay",
+      "args": [
+        "2026-12-25"
+      ],
+      "want": "25 Dec"
+    },
+    {
+      "fn": "insDay",
+      "args": [
+        "not a day"
+      ],
+      "want": "not a day"
+    },
+    {
+      "fn": "insDay",
+      "args": [
+        ""
+      ],
+      "want": ""
+    }
+  ]
+}

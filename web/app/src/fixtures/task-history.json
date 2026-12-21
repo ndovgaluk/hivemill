@@ -1,0 +1,840 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    },
+    {
+      "Href": "/project?p=www",
+      "Label": "www"
+    },
+    {
+      "Href": "/goal?g=G-1\u0026p=www",
+      "Label": "G-1"
+    },
+    {
+      "Href": "",
+      "Label": "T-5 @box-a"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/task",
+      "date_filters": false,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": [
+        {
+          "K": "k",
+          "V": "box-a/T-5"
+        }
+      ],
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "30 days",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/task?k=box-a%2FT-5\u0026refresh=1\u0026view=history",
+      "scope_label": "Workshop",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    },
+    "task": {
+      "all_href": "",
+      "events": [
+        {
+          "href": "",
+          "summary": ""
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": ""
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "kind=first path=prompts/T-5/001-first.txt"
+        },
+        {
+          "href": "",
+          "summary": "reason=stalled: the task session stayed idle"
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "cost=$1.25 cache_read_tokens=1000 cache_write_tokens=10 input_tokens=12000 output_tokens=3400"
+        },
+        {
+          "href": "",
+          "summary": ""
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "problems=[\"the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fai"
+        }
+      ],
+      "history_href": "/task?k=box-a%2FT-5\u0026view=history",
+      "inspect": [
+        "/task?k=box-a%2FT-5\u0026step=e79b09efdf9f8e255b549772\u0026view=investigate",
+        "/task?k=box-a%2FT-5\u0026step=1498e51bfb081bf947de5059\u0026view=investigate"
+      ],
+      "investigate_href": "/task?k=box-a%2FT-5\u0026view=investigate",
+      "json_href": "/api/obs/v1/task?k=box-a%2FT-5",
+      "machines_href": "/machines",
+      "origin": "box-a",
+      "phase_cost": [
+        "$1.25",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "pr_href": "",
+      "pr_num": "",
+      "row_sessions": [
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          "/session?s=s-task-5",
+          "",
+          "",
+          "/session?s=s-task-5"
+        ]
+      ],
+      "selected_pr": "",
+      "sessions": [
+        {
+          "cost": {
+            "text": "$1.25",
+            "tone": ""
+          },
+          "href": "/session?s=s-task-5",
+          "tokens": "16k",
+          "tools_href": "/session?s=s-task-5\u0026view=tools",
+          "usage": "$1.25 estimated · 16k tokens"
+        }
+      ],
+      "trace_id": "a51a0c8ff9b0390b2971f977cff2b25f"
+    }
+  },
+  "kind": "task",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Working, T-7, goal G-9",
+            "goal": "G-9",
+            "href": "/task?k=box-b%2FT-7",
+            "id": "T-7",
+            "label": "Working",
+            "status": "working",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/task?k=box-a%2FT-5\u0026view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      },
+      {
+        "Current": "page",
+        "Href": "/task?k=box-a%2FT-5\u0026view=history",
+        "Icon": "",
+        "Label": "Full history"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      },
+      {
+        "Href": "/project?p=www",
+        "Label": "www"
+      },
+      {
+        "Href": "/goal?g=G-1\u0026p=www",
+        "Label": "G-1"
+      },
+      {
+        "Href": "",
+        "Label": "T-5 @box-a"
+      }
+    ],
+    "Days": 30,
+    "Decisions": {
+      "Back": "/task?k=box-a%2FT-5\u0026view=history#decisions",
+      "CSRF": "",
+      "Flash": "",
+      "FlashBad": false,
+      "Inbox": "/#inbox",
+      "Open": null,
+      "Recent": null,
+      "Signed": false,
+      "Unavailable": ""
+    },
+    "Events": [
+      {
+        "event": "task.dispatched",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "task_id": "T-5",
+        "ts": "2026-01-02T10:00:00Z"
+      },
+      {
+        "event": "session.started",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T10:01:00Z"
+      },
+      {
+        "data": {
+          "kind": "first",
+          "path": "prompts/T-5/001-first.txt"
+        },
+        "event": "prompt.sent",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T10:02:00Z"
+      },
+      {
+        "data": {
+          "reason": "stalled: the task session stayed idle"
+        },
+        "event": "task.failed",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:00:00Z"
+      },
+      {
+        "cost_usd": 1.25,
+        "data": {
+          "cache_read_tokens": 1000,
+          "cache_write_tokens": 10,
+          "input_tokens": 12000,
+          "output_tokens": 3400
+        },
+        "event": "session.ended",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:05:00Z"
+      },
+      {
+        "event": "task.dispatched",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:10:00Z"
+      },
+      {
+        "data": {
+          "problems": [
+            "the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; "
+          ]
+        },
+        "event": "gate.blocked",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:50:00Z"
+      }
+    ],
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "task",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "api",
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": {
+      "Attempts": [
+        {
+          "Bad": false,
+          "End": "running",
+          "N": 2,
+          "Open": true,
+          "Rows": [
+            {
+              "Bad": false,
+              "Clock": "22:10",
+              "ID": "",
+              "Long": false,
+              "NewPhase": true,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T11:10:00Z",
+              "Text": "Dispatched",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": true,
+              "Clock": "22:50",
+              "ID": "trouble",
+              "Long": true,
+              "NewPhase": true,
+              "Phase": "gate",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T11:50:00Z",
+              "Text": "Gate blocked: the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue;",
+              "Times": 1,
+              "USD": 0
+            }
+          ],
+          "Sec": 3000,
+          "StepID": "e79b09efdf9f8e255b549772",
+          "Steps": 2,
+          "When": "Jan 2 22:10 to now"
+        },
+        {
+          "Bad": true,
+          "End": "failed: stalled: the task session stayed idle",
+          "N": 1,
+          "Open": false,
+          "Rows": [
+            {
+              "Bad": false,
+              "Clock": "21:00",
+              "ID": "",
+              "Long": false,
+              "NewPhase": true,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T10:00:00Z",
+              "Text": "Dispatched",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": false,
+              "Clock": "21:01",
+              "ID": "",
+              "Long": false,
+              "NewPhase": false,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "s-task-5",
+              "TS": "2026-01-02T10:01:00Z",
+              "Text": "Task session started on box-a",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": false,
+              "Clock": "21:02",
+              "ID": "",
+              "Long": false,
+              "NewPhase": false,
+              "Phase": "build",
+              "Prompt": {
+                "chars": 51,
+                "kind": "first",
+                "text": "Make the queue drain in order. Keep \u003corder\u003e stable.",
+                "truncated": false
+              },
+              "Session": "",
+              "TS": "2026-01-02T10:02:00Z",
+              "Text": "First prompt to the task session",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": true,
+              "Clock": "22:00",
+              "ID": "",
+              "Long": false,
+              "NewPhase": true,
+              "Phase": "end",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T11:00:00Z",
+              "Text": "Failed: stalled: the task session stayed idle",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": false,
+              "Clock": "22:05",
+              "ID": "",
+              "Long": false,
+              "NewPhase": true,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "s-task-5",
+              "TS": "2026-01-02T11:05:00Z",
+              "Text": "Task session ended on box-a, $1.25",
+              "Times": 1,
+              "USD": 1.25
+            }
+          ],
+          "Sec": 3900,
+          "StepID": "1498e51bfb081bf947de5059",
+          "Steps": 5,
+          "When": "Jan 2 21:00 to 22:05"
+        }
+      ],
+      "Facts": [
+        {
+          "Label": "Cost",
+          "Text": "$1.25 in total: task $1.25, judge $0.00."
+        },
+        {
+          "Label": "Attempts",
+          "Text": "2 attempts, 1 session."
+        },
+        {
+          "Label": "Gate",
+          "Text": "Blocked once."
+        },
+        {
+          "Label": "Judge and CI",
+          "Text": "No verdict yet."
+        }
+      ],
+      "Jumps": [
+        {
+          "Href": "#trouble",
+          "Label": "Latest trouble"
+        }
+      ],
+      "Lede": "1h 50m in 2 attempts, 1 session, 1 prompt. The time between attempts is not counted.",
+      "MaxSec": 6000,
+      "More": "The limit is 15m. This is attempt 2. Attempt 1 failed: stalled: the task session stayed idle.",
+      "Phases": [
+        {
+          "Name": "Build",
+          "Now": false,
+          "Reached": true,
+          "Sec": 6000,
+          "Text": "1 session, 1 prompt sent.",
+          "USD": 1.25
+        },
+        {
+          "Name": "Gate",
+          "Now": true,
+          "Reached": true,
+          "Sec": 600,
+          "Text": "Blocked once. The task is here now.",
+          "USD": 0
+        },
+        {
+          "Name": "CI",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        },
+        {
+          "Name": "Judge",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        },
+        {
+          "Name": "Merge",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        }
+      ],
+      "Questions": null,
+      "State": "Fixing what the gate blocked for 10m.",
+      "StateClass": "",
+      "UsageRead": {
+        "age_sec": 0,
+        "at": "2026-01-02T12:00:00Z",
+        "failed": false,
+        "incomplete": false,
+        "refreshing": false
+      }
+    },
+    "Section": "tasks",
+    "Sel": {
+      "k": [
+        "box-a/T-5"
+      ],
+      "view": [
+        "history"
+      ]
+    },
+    "Session": null,
+    "Sessions": [
+      {
+        "cost_known": true,
+        "end": "2026-01-02T11:05:00Z",
+        "harness": "claude-code",
+        "id": "s-task-5",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "start": "2026-01-02T10:01:00Z",
+        "task_key": "box-a/T-5",
+        "usage": {
+          "cache_read_tokens": 1000,
+          "cache_write_tokens": 10,
+          "input_tokens": 12000,
+          "output_tokens": 3400,
+          "polling_usd": 0,
+          "usd": 1.25
+        }
+      }
+    ],
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": {
+      "goal": "G-1",
+      "harness": "claude-code",
+      "key": "box-a/T-5",
+      "last": "2026-01-02T11:50:00Z",
+      "machine": "box-a",
+      "project": "www",
+      "rounds": 0,
+      "row": {
+        "ci_rounds": 0,
+        "cost": {
+          "s-task-5": 1.25
+        },
+        "criteria": 0,
+        "criteria_manual": 0,
+        "criteria_proven": 0,
+        "findings": 0,
+        "findings_fixed": 0,
+        "gate_blocks": 1,
+        "hours_to_merge": null,
+        "judge": null,
+        "needs_owner_check": false,
+        "outcome": "FAIL: stalled: the task session stayed idle",
+        "refreshes": 0,
+        "rerun_failures": 0,
+        "sessions": {
+          "s-task-5": "task"
+        },
+        "task": "T-5",
+        "usd": 1.25,
+        "usd_judge": 0,
+        "usd_task": 1.25
+      },
+      "sessions": [
+        "s-task-5"
+      ],
+      "start": "2026-01-02T10:00:00Z",
+      "task": "T-5",
+      "terminal": "2026-01-02T11:00:00Z"
+    },
+    "TaskTitle": "Queue drains in order",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "Owner terms are not redacted here: no scrub_terms_file is configured, so these texts show as they were written.",
+    "Theme": "",
+    "Title": "Task T-5",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/task",
+  "signed": false,
+  "title": "Task T-5",
+  "tz_offset_min": 660
+}

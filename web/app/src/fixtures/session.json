@@ -1,0 +1,647 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    },
+    {
+      "Href": "/project?p=www",
+      "Label": "www"
+    },
+    {
+      "Href": "/goal?g=G-1\u0026p=www",
+      "Label": "G-1"
+    },
+    {
+      "Href": "/task?k=box-a%2FT-5",
+      "Label": "T-5 @box-a"
+    },
+    {
+      "Href": "",
+      "Label": "session s-task-5"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/session",
+      "date_filters": false,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": [
+        {
+          "K": "s",
+          "V": "s-task-5"
+        }
+      ],
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "30 days",
+      "to": ""
+    },
+    "session": {
+      "all_href": "",
+      "back_href": "/task?k=box-a%2FT-5\u0026view=history",
+      "conversation_href": "/session?s=s-task-5#transcript",
+      "cost": {
+        "text": "$1.25",
+        "tone": ""
+      },
+      "events": [
+        {
+          "href": "/session?s=s-task-5",
+          "summary": ""
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "kind=first path=prompts/T-5/001-first.txt"
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "cost=$1.25 cache_read_tokens=1000 cache_write_tokens=10 input_tokens=12000 output_tokens=3400"
+        },
+        {
+          "href": "/session?s=s-task-5",
+          "summary": "problems=[\"the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fai"
+        }
+      ],
+      "pr_href": "",
+      "tokens_cache_read": "1k",
+      "tokens_cache_write": "10",
+      "tokens_in": "12k",
+      "tokens_out": "3k",
+      "tool_count": 2,
+      "tools": false,
+      "tools_href": "/session?s=s-task-5\u0026view=tools#transcript",
+      "turns": [
+        {
+          "elapsed": "",
+          "status": ""
+        },
+        {
+          "elapsed": "",
+          "status": ""
+        },
+        {
+          "elapsed": "1s",
+          "status": "Result recorded"
+        },
+        {
+          "elapsed": "9s",
+          "status": "Error"
+        },
+        {
+          "elapsed": "",
+          "status": ""
+        }
+      ]
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/session?refresh=1\u0026s=s-task-5",
+      "scope_label": "Workshop",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    }
+  },
+  "kind": "session",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Working, T-7, goal G-9",
+            "goal": "G-9",
+            "href": "/task?k=box-b%2FT-7",
+            "id": "T-7",
+            "label": "Working",
+            "status": "working",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "page",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/task?k=box-a%2FT-5\u0026view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      },
+      {
+        "Href": "/project?p=www",
+        "Label": "www"
+      },
+      {
+        "Href": "/goal?g=G-1\u0026p=www",
+        "Label": "G-1"
+      },
+      {
+        "Href": "/task?k=box-a%2FT-5",
+        "Label": "T-5 @box-a"
+      },
+      {
+        "Href": "",
+        "Label": "session s-task-5"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": [
+      {
+        "event": "session.started",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T10:01:00Z"
+      },
+      {
+        "data": {
+          "kind": "first",
+          "path": "prompts/T-5/001-first.txt"
+        },
+        "event": "prompt.sent",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T10:02:00Z"
+      },
+      {
+        "cost_usd": 1.25,
+        "data": {
+          "cache_read_tokens": 1000,
+          "cache_write_tokens": 10,
+          "input_tokens": 12000,
+          "output_tokens": 3400
+        },
+        "event": "session.ended",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:05:00Z"
+      },
+      {
+        "data": {
+          "problems": [
+            "the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; the check fails on an empty queue; "
+          ]
+        },
+        "event": "gate.blocked",
+        "goal_id": "G-1",
+        "harness": "claude-code",
+        "machine": "box-a",
+        "project": "www",
+        "role": "task",
+        "session_id": "s-task-5",
+        "task_id": "T-5",
+        "ts": "2026-01-02T11:50:00Z"
+      }
+    ],
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "session",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "api",
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "tasks",
+    "Sel": {
+      "s": [
+        "s-task-5"
+      ]
+    },
+    "Session": {
+      "cost_known": true,
+      "end": "2026-01-02T11:05:00Z",
+      "harness": "claude-code",
+      "id": "s-task-5",
+      "machine": "box-a",
+      "project": "www",
+      "role": "task",
+      "start": "2026-01-02T10:01:00Z",
+      "task_key": "box-a/T-5",
+      "usage": {
+        "cache_read_tokens": 1000,
+        "cache_write_tokens": 10,
+        "input_tokens": 12000,
+        "output_tokens": 3400,
+        "polling_usd": 0,
+        "usd": 1.25
+      }
+    },
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": {
+      "goal": "G-1",
+      "harness": "claude-code",
+      "key": "box-a/T-5",
+      "last": "2026-01-02T11:50:00Z",
+      "machine": "box-a",
+      "project": "www",
+      "rounds": 0,
+      "row": {
+        "ci_rounds": 0,
+        "cost": {
+          "s-task-5": 1.25
+        },
+        "criteria": 0,
+        "criteria_manual": 0,
+        "criteria_proven": 0,
+        "findings": 0,
+        "findings_fixed": 0,
+        "gate_blocks": 1,
+        "hours_to_merge": null,
+        "judge": null,
+        "needs_owner_check": false,
+        "outcome": "FAIL: stalled: the task session stayed idle",
+        "refreshes": 0,
+        "rerun_failures": 0,
+        "sessions": {
+          "s-task-5": "task"
+        },
+        "task": "T-5",
+        "usd": 1.25,
+        "usd_judge": 0,
+        "usd_task": 1.25
+      },
+      "sessions": [
+        "s-task-5"
+      ],
+      "start": "2026-01-02T10:00:00Z",
+      "task": "T-5",
+      "terminal": "2026-01-02T11:00:00Z"
+    },
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "Owner terms are not redacted here: no scrub_terms_file is configured, so these texts show as they were written.",
+    "Theme": "",
+    "Title": "Session s-task-5",
+    "Transcript": {
+      "Missing": "",
+      "Omitted": 0,
+      "Turns": [
+        {
+          "Clip": "",
+          "Cut": false,
+          "Error": false,
+          "HasResult": false,
+          "Input": "",
+          "InputCut": false,
+          "Kind": "user",
+          "Result": "",
+          "ResultCut": false,
+          "ResultTS": "",
+          "TS": "2026-01-02T10:05:00Z",
+          "Text": "Make the queue drain in order",
+          "Tool": ""
+        },
+        {
+          "Clip": "",
+          "Cut": false,
+          "Error": false,
+          "HasResult": false,
+          "Input": "",
+          "InputCut": false,
+          "Kind": "assistant",
+          "Result": "",
+          "ResultCut": false,
+          "ResultTS": "",
+          "TS": "2026-01-02T10:05:02Z",
+          "Text": "Reading the queue first.",
+          "Tool": ""
+        },
+        {
+          "Clip": "{ \"file_path\": \"/repo/queue.go\" }",
+          "Cut": false,
+          "Error": false,
+          "HasResult": true,
+          "Input": "{\n  \"file_path\": \"/repo/queue.go\"\n}",
+          "InputCut": false,
+          "Kind": "tool",
+          "Result": "package queue",
+          "ResultCut": false,
+          "ResultTS": "2026-01-02T10:05:03Z",
+          "TS": "2026-01-02T10:05:02Z",
+          "Text": "",
+          "Tool": "Read"
+        },
+        {
+          "Clip": "{ \"command\": \"go test ./...\" }",
+          "Cut": false,
+          "Error": true,
+          "HasResult": true,
+          "Input": "{\n  \"command\": \"go test ./...\"\n}",
+          "InputCut": false,
+          "Kind": "tool",
+          "Result": "FAIL queue_test.go",
+          "ResultCut": false,
+          "ResultTS": "2026-01-02T10:06:09Z",
+          "TS": "2026-01-02T10:06:00Z",
+          "Text": "",
+          "Tool": "Bash"
+        },
+        {
+          "Clip": "",
+          "Cut": false,
+          "Error": false,
+          "HasResult": false,
+          "Input": "",
+          "InputCut": false,
+          "Kind": "assistant",
+          "Result": "",
+          "ResultCut": false,
+          "ResultTS": "",
+          "TS": "2026-01-02T10:07:00Z",
+          "Text": "The empty queue case fails; fixing it.",
+          "Tool": ""
+        }
+      ]
+    },
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/session",
+  "signed": false,
+  "title": "Session s-task-5",
+  "tz_offset_min": 660
+}

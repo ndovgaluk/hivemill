@@ -1,6 +1,7 @@
 import type { Envelope } from "../api.ts";
-import { APP_NAME, NavCurrent } from "../constants.ts";
+import { APP_NAME, NavCurrent, WORK_ICON } from "../constants.ts";
 import { cn } from "@/lib/utils";
+import { SidebarLists } from "./SidebarLists.tsx";
 
 function withProject(name: string): string {
   const u = new URL(location.href);
@@ -49,6 +50,11 @@ export function Sidebar({ env }: { env: Envelope }) {
               >
                 {item.Label}
               </a>
+              {item.Icon === WORK_ICON && env.nav.lists && (
+                <div className="mt-2">
+                  <SidebarLists lists={env.nav.lists} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

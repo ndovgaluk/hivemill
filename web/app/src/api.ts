@@ -57,6 +57,72 @@ export interface ShellDerived {
   usage_note: string;
 }
 
+/** One hidden field of a server form (upstream's hiddenField, no JSON tags). */
+export interface HiddenField {
+  K: string;
+  V: string;
+}
+
+export interface FilterPreset {
+  label: string;
+  href: string;
+  current: boolean;
+}
+
+/** derived.filters: page.html's filters block as the server computes it (go/internal/hm/fork_derived.go). */
+export interface FiltersDerived {
+  show: boolean;
+  open: boolean;
+  summary: string;
+  on: boolean;
+  action: string;
+  hidden: HiddenField[] | null;
+  date_filters: boolean;
+  ranges: number[] | null;
+  days: number;
+  presets: FilterPreset[] | null;
+  preset_days: string;
+  from: string;
+  to: string;
+  range_err: string;
+  range_note: string;
+  machines: string[] | null;
+  harnesses: string[] | null;
+  machine: string;
+  harness: string;
+  reset: string;
+}
+
+/** One sidebar entry (go/internal/hm/fork_nav.go forkNavItem). */
+export interface NavListItem {
+  id: string;
+  title: string;
+  status: string;
+  label: string;
+  tone: string;
+  href: string;
+  aria: string;
+  done?: number;
+  total?: number;
+  goal?: string;
+  current?: boolean;
+}
+
+export interface NavListGroup {
+  shown: NavListItem[] | null;
+  more: number;
+  more_label: string;
+  more_href: string;
+  done: NavListItem[] | null;
+  stopped?: NavListItem[] | null;
+}
+
+/** nav.lists: the fork's sidebar goals and tasks (absent on the hub). */
+export interface NavLists {
+  goals: NavListGroup;
+  tasks: NavListGroup;
+}
+
 export interface Envelope {
   api: number;
   kind: string;
@@ -68,8 +134,8 @@ export interface Envelope {
   signed: boolean;
   csrf?: string;
   page: Record<string, unknown>;
-  derived: { shell?: ShellDerived } & Record<string, unknown>;
-  nav: { primary: NavItem[] | null; section: NavItem[] | null; rail: Rail | null };
+  derived: { shell?: ShellDerived; filters?: FiltersDerived } & Record<string, unknown>;
+  nav: { primary: NavItem[] | null; section: NavItem[] | null; rail: Rail | null; lists?: NavLists };
 }
 
 export const FetchError = { Network: "network", NotJson: "not-json", Status: "status" } as const;

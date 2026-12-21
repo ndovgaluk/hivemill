@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchPage, type PageResult } from "../api.ts";
-import { APP_NAME, KIT_QUERY, MAIN_ID } from "../constants.ts";
+import { APP_NAME, GO_RESTART_EVENT, KIT_QUERY, MAIN_ID } from "../constants.ts";
 import { Kit } from "../Kit.tsx";
 import { navigate, onDocumentClick, useHref } from "../router.ts";
 import { Fallback } from "../screens/Fallback.tsx";
 import { screens } from "../screens/registry.ts";
 import { Sidebar } from "./Sidebar.tsx";
 import { TopBar } from "./TopBar.tsx";
+import { Filters } from "../components/Filters.tsx";
 import { Alert, AlertDescription, AlertTitle, Button, Skeleton } from "@/ui";
 import { AlertVariant } from "@/ui/constants";
 
@@ -45,6 +46,15 @@ export function AppShell({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     void load(href);
   }, [href, load]);
 
+  // Dev mode: the Go server restarted after a change; read the page again (production builds drop this).
+  useEffect(() => {
+    const hot = import.meta.hot;
+    if (!hot) return;
+    const again = () => void load(href);
+    hot.on(GO_RESTART_EVENT, again);
+    return () => hot.off(GO_RESTART_EVENT, again);
+  }, [href, load]);
+
   useEffect(() => {
     document.addEventListener("click", onDocumentClick);
     return () => document.removeEventListener("click", onDocumentClick);
@@ -77,6 +87,8 @@ export function AppShell({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <AlertDescription>{env.derived.shell.usage_note}</AlertDescription>
             </Alert>
           )}
+          {env?.derived.filters && <Filters key={href} f={env.derived.filters} />}
+          {env?.derived.filters?.range_note && <p className="text-sm text-muted-foreground">{env.derived.filters.range_note}</p>}
           {typeof env?.page.RangeErr === "string" && env.page.RangeErr && (
             <Alert variant={AlertVariant.Destructive}>
               <AlertDescription>{env.page.RangeErr}</AlertDescription>

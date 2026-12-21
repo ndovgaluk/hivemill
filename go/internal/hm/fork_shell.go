@@ -3,6 +3,7 @@ package hm
 import (
 	"html/template"
 	"net/http"
+	"os"
 	"strings"
 )
 
@@ -18,7 +19,17 @@ const (
 	forkShellName      = "shell.html"
 	forkShellTitle     = "hivemill obs"
 	forkHTMLType       = "text/html"
+	// ForkDevEnv switches the shell to Vite's dev server (docs/fork-dev-mode.md): set to forkDevOn, the shell loads the
+	// app's sources through Vite (same origin, proxied by Vite) instead of the built bundle. Off by default.
+	ForkDevEnv = "HIVEMILL_FORK_DEV"
+	forkDevOn  = "1"
 )
+
+// forkShellData is what shell.html is executed with.
+type forkShellData struct {
+	Title string
+	Dev   bool
+}
 
 func init() { Defaults[forkConsoleKey] = forkConsoleReact } // classic: browsers get upstream's pages
 
@@ -32,6 +43,6 @@ func forkShell(w http.ResponseWriter, req *http.Request, cfg string) bool {
 		return false
 	}
 	w.Header().Set("Content-Type", forkHTMLType+"; charset=utf-8")
-	_ = forkShellTmpl.Execute(w, forkShellTitle)
+	_ = forkShellTmpl.Execute(w, forkShellData{Title: forkShellTitle, Dev: os.Getenv(ForkDevEnv) == forkDevOn})
 	return true
 }

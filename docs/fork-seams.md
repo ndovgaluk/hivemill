@@ -18,8 +18,8 @@ This fork keeps its own code in its own files (`fork_*.go` or its own packages),
 | S33 | `THIRD_PARTY.md` | `## Taskosaur UI kit (fork console)` | Names the Taskosaur files copied into `web/app`, their licence and the packages added. |
 | S34 | `go/internal/hm/obs_http.go` | `if forkPageJSON(w, req, p, code) {` | renderObs: a page JSON request gets the envelope instead of the HTML (fork_page_json.go). |
 | S35 | `go/internal/hm/obs_http.go` | `if forkPageJSON(w, req, p, http.StatusInternalServerError) {` | loadFail: a page whose data did not load answers the envelope too. |
-| S36 | `go/internal/hm/obs_http.go` | `if w, req = forkPageRequest(w, req, s.consoleDir(), s.now()); req == nil {` | ServeHTTP: a request under /api/fork/v1/page (or a settings page asking for JSON) is routed as its page. |
-| S37 | `go/internal/hm/obs_hub.go` | `if w, req = forkPageRequest(w, req, "", s.hub.now()); req == nil {` | hubServer.ServeHTTP: the same for the hub-only server, never signed. |
+| S36 | `go/internal/hm/obs_http.go` | `if w, req = forkPageRequest(w, req, s.consoleDir(), s.now(), s.forkNav); req == nil {` | ServeHTTP: a request under /api/fork/v1/page (or a settings page asking for JSON) is routed as its page; `s.forkNav` builds the sidebar lists (`fork_nav.go`). |
+| S37 | `go/internal/hm/obs_hub.go` | `if w, req = forkPageRequest(w, req, "", s.hub.now(), nil); req == nil {` | hubServer.ServeHTTP: the same for the hub-only server, never signed, no sidebar lists. |
 | S38 | `docs/README.md` | `- [fork-console-api.md](fork-console-api.md): the fork console's page JSON: one twin per console page, its envelope and rules.` | Links the fork's page JSON doc. |
 | S39 | `go/internal/hm/obs_http.go` | `if forkShell(w, req, s.r.Store.Cfg(forkConsoleKey)) {` | ServeHTTP: a browser navigation to a console page gets the React shell (fork_shell.go) unless `fork_console` is `classic` or the query has `classic=1`. |
 | S40 | `go/internal/hm/obs_hub.go` | `if forkShell(w, req, "") {` | hubServer.ServeHTTP: the same for the hub-only server. |

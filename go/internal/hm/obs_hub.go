@@ -411,7 +411,7 @@ func (s *hubServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if serveObsAsset(w, req) {
 		return
 	}
-	if w, req = forkPageRequest(w, req, "", s.hub.now()); req == nil {
+	if w, req = forkPageRequest(w, req, "", s.hub.now(), nil); req == nil {
 		return
 	}
 	if forkShell(w, req, "") {

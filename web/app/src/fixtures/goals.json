@@ -1,0 +1,436 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "",
+      "date_filters": false,
+      "days": 0,
+      "from": "",
+      "harness": "",
+      "harnesses": null,
+      "hidden": null,
+      "machine": "",
+      "machines": null,
+      "on": false,
+      "open": false,
+      "preset_days": "",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": null,
+      "reset": "",
+      "show": false,
+      "summary": "",
+      "to": ""
+    },
+    "goals": {
+      "done": [],
+      "open": [
+        {
+          "cost_text": "$0.00",
+          "has_prio": true,
+          "href": "/goal?g=G-1",
+          "state_label": "Active",
+          "tagged": true,
+          "tone": ""
+        },
+        {
+          "cost_text": "$0.00",
+          "has_prio": true,
+          "href": "/goal?g=G-001",
+          "state_label": "Active",
+          "tagged": false,
+          "tone": ""
+        }
+      ]
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/goals?refresh=1",
+      "scope_label": "Workshop / All projects",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    }
+  },
+  "kind": "goals",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": [
+          {
+            "aria": "Active, G-1, Sign-in page, 0 of 6 tasks done",
+            "href": "/goal?g=G-1",
+            "id": "G-1",
+            "label": "Active",
+            "status": "active",
+            "title": "Sign-in page",
+            "tone": "",
+            "total": 6
+          },
+          {
+            "aria": "Active, G-001, zz-test goal, 0 of 0 tasks done",
+            "href": "/goal?g=G-001",
+            "id": "G-001",
+            "label": "Active",
+            "status": "active",
+            "title": "zz-test goal",
+            "tone": ""
+          }
+        ]
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, [SC1] Passkey form, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "[SC1] Passkey form",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "page",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks?view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": {
+      "Any": true,
+      "Chips": [
+        {
+          "Href": "/goals",
+          "Label": "All",
+          "N": 2,
+          "On": true,
+          "Tone": ""
+        },
+        {
+          "Href": "/goals?show=needs",
+          "Label": "Needs you",
+          "N": 1,
+          "On": false,
+          "Tone": "you"
+        },
+        {
+          "Href": "/goals?show=open",
+          "Label": "Open",
+          "N": 2,
+          "On": false,
+          "Tone": ""
+        },
+        {
+          "Href": "/goals?show=done",
+          "Label": "Done",
+          "N": 0,
+          "On": false,
+          "Tone": ""
+        }
+      ],
+      "Done": null,
+      "Open": [
+        {
+          "active": 4,
+          "criteria": 2,
+          "criteria_met": 1,
+          "done": false,
+          "failed": 1,
+          "id": "G-1",
+          "last": "2026-01-02T11:40:00Z",
+          "merged": 0,
+          "needs_you": 2,
+          "priority": 1,
+          "project": "www",
+          "queued": 1,
+          "status": "active",
+          "tasks": 6,
+          "title": "Sign-in page",
+          "tokens": 0,
+          "usd": 0
+        },
+        {
+          "active": 0,
+          "criteria": 0,
+          "criteria_met": 0,
+          "done": false,
+          "failed": 0,
+          "id": "G-001",
+          "last": "t",
+          "merged": 0,
+          "needs_you": 0,
+          "priority": 2,
+          "project": "www",
+          "queued": 0,
+          "status": "active",
+          "tasks": 0,
+          "title": "zz-test goal",
+          "tokens": 0,
+          "usd": 0
+        }
+      ],
+      "Show": "",
+      "ShowDone": true,
+      "ShowOpen": true,
+      "TasksHref": "/tasks"
+    },
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "goals",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:40:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 4,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "goals",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Goals",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/goals",
+  "signed": false,
+  "title": "Goals",
+  "tz_offset_min": 660
+}

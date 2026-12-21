@@ -5,6 +5,8 @@
  * comes from shapes.css itself), and `dark:` follows the theme class on the root element instead of the operating system.
  */
 @import "tailwindcss";
+/* dev mode helpers (docs/fork-dev-mode.md) hold no classes */
+@source not "../../dev";
 @import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *, .gray, .gray *));

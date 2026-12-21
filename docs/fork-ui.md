@@ -14,6 +14,8 @@ npm run build         # tsc, vite build, then go run ./cmd/fork-ui-manifest
 
 The build writes `app.js`, `app.css` and `manifest.json`. It does not empty the folder: `shell.html` there belongs to the Go side (`go/internal/hm/fork_shell.go`). The manifest holds `source_sha256`, a SHA-256 over every file of `web/app/src` except tests, plus `package.json`, `package-lock.json`, `vite.config.ts` and `tsconfig.json`. `go/internal/forkui` computes the hash, and `TestForkBundleFresh` compares it with the committed manifest.
 
+While you work, `scripts/fork-dev.sh TRIAL_HOME` gives hot reload for React and a restart on save for Go, without a build per change ([fork-dev-mode.md](fork-dev-mode.md)). `npm run dev` alone starts only Vite.
+
 **Rule: rebuild and commit the bundle with every source change.** A change in `web/app` without `npm run build` fails `TestForkBundleFresh`, whose message names the command.
 
 ## App shell and routing
@@ -32,6 +34,33 @@ The build writes `app.js`, `app.css` and `manifest.json`. It does not empty the 
 - Any console address with `classic=1` answers upstream's page as upstream draws it. Links on it have no `classic=1`, so following one goes back to the app.
 - Config key `fork_console` (added to `Defaults` by `fork_shell.go`): `react` (default) serves the app to browsers; `classic` serves upstream's pages to everyone. Set with `hivemill config fork_console classic`. Any other value counts as `react`.
 - `page.html` is upstream's file unchanged: it loads no fork asset (`TestForkScriptPolicy`).
+
+## Writing a screen
+
+1. **Data.** Read the envelope of the page's JSON twin (`docs/fork-console-api.md`).
+   - The model is in `page`.
+   - A link the server builds (a sort head, "show more", a chip) is used as given. A struct upstream tagged with `json:"-"` (such as `TaskRow.Href`) reaches React through `derived`: add the key in `forkDerived` (`go/internal/hm/fork_derived.go`), computed with upstream's template methods.
+2. **Shared parts** (`web/app/src`):
+   - `lib/format.ts`: upstream's template helpers, which write the same text for the same input. Times are shown in the server's zone (`tz_offset_min`), and `ago` counts from the envelope's `now`.
+   - `lib/query.ts`: links for controls React owns, keeping what `Q`, `ResetQ`, `ThemeQ` and `PresetQ` keep, in Go's encoding.
+   - `components/DataTable.tsx`: heads with the server's sort links, group headers, "show more", an empty state.
+   - `components/pieces.tsx`: `PageHeader`, `InfoPanel`, `StatusBadge`, `KeyChip`, `Meter`, `Chips`.
+   - The kit's `EmptyState` and `Pagination`.
+   - The shell already draws the filter bar (`components/Filters.tsx`, from `derived.filters`).
+3. **Register.** Add the screen to `screens/registry.ts` under the page's `kind`.
+4. **Track.** In `docs/fork-console-pages.md`, name the screen in its route's row and set the state to `done`.
+
+The format helpers are pinned against Go:
+
+- `go/internal/hm/fork_format_cases_test.go` writes upstream's output for a list of inputs into `src/__tests__/format-cases.json`, and `format.test.ts` runs the TS helpers on it.
+- When a Go helper changes, the Go test fails. Rewrite the file with `FORK_FORMAT_CASES_UPDATE=1 go test ./internal/hm -run TestForkFormatCases`, then fix `format.ts` until `npm test` passes.
+
+## After an upstream merge
+
+1. From `go/`, run `go test ./internal/hm -run 'TestForkConsolePagesTracked|TestForkFormatCases|TestForkFiltersMatchPage'`.
+   - Each route the tracking test names had a template change. Open that screen next to upstream's changed template (`?classic=1`) and bring the screen level.
+   - Then rewrite the hashes: `FORK_PAGES_UPDATE=1 go test ./internal/hm -run TestForkConsolePagesTracked`.
+2. Visit each screen the test named in the running console. Comparing it with its classic page is a manual check.
 
 ## The console's policy
 

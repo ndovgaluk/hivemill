@@ -1,0 +1,173 @@
+package hm
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// The React screen tests (web/app/src/__tests__/screens) read envelopes the server really writes: this test saves
+// them from upstream's work fixture (workRunner: goal G-1 in the DB, the summary logs) and fails when the server's
+// answer drifts from the saved file. Rewrite them with FORK_SCREEN_FIXTURES_UPDATE=1.
+const (
+	forkFixtureDir    = "../../../web/app/src/fixtures"
+	forkFixtureUpdate = "FORK_SCREEN_FIXTURES_UPDATE"
+	// forkFixtureClock stands for the times the fixture writes at the real clock (the usage read, a blocker's since).
+	forkFixtureClock  = "2026-01-02T12:00:00Z"
+	forkFixtureWindow = time.Minute
+)
+
+// forkFixtureStable replaces every timestamp near the real clock with forkFixtureClock, so a saved fixture compares.
+func forkFixtureStable(v any, real time.Time) any {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			x[k] = forkFixtureStable(e, real)
+		}
+	case []any:
+		for i, e := range x {
+			x[i] = forkFixtureStable(e, real)
+		}
+	case string:
+		if ts, err := time.Parse(time.RFC3339, x); err == nil && ts.Sub(real).Abs() < forkFixtureWindow {
+			return forkFixtureClock
+		}
+	}
+	return v
+}
+
+var forkScreenFixtures = map[string]string{
+	obsKindTasks:   "/tasks",
+	obsKindGoals:   "/goals",
+	obsKindGoal:    "/goal?g=G-1",
+	obsKindProject: "/project?p=www",
+}
+
+// forkTaskFixtures are the task and session pages, from forkTaskRunner.
+var forkTaskFixtures = map[string]string{
+	"task":           "/task?k=box-a%2FT-5",
+	"task-history":   "/task?k=box-a%2FT-5&view=history",
+	"task-asks":      "/task?k=box-a%2FT-1&view=history",
+	"task-foreign":   "/task?k=box-b%2FT-7&view=history",
+	"session":        "/session?s=s-task-5",
+	"session-tools":  "/session?s=s-task-5&view=tools",
+	"session-nofile": "/session?s=s-j3",
+}
+
+// forkTaskTranscript is a short Claude Code transcript: a message, text, two tool calls (one failed) and a reply.
+const forkTaskTranscript = `{"type":"user","timestamp":"2026-01-02T10:05:00Z","message":{"role":"user","content":"Make the queue drain in order"}}
+{"type":"assistant","timestamp":"2026-01-02T10:05:02Z","message":{"role":"assistant","content":[{"type":"text","text":"Reading the queue first."},{"type":"tool_use","id":"tu1","name":"Read","input":{"file_path":"/repo/queue.go"}}]}}
+{"type":"user","timestamp":"2026-01-02T10:05:03Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu1","content":"package queue"}]}}
+{"type":"assistant","timestamp":"2026-01-02T10:06:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"tu2","name":"Bash","input":{"command":"go test ./..."}}]}}
+{"type":"user","timestamp":"2026-01-02T10:06:09Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu2","is_error":true,"content":"FAIL queue_test.go"}]}}
+{"type":"assistant","timestamp":"2026-01-02T10:07:00Z","message":{"role":"assistant","content":[{"type":"text","text":"The empty queue case fails; fixing it."}]}}
+`
+
+// forkTaskRunner is the summary fixture plus T-5's run (upstream's TestTaskPageLayout events, a prompt, a priced
+// session with a transcript) and T-7 from another machine's log (TestTaskPageOfAnotherMachinesTask).
+func forkTaskRunner(t *testing.T) (*Runner, time.Time) {
+	t.Helper()
+	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+	r, s := summaryRunnerAt(t, now)
+	if _, err := s.db.Exec(`INSERT INTO tasks(id,goal_id,title,spec,status,acceptance) VALUES('T-5','G-001','Queue drains in order','spec','failed','1. x. cmd:true => exit 0')`); err != nil {
+		t.Fatal(err)
+	}
+	at := func(minAgo int) string { return now.Add(-time.Duration(minAgo) * time.Minute).Format(time.RFC3339) }
+	prompts := filepath.Join(r.Env.StateDir(), "prompts", "T-5")
+	if err := os.MkdirAll(prompts, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(prompts, "001-first.txt"), []byte("Make the queue drain in order. Keep <order> stable."), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	long := strings.Repeat("the check fails on an empty queue; ", 12)
+	writeEvents(t, r.Log.Path,
+		ev(at(119), "session.started", "T-5", "G-1", "www", "s-task-5", "task", nil),
+		ev(at(118), "prompt.sent", "T-5", "G-1", "www", "s-task-5", "task", map[string]any{"kind": "first", "path": "prompts/T-5/001-first.txt"}),
+		cost(ev(at(55), "session.ended", "T-5", "G-1", "www", "s-task-5", "task", nil), 1.25, 12000, 3400),
+		ev(at(50), "task.dispatched", "T-5", "G-1", "www", "", "", nil),
+		ev(at(10), "gate.blocked", "T-5", "G-1", "www", "s-task-5", "task", map[string]any{"problems": []any{long}}))
+	dir := filepath.Join(r.Env.UserHome, ".claude", "projects", "proj")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "s-task-5.jsonl"), []byte(forkTaskTranscript), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var evs []Event
+	for _, e := range []Event{
+		ev(at(30), "task.dispatched", "T-7", "G-9", "api", "", "", nil),
+		ev(at(30), "prompt.sent", "T-7", "G-9", "api", "", "task", map[string]any{"kind": "first", "path": "prompts/T-7/001-first.txt"}),
+	} {
+		e.Machine = "box-b"
+		evs = append(evs, e)
+	}
+	writeEvents(t, filepath.Join(r.Env.ObsDir(), "box-b", "events.jsonl"), evs...)
+	return r, now
+}
+
+func forkScreenEnvelope(t *testing.T, h http.Handler, route string) []byte {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, forkTwin(route), nil)
+	req.Host = forkTestHost
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("%s: %d %.300s", route, w.Code, w.Body.String())
+	}
+	var v any
+	if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.MarshalIndent(forkFixtureStable(v, time.Now()), "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return append(b, '\n')
+}
+
+func TestForkScreenFixtures(t *testing.T) {
+	t.Run("work", func(t *testing.T) {
+		r, now := workRunner(t)
+		forkCheckFixtures(t, r, now, forkScreenFixtures)
+	})
+	t.Run("task", func(t *testing.T) {
+		r, now := forkTaskRunner(t)
+		forkCheckFixtures(t, r, now, forkTaskFixtures)
+	})
+}
+
+func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string]string) {
+	hh, err := r.ObsHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	hh.(*obsServer).now = func() time.Time { return now }
+	hh.(*obsServer).warmUsages() // the transcript read runs in the background: wait for it, or cost cells vary by run
+	waitUsageRefresh(t, hh.(*obsServer))
+	for kind, route := range routes {
+		got := forkScreenEnvelope(t, hh, route)
+		path := filepath.Join(filepath.FromSlash(forkFixtureDir), kind+".json")
+		if os.Getenv(forkFixtureUpdate) != "" {
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, got, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("%v: run with %s=1", err, forkFixtureUpdate)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s: the server's envelope differs from %s: run with %s=1 and check the screen tests", route, path, forkFixtureUpdate)
+		}
+	}
+}

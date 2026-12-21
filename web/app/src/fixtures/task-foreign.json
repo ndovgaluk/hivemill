@@ -1,0 +1,622 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    },
+    {
+      "Href": "/project?p=api",
+      "Label": "api"
+    },
+    {
+      "Href": "/goal?g=G-9\u0026p=api",
+      "Label": "G-9"
+    },
+    {
+      "Href": "",
+      "Label": "T-7 @box-b"
+    }
+  ],
+  "derived": {
+    "filters": {
+      "action": "/task",
+      "date_filters": false,
+      "days": 30,
+      "from": "",
+      "harness": "",
+      "harnesses": [
+        "claude-code"
+      ],
+      "hidden": [
+        {
+          "K": "k",
+          "V": "box-b/T-7"
+        }
+      ],
+      "machine": "",
+      "machines": [
+        "box-a",
+        "box-b"
+      ],
+      "on": false,
+      "open": false,
+      "preset_days": "30",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": [
+        7,
+        30,
+        90
+      ],
+      "reset": "",
+      "show": true,
+      "summary": "30 days",
+      "to": ""
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/task?k=box-b%2FT-7\u0026refresh=1\u0026view=history",
+      "scope_label": "Workshop",
+      "usage_note": "Local transcript costs read 0s ago.",
+      "waits": "2 things wait for you"
+    },
+    "task": {
+      "all_href": "",
+      "events": [
+        {
+          "href": "",
+          "summary": ""
+        },
+        {
+          "href": "",
+          "summary": "kind=first path=prompts/T-7/001-first.txt"
+        }
+      ],
+      "history_href": "/task?k=box-b%2FT-7\u0026view=history",
+      "inspect": [
+        "/task?k=box-b%2FT-7\u0026step=d57ca1b54dc021457c61e669\u0026view=investigate"
+      ],
+      "investigate_href": "/task?k=box-b%2FT-7\u0026view=investigate",
+      "json_href": "/api/obs/v1/task?k=box-b%2FT-7",
+      "machines_href": "/machines",
+      "origin": "box-b",
+      "phase_cost": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "pr_href": "",
+      "pr_num": "",
+      "row_sessions": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "selected_pr": "",
+      "sessions": [],
+      "trace_id": "c3852f1294f516f5d1d5341dcaacea4e"
+    }
+  },
+  "kind": "task",
+  "nav": {
+    "lists": {
+      "goals": {
+        "done": null,
+        "more": 0,
+        "more_href": "/goals",
+        "more_label": "more active",
+        "shown": null
+      },
+      "tasks": {
+        "done": null,
+        "more": 0,
+        "more_href": "/tasks",
+        "more_label": "more in work",
+        "shown": [
+          {
+            "aria": "Waiting on you, T-1, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-1",
+            "id": "T-1",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "Working, T-7, goal G-9",
+            "current": true,
+            "goal": "G-9",
+            "href": "/task?k=box-b%2FT-7",
+            "id": "T-7",
+            "label": "Working",
+            "status": "working",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "Waiting on you, T-4, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-4",
+            "id": "T-4",
+            "label": "Waiting on you",
+            "status": "waiting",
+            "title": "",
+            "tone": "you"
+          },
+          {
+            "aria": "In CI, T-2, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-2",
+            "id": "T-2",
+            "label": "In CI",
+            "status": "ci",
+            "title": "",
+            "tone": ""
+          },
+          {
+            "aria": "To merge, T-3, goal G-1",
+            "goal": "G-1",
+            "href": "/task?k=box-a%2FT-3",
+            "id": "T-3",
+            "label": "To merge",
+            "status": "merge",
+            "title": "",
+            "tone": ""
+          }
+        ]
+      }
+    },
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "true",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "section": [
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "",
+        "Label": "Tasks"
+      },
+      {
+        "Current": "",
+        "Href": "/board",
+        "Icon": "",
+        "Label": "Board"
+      },
+      {
+        "Current": "",
+        "Href": "/goals",
+        "Icon": "",
+        "Label": "Goals"
+      },
+      {
+        "Current": "",
+        "Href": "/machines",
+        "Icon": "",
+        "Label": "Machines"
+      },
+      {
+        "Current": "",
+        "Href": "/task?k=box-b%2FT-7\u0026view=investigate",
+        "Icon": "",
+        "Label": "Investigate"
+      },
+      {
+        "Current": "page",
+        "Href": "/task?k=box-b%2FT-7\u0026view=history",
+        "Icon": "",
+        "Label": "Full history"
+      }
+    ]
+  },
+  "now": "2026-01-02T12:00:00Z",
+  "page": {
+    "AsOf": "2026-01-02T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": null,
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      },
+      {
+        "Href": "/project?p=api",
+        "Label": "api"
+      },
+      {
+        "Href": "/goal?g=G-9\u0026p=api",
+        "Label": "G-9"
+      },
+      {
+        "Href": "",
+        "Label": "T-7 @box-b"
+      }
+    ],
+    "Days": 30,
+    "Decisions": {
+      "Back": "/task?k=box-b%2FT-7\u0026view=history#decisions",
+      "CSRF": "",
+      "Flash": "",
+      "FlashBad": false,
+      "Inbox": "/#inbox",
+      "Open": null,
+      "Recent": null,
+      "Signed": false,
+      "Unavailable": "Decisions belong to the origin factory. This copy shows recorded activity and cannot answer or approve that factory's task."
+    },
+    "Events": [
+      {
+        "event": "task.dispatched",
+        "goal_id": "G-9",
+        "harness": "claude-code",
+        "machine": "box-b",
+        "project": "api",
+        "task_id": "T-7",
+        "ts": "2026-01-02T11:30:00Z"
+      },
+      {
+        "data": {
+          "kind": "first",
+          "path": "prompts/T-7/001-first.txt"
+        },
+        "event": "prompt.sent",
+        "goal_id": "G-9",
+        "harness": "claude-code",
+        "machine": "box-b",
+        "project": "api",
+        "role": "task",
+        "task_id": "T-7",
+        "ts": "2026-01-02T11:30:00Z"
+      }
+    ],
+    "F": {},
+    "FlowPg": null,
+    "Foreign": true,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": [
+      "claude-code"
+    ],
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "task",
+    "Label": "Workshop",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": [
+      "box-a",
+      "box-b"
+    ],
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-02 12:00 UTC",
+    "NowPg": null,
+    "OriginView": {
+      "BackHref": "",
+      "BackLabel": "",
+      "Factory": "",
+      "Href": "",
+      "Note": "No verified origin route is available. The copied event record remains available here."
+    },
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "api",
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [
+        "api",
+        "www"
+      ],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "Bench 1",
+          "last_seen": "2026-01-02T11:50:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 2,
+      "Open": 5,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "api",
+          "Open": 1,
+          "Waits": false
+        },
+        {
+          "Name": "www",
+          "Open": 4,
+          "Waits": true
+        }
+      ],
+      "Running": 0,
+      "Waits": true
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": {
+      "Attempts": [
+        {
+          "Bad": false,
+          "End": "running",
+          "N": 1,
+          "Open": true,
+          "Rows": [
+            {
+              "Bad": false,
+              "Clock": "22:30",
+              "ID": "",
+              "Long": false,
+              "NewPhase": true,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T11:30:00Z",
+              "Text": "Dispatched",
+              "Times": 1,
+              "USD": 0
+            },
+            {
+              "Bad": false,
+              "Clock": "22:30",
+              "ID": "",
+              "Long": false,
+              "NewPhase": false,
+              "Phase": "build",
+              "Prompt": null,
+              "Session": "",
+              "TS": "2026-01-02T11:30:00Z",
+              "Text": "First prompt to the task session",
+              "Times": 1,
+              "USD": 0
+            }
+          ],
+          "Sec": 1800,
+          "StepID": "d57ca1b54dc021457c61e669",
+          "Steps": 2,
+          "When": "Jan 2 22:30 to now"
+        }
+      ],
+      "Facts": [
+        {
+          "Label": "Cost",
+          "Text": "$0.00 in total: task $0.00, judge $0.00."
+        },
+        {
+          "Label": "Attempts",
+          "Text": "1 attempt, 0 sessions."
+        },
+        {
+          "Label": "Gate",
+          "Text": "Never blocked."
+        },
+        {
+          "Label": "Judge and CI",
+          "Text": "No verdict yet."
+        }
+      ],
+      "Jumps": null,
+      "Lede": "30m in 1 attempt, 0 sessions, 1 prompt.",
+      "MaxSec": 1800,
+      "More": "The limit is 2h 00m.",
+      "Phases": [
+        {
+          "Name": "Build",
+          "Now": true,
+          "Reached": true,
+          "Sec": 1800,
+          "Text": "1 prompt sent. The task is here now.",
+          "USD": 0
+        },
+        {
+          "Name": "Gate",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        },
+        {
+          "Name": "CI",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        },
+        {
+          "Name": "Judge",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        },
+        {
+          "Name": "Merge",
+          "Now": false,
+          "Reached": false,
+          "Sec": 0,
+          "Text": "",
+          "USD": 0
+        }
+      ],
+      "Questions": null,
+      "State": "Building for 30m.",
+      "StateClass": "",
+      "UsageRead": {
+        "age_sec": 0,
+        "at": "2026-01-02T12:00:00Z",
+        "failed": false,
+        "incomplete": false,
+        "refreshing": false
+      }
+    },
+    "Section": "tasks",
+    "Sel": {
+      "k": [
+        "box-b/T-7"
+      ],
+      "view": [
+        "history"
+      ]
+    },
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": {
+      "goal": "G-9",
+      "harness": "claude-code",
+      "key": "box-b/T-7",
+      "last": "2026-01-02T11:30:00Z",
+      "machine": "box-b",
+      "project": "api",
+      "rounds": 0,
+      "row": {
+        "ci_rounds": 0,
+        "cost": {},
+        "criteria": 0,
+        "criteria_manual": 0,
+        "criteria_proven": 0,
+        "findings": 0,
+        "findings_fixed": 0,
+        "gate_blocks": 0,
+        "hours_to_merge": null,
+        "judge": null,
+        "needs_owner_check": false,
+        "outcome": "open",
+        "refreshes": 0,
+        "rerun_failures": 0,
+        "sessions": {},
+        "task": "T-7",
+        "usd": 0,
+        "usd_judge": 0,
+        "usd_task": 0
+      },
+      "sessions": null,
+      "start": "2026-01-02T11:30:00Z",
+      "task": "T-7"
+    },
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "Owner terms are not redacted here: no scrub_terms_file is configured, so these texts show as they were written.",
+    "Theme": "",
+    "Title": "Task T-7",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "at": "2026-01-02T12:00:00Z",
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/task",
+  "signed": false,
+  "title": "Task T-7",
+  "tz_offset_min": 660
+}

@@ -3,11 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.}}</title>
+<title>{{.Title}}</title>
+{{- if not .Dev}}
 <link rel="stylesheet" href="/assets/obs/fork/app.css">
+{{- end}}
 </head>
 <body>
 <div id="fork-app"></div>
+{{- if .Dev}}
+<script type="module" src="/assets/obs/fork/dev/refresh-preamble.js"></script>
+<script type="module" src="/assets/obs/fork/@vite/client"></script>
+<script type="module" src="/assets/obs/fork/src/main.tsx"></script>
+{{- else}}
 <script type="module" src="/assets/obs/fork/app.js"></script>
+{{- end}}
 </body>
 </html>
