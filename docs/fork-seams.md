@@ -274,3 +274,4 @@ This fork keeps its own code in its own files (`fork_*.go` or its own packages),
 | S294 | `go/internal/hm/obs_consistency_test.go` | `seam S294 (HM-180)` | The keys page test expects the reader line to name `obs_reader_token` ([HM-180]). |
 | S295 | `go/internal/hm/obs_console.go` | `seam S295 (HM-181)` | `consoleView` carries the users page and the signed-in console user ([HM-181]). |
 | S296 | `go/internal/hm/obs_console.go` | `seam S296 (HM-181)` | A settings GET knows its signed-in console user (`forkMeOf`) ([HM-181]). |
+| S297 | `go/cmd/hivemill/main.go` | `seam S297 (HM-46)` | `flow-waits FILE` ranks a saved flow payload's waits, with no runner ([HM-46]). |

@@ -156,6 +156,8 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 		return cmdConsole(args[1:], stdout, stderr)
 	case "tsr": // the owner's Taskosaur commands (fork_tsr_cmd.go), owner only
 		return forkTsrMain(args[1:], stdout, stderr)
+	case forkFlowWaitsWord: // seam S297 (HM-46): rank a saved flow payload's waits, no runner
+		return forkFlowWaits(args[1:], stdin, stdout, stderr)
 	case "obs": // a hub over the peers named on the command line: read-only, no runner, so no factory is needed here
 		for _, a := range args[1:] {
 			if a == "--preview" {

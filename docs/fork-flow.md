@@ -207,6 +207,18 @@ Phases: a task has Dispatch (main's Spec: the Go runner has no spec stage), Codi
 each step sent back to it), Review and QA attempt N (each gate pass), Merge; a goal has Goal setup, one phase per task
 in order of first activity, Wrap-up. Every event lands in exactly one phase; empty phases are left out.
 
+### Ranking a run's waits (HM-46)
+
+`hivemill flow-waits [--json] FILE` (or `-` for stdin) reads one saved payload of `/api/fork/v1/flow/task` or
+`/api/fork/v1/flow/goal`. It adds up every arrow's `waits[].wait_s` and prints the arrows longest first. Each row shows
+the seconds, the number of waits, how many are still open, and the share of the payload's `elapsed_s`. In a goal payload,
+tasks run in parallel, so the shares can add up to more than 100%. A wait of unknown length is counted but adds no
+seconds. The command needs no runner and no factory home:
+
+    curl -s 'http://127.0.0.1:{port}/api/fork/v1/flow/goal?g=G-12' > g12.json && hivemill flow-waits g12.json
+
+It is proven only on test fixture data (`TestRankFlowWaitsSumsEachArrowLongestFirst`). No real run has been ranked yet.
+
 ## The goal scope
 
 `GET /api/fork/v1/flow/goal?g={goal}` folds the payloads of the goal's tasks of this factory: a box takes the folded
