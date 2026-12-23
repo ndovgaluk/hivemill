@@ -153,3 +153,42 @@ func sessionCosts(ctx context.Context, root string, sessions []string, strict, a
 func AllSessionCostsComplete(ctx context.Context, root string) (map[string]Bucket, error) {
 	return sessionCosts(ctx, root, nil, true, true, false)
 }
+
+// SessionModelCosts is SessionCosts split by model: session id → model → its cost at API prices and tokens, the
+// session's subagent and Workflow agent transcripts included (HM-185, cost entries per role and model).
+func SessionModelCosts(root string, sessions []string) map[string]map[string]Bucket {
+	want := map[string]bool{}
+	for _, s := range sessions {
+		want[s] = true
+	}
+	out := map[string]map[string]Bucket{}
+	if len(want) == 0 {
+		return out
+	}
+	seen := map[string]bool{}
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.Type()&fs.ModeSymlink != 0 || d.IsDir() || !isTranscript(path) {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, path)
+		parts := strings.Split(filepath.ToSlash(rel), "/")
+		owner := transcriptStem(parts[len(parts)-1])
+		if session, _, sub := subagentOf(parts); sub {
+			owner = session
+		}
+		if !want[owner] {
+			return nil
+		}
+		if out[owner] == nil {
+			out[owner] = map[string]Bucket{}
+		}
+		_ = readFile(path, nil, func(r Request) {
+			b := out[owner][r.Model]
+			b.Key, b.Model = owner, r.Model
+			b.add(r)
+			out[owner][r.Model] = b
+		}, nil, seen)
+		return nil
+	})
+	return out
+}

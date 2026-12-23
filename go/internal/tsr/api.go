@@ -110,6 +110,38 @@ func (c *Client) SetPrice(taskID string, usd float64, tokens int64) error {
 	return c.json(http.MethodPatch, pathTasks+"/"+seg(taskID), nil, body, nil)
 }
 
+// CostEntry is one entry of POST /tasks/:id/costs (Taskosaur TSK-690): what one role and model cost on a task.
+// An entry whose ExternalKey is already on the task is replaced, so sending the totals again is harmless.
+type CostEntry struct {
+	Source           string  `json:"source"`
+	Role             string  `json:"role"`
+	Provider         string  `json:"provider,omitempty"`
+	Model            string  `json:"model,omitempty"`
+	InputTokens      int64   `json:"inputTokens"`
+	OutputTokens     int64   `json:"outputTokens"`
+	CacheReadTokens  int64   `json:"cacheReadTokens"`
+	CacheWriteTokens int64   `json:"cacheWriteTokens"`
+	CostUSD          float64 `json:"costUsd"`
+	ExternalKey      string  `json:"externalKey"`
+	Note             string  `json:"note,omitempty"`
+}
+
+// CostEntriesMax is how many entries Taskosaur takes in one POST /tasks/:id/costs.
+const CostEntriesMax = 50
+
+// RecordCosts is POST /tasks/:id/costs with { entries }, in requests of at most CostEntriesMax. Taskosaur then sets
+// the task's actualCost to the sum of all its entries, whoever recorded them.
+func (c *Client) RecordCosts(taskID string, entries []CostEntry) error {
+	for len(entries) > 0 {
+		n := min(len(entries), CostEntriesMax)
+		if err := c.json(http.MethodPost, pathTasks+"/"+seg(taskID)+suffixCosts, nil, map[string]any{fieldEntries: entries[:n]}, nil); err != nil {
+			return err
+		}
+		entries = entries[n:]
+	}
+	return nil
+}
+
 // Task types the factory creates (HM-151).
 const (
 	TypeStory = "STORY"

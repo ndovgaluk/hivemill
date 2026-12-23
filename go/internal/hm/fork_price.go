@@ -150,14 +150,14 @@ func (r *Runner) forkStorySpend(task string) (taskSpend, bool) {
 	if !ok || p.Unit != ForkPriceUnitStory {
 		return taskSpend{}, false
 	}
-	ids, judge, err := r.forkPriceSessions(p, task)
+	ids, roles, err := r.forkPriceSessions(p, task)
 	if err != nil {
 		return taskSpend{err: err}, true
 	}
 	var sp taskSpend
 	for sid, v := range SessionCosts(r.Env.UserHome, ids) {
 		sp.Coding += v
-		if judge[sid] {
+		if judgeSession(roles[sid]) {
 			sp.Judge += v
 		}
 	}

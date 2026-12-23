@@ -65,13 +65,16 @@ when it is answered (seam S108).
 
 ## The real price in Taskosaur and the console
 
-- **Written back** after every run's sessions end and at a story run's finish: the USD total goes to the linked
-  Taskosaur task's `actualCost`. A story writes the sum of every session of its goal to the story key (a child's own
-  share is not written); a task writes its own sessions to its key. The values are totals, so a repeat is harmless.
-  A Taskosaur error is recorded as the event `fork-price-writeback-failed` (without the token) and never stops a run;
+- **Written back** after every run's sessions end and at a story run's finish, as Taskosaur **cost entries**
+  (`POST /tasks/:id/costs`, Taskosaur TSK-690; [HM-185]): one entry per role and model, with the four token counts and
+  the USD at API prices, source `hivemill`, key `{unit}:{role}:{model}` (the unit is the goal for a story, the task
+  otherwise). A story writes every session of its goal to the story key (a child's own share is not written); a task
+  writes its own sessions to its key. The values are totals under fixed keys, so a repeat replaces them. Taskosaur sets
+  `actualCost` to the sum of all entries on the task, Hivemill's and other sources' alike, so Hivemill does not PATCH it.
+- **An older Taskosaur** without the cost entries route (404 there) gets the USD total in `actualCost` instead, and
+  tokens only once `tsr.FieldActualTokens` names a field.
+- A Taskosaur error is recorded as the event `fork-price-writeback-failed` (without the token) and never stops a run;
   the next call writes again.
-- **Tokens** (input, output and cache as one number) are summed too, but Taskosaur has no token field yet
-  (`tsr.FieldActualTokens` is empty): they are shown in the console and written once that field exists.
 - **Console:** the Task and Goal pages show a "Price" line: what the ceiling counts against the limit, amber from 75%,
   red at the limit, "held for you" while a price hold stands. No line without a sized link (the goal page shows only a
   story's price).

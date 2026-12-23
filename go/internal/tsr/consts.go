@@ -51,6 +51,7 @@ const (
 	fieldRef          = "ref"
 	fieldSHA          = "sha"
 	fieldMessage      = "message"
+	fieldEntries      = "entries" // POST /tasks/:id/costs (TSK-690)
 )
 
 // Routes, relative to the base URL (which ends in /api).
@@ -65,6 +66,7 @@ const (
 	pathAttachmentsFor = "/task-attachments/task/"
 	pathAttachment     = "/task-attachments/"
 	suffixStatus       = "/status"
+	suffixCosts        = "/costs" // cost entries (TSK-690)
 	suffixAgentCheck   = "/agent-check"
 	suffixDownload     = "/download"
 )
