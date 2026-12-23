@@ -16,6 +16,7 @@ audit.log
 
 # Go build outputs (no binaries in git)
 go/bin/
+/go/hivemill
 *.test
 go/**/coverage.out
 .factory-test-*
