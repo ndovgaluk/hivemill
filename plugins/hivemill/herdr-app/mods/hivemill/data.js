@@ -291,11 +291,16 @@ function loadConfig(cx, then) {
   });
 }
 
+const OBS_TOKEN_ENV = "HIVEMILL_OBS_TOKEN"; // ForkObsTokenEnv in go/internal/hm/fork_auth_limit.go
+
 // GET <factory>/api/obs/<path> as JSON, from the factory's machine when one is configured.
 async function factoryGet(f, path, maxS) {
   const url = `${f.url}/api/obs/${path}`;
   // curl, not fetch: a hard timeout when the factory is off the network.
-  const r = await exec("curl", ["-sS", "-m", String(maxS), "--connect-timeout", "4", url], { timeout: (maxS + 5) * 1000, on: f.machine || undefined });
+  // HM-180: with the console's sign-in on, another machine reads with the reader token (obs_reader_token).
+  const token = globalThis.process?.env?.[OBS_TOKEN_ENV];
+  const auth = token ? ["-H", `Authorization: Bearer ${token}`] : [];
+  const r = await exec("curl", ["-sS", "-m", String(maxS), "--connect-timeout", "4", ...auth, url], { timeout: (maxS + 5) * 1000, on: f.machine || undefined });
   if (r.code !== 0) throw new Error(r.stderr.trim().replace(/^curl: \(\d+\)\s*/, "") || `curl exit ${r.code}`);
   return JSON.parse(r.stdout);
 }

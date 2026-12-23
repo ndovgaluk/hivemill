@@ -1,0 +1,9 @@
+[Unit]
+Description=hivemill story-run engine: one tick (docs/workflow-engine.md)
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:%h/.local/go/bin:/usr/local/bin:/usr/bin:/bin
+# the engine binary is built at the installed runner's commit; a failed build leaves the old one, whose build check
+# then refuses to act and alerts
+ExecStartPre=-%h/factory/systemd/hivemill-workflow-build.sh
+ExecStart=%h/.local/bin/hivemill-workflow tick

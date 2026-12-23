@@ -34,7 +34,9 @@ start() {
   pid=$!
   for _ in $(seq 200); do
     kill -0 "$pid" 2>/dev/null || break # exited, e.g. the port is taken
-    curl -fsS -o /dev/null "http://127.0.0.1:$go_port/tasks" 2>/dev/null && return 0
+    # 200, or 302 to /login when the console's sign-in is on (HM-180)
+    code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "http://127.0.0.1:$go_port/tasks" 2>/dev/null)
+    [ "$code" = 200 ] || [ "$code" = 302 ] && return 0
     sleep 0.05
   done
   echo "fork-dev: the Go console did not start; see $dev/obs.log" >&2
@@ -49,7 +51,8 @@ start
 touch "$marker"
 (cd "$root/web/app" && FORK_DEV_GO="http://127.0.0.1:$go_port" FORK_DEV_MARKER="$marker" exec node_modules/.bin/vite) &
 vite=$!
-echo "fork-dev: open http://127.0.0.1:5173/ (Go console on :$go_port, trial home $home)"
+# FORK_DEV_HOST (optional) reaches Vite through the environment; the Go console stays on loopback
+echo "fork-dev: open http://${FORK_DEV_HOST:-127.0.0.1}:5173/ (Go console on 127.0.0.1:$go_port, trial home $home)"
 
 while kill -0 "$vite" 2>/dev/null; do
   sleep "$poll"

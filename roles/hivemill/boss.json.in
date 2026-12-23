@@ -4,6 +4,7 @@
   },
   "permissions": {
     "deny": [
+      "Read(/@FACTORY_USER_CONFIG@/factory/tsr-*)",
       "Edit",
       "Write",
       "NotebookEdit",

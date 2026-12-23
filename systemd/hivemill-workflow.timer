@@ -1,0 +1,8 @@
+[Unit]
+Description=hivemill story-run engine every minute (off until the workflow_engine setting is on)
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10
+[Install]
+WantedBy=timers.target

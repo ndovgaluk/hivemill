@@ -22,6 +22,7 @@ src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 dest="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 units=(hivemill.service hivemill-digest.service hivemill-digest.timer hivemill-health.service hivemill-health.timer)
 enable=(hivemill.service hivemill-digest.timer hivemill-health.timer)
+[[ ! -f "$src/fork-units.sh" ]] || source "$src/fork-units.sh"  # seam S97: the fork's units (fork-units.sh)
 retired=(factory-serve.service factory-tests.service factory-tests.slice factory-tick.service factory-tick.timer
   factory-up.service herdr-server.service)
 
