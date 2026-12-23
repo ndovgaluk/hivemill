@@ -4,7 +4,7 @@ One row per page route of upstream's console (`obsRoutes()` without JSON, assets
 
 - **Template files:** the files under `go/internal/hm/assets/obs` that draw the page, in a fixed order.
 - **Template hash:** the first 12 hex digits of the SHA-256 over those files' bytes, in that order.
-- **State:** `todo` until a React screen exists, then `done`.
+- **State:** `todo` until a React screen exists, then `done`. A page only the fork has (`/settings/fork`) is `fork`: no upstream template stands behind it, so its files and hash read `-`.
 
 `TestForkConsolePagesTracked` (`go/internal/hm/fork_console_pages_test.go`) fails when:
 
@@ -37,16 +37,18 @@ Every settings route lists all six settings templates: a change in any of them f
 | `/changelog` | changelog | page.html, changelog.html | `screens/insights/Changelog.tsx` | 1f00e0f283d6 | done |
 | `/limits` | limits | page.html, limits.html | `screens/overview/Limits.tsx` | 6b3b1899cdf5 | done |
 | `/machines` | machines | page.html, machines.html | `screens/overview/Machines.tsx` | 9b6d5af31859 | done |
-| `/settings/limits` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/projects` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/agents` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/review` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/models` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/machines` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/skills` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/mcp` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/search` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/audit` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/guardrails` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/keys` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
-| `/settings/notifications` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | - | e0254dfd31d9 | todo |
+| `/settings/limits` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/projects` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/agents` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/review` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/models` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/machines` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/skills` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/mcp` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/search` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/audit` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/guardrails` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/keys` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/notifications` | settings | page.html, settings.html, settings_agents.html, settings_more.html, settings_sys.html, models.html | `screens/settings/Settings.tsx` | e0254dfd31d9 | done |
+| `/settings/fork` | settings | - | `screens/settings/Fork.tsx` | - | fork |
+| `/settings/users` | settings | - | `screens/settings/Users.tsx` | - | fork |

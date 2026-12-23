@@ -219,3 +219,32 @@ Every config key the runner reads is now shown on a settings page. The keys belo
 The three factory-table flags show their effective value: unset reads as `pr`, `0` and `behind_ok`. Opening their tightening direction (`pr`, `1`, `strict`) first needs a checked `hivemill config` setter, then the owner's decision.
 
 `GET /settings/search?q=` searches every settings page's key names, labels and descriptions. The form is a plain GET form in the settings header. The index is built from the definitions the pages render: the Limits groups, Owner only, the Agents, Review bot, Machines, Guardrails and Notifications rows, and each page's sections. Each result links to its page and anchor. Results never show a value, and the query is capped at 100 characters. The route is read-only: a POST to it, even signed in with the form token, is answered 405 and changes nothing. The Models tab, which holds no form, has no search form.
+
+## Fork amendment, 2026-12-23: every setting editable, no sign-in for now
+
+The owner decided that the React console is the only place to manage the factory: every setting is changed there, each with a reset to its default ([HM-164]). Authentication is added later. Until then:
+
+- **Sign-in is a setting:** `console_sign_in` (Console and links group). It is off by default: the console is open, every page is signed and every write works without a session. When it is on, the console needs sign-in as before: the one-time link from `hivemill console login`, the 12-hour session and the CSRF token.
+- **One route for every key:** `POST /settings/set` (`key`, `value`, `back`) saves any key `SetCfg` accepts, with no confirm step and no "only tighten" rule. Values are still checked: the type and range checks of the console's own forms for the keys they knew, and `SetCfg`'s checks for every key. Each change is audited as `console.change`. For a secret-like key, the answer never quotes the value and the audit keeps the name only.
+- **Still in force:** the same-origin check. Another website cannot post to the console.
+- **Risk, accepted by the owner until authentication comes:** anything that reaches the console's address can change any setting, including the planner's limits and the money caps. That includes an agent on the machine and a device on the LAN.
+
+## Fork amendment, 2026-12-23 (users)
+
+The owner asked for real sign-in ([HM-177]). With `console_sign_in` on, the console now asks for a username and a password. Guide: [fork-console-auth.md](../fork-console-auth.md).
+
+- **Where the users live:** `users.json` in the console folder, next to `sessions.json`, never in `factory.db`. It holds each user's name, role, a PBKDF2-SHA256 password hash (600000 rounds), the disabled flag and the lockout counters. Folder 0700, file 0600, the same exclusive lock as `sessions.json`. Backups, standby copies and the agents' DB access do not reach it, for the reason this ADR keeps sessions out of the DB.
+- **The session cookie** is sent on every path (`/`), not only on `/settings` and `/act`. A session names its user. It lasts 12 hours, or 10 years when "Keep me signed in" is ticked. A changed role or password, a disable and a delete end that user's sessions at once.
+- **The gate:** right after `obsGuard`. It runs only when `console_sign_in` is on and `users.json` has users; without users, the console keeps upstream's link-only mode.
+  - Without a session, a page answers 302 to `/login?next=`, and anything else answers 401 `{"error":"sign in"}`.
+  - Not gated: `/login`, the one-time link, `/assets/`, and read-only `GET` under `/api/obs/` and `/api/portfolio` from loopback without `X-Forwarded-For` or with the `obs_reader_token` bearer.
+- **Two roles:** `admin` and `super_admin`, the same except that only a super admin manages users. The one-time link (`hivemill console login`) counts as the super admin `owner`: it is the recovery door.
+  - `console_sign_in on` is refused until an enabled super admin exists.
+  - The last enabled super admin cannot be removed, disabled or made an admin.
+- **Floods:** five wrong passwords lock a user for 15 minutes. Per address, at most 10 sign-in tries and 120 requests without a session a minute. The counters are kept in memory.
+- **Audit:** console events name the signed-in user instead of `owner-ui`. New events `console.login_failed` and `console.locked`.
+- **Left out:**
+  - Google sign-in and Cloudflare Turnstile: they need an HTTPS name, and the console runs on a bare home-network address (owner decision).
+  - HTTPS: home network only, so passwords travel unencrypted inside it.
+  - Self-registration, password reset by email and two-step codes.
+  - Gating the hub-only server.

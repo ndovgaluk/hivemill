@@ -43,6 +43,18 @@ Pages about `hivemill`, the runner: a Go binary that runs one Claude Code sessio
 - [cursor-session-audit.md](cursor-session-audit.md), [pilot-results.md](pilot-results.md): measurements.
 - [fork-seams.md](fork-seams.md): every line this fork changes in an upstream file, pinned by a test.
 - [fork-console-api.md](fork-console-api.md): the fork console's page JSON: one twin per console page, its envelope and rules.
+- [fork-console-auth.md](fork-console-auth.md): console sign-in with users: username and password, admin and super admin, the Users page, lockout and rate limits.
+- [adr/fork-0001-console-json-answers.md](adr/fork-0001-console-json-answers.md): the fork's decision to answer console posts in JSON.
+- [fork-taskosaur.md](fork-taskosaur.md): the fork's optional Taskosaur connection on the Go runner.
+- [workflow-engine.md](workflow-engine.md): the fork's story-run engine on the Go runner: how it attaches to the runner, its bridge and settings.
+- [fork-gates.md](fork-gates.md): the fork's gate rules on the Go runner (optional code-review step, local CI base run, hand merges, judge rework brief).
+- [fork-boss-alerts.md](fork-boss-alerts.md): boss alerts on the Go runner (a wake that cannot be delivered, boss work left unanswered).
+- [fork-flow.md](fork-flow.md): the flow diagram of a task or goal on the Go runner (how to open it, workflow definitions, the payload, the debugger page, what maps to what).
+- [fork-workspaces.md](fork-workspaces.md): workspaces on the Go runner (post-init files copied into each task clone, an opt-in pool of reused clones).
+- [fork-settings.md](fork-settings.md): the fork's own settings: registry, one check, the Fork settings page.
+- [fork-stop-and-pause.md](fork-stop-and-pause.md): pause, resume and stop a goal; halt and start the factory.
+- [fork-price-limits.md](fork-price-limits.md): price limits on the Go runner (no work without an estimated Taskosaur task).
+- [fork-reference-goal.md](fork-reference-goal.md): the reference goal G-001 for comparing factory workflows (goal text, baseline, numbers).
 
 **Old roles** (kept to try, unsupported)
 
