@@ -1,8 +1,15 @@
+import { PANEL } from "@/components/panel";
+import { PriceLine, priceOf } from "@/components/PriceLine";
+import { FlowSection } from "../flow/FlowPage.tsx";
+import { Scope } from "../../flow/constants.ts";
 import type { ReactNode } from "react";
+import { GateMarks, gateOf, type GateDerived } from "../../components/GateMarks.tsx";
+import { TsrChips, tsrOf, type TsrDerived } from "../../components/TsrChip.tsx";
 
 import { cn } from "@/lib/utils";
 import type { Crumb } from "../../api.ts";
 import { Tone } from "../../components/text.ts";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { dur, short, took, usd, when } from "../../lib/format.ts";
 import type { ScreenProps } from "../registry.ts";
 import { derivedOf, zip } from "../work/common.tsx";
@@ -10,6 +17,7 @@ import { Muted, Toned } from "../work/TaskTable.tsx";
 import { Card, Decisions, Events, Facts, Fold, OriginNote, Pre, Table, td, tdNum } from "./parts.tsx";
 import { TaskText } from "./text.ts";
 import { PROMPT_SENT, TaskDerivedKey, type InvStep, type RunAttempt, type TaskDerived, type TaskPage } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
 const toneText: Record<string, string> = { [Tone.Bad]: "text-destructive", [Tone.Warn]: "text-amber-700 dark:text-amber-400", [Tone.Ok]: "text-green-700 dark:text-green-400" };
 
@@ -18,25 +26,29 @@ function CrumbLink({ c }: { c: Crumb | undefined }) {
 }
 
 /** The task's head on both views: key and title, the state sentence, the view tabs. */
-function Head({ p, x, history, children }: { p: TaskPage; x: TaskDerived; history: boolean; children?: ReactNode }) {
+function Head({ p, x, history, tsr, gate, children }: { p: TaskPage; x: TaskDerived; history: boolean; tsr: TsrDerived; gate?: GateDerived; children?: ReactNode }) {
   const run = p.Run;
   return (
-    <section aria-label={TaskText.TaskLabel} className="space-y-2">
-      <h2 className="text-lg font-semibold">
-        {p.Task.task} ·{" "}
-        {p.TaskTitle || <span className="text-muted-foreground">{p.Foreign && history ? TaskText.NoTitleHere : TaskText.NoTitleRecorded}</span>}
-      </h2>
-      {run && (
-        <p>
-          <b className={toneText[run.StateClass]}>{run.State}</b> {run.More && <span className="text-muted-foreground">{run.More}</span>}
-        </p>
-      )}
+    <section aria-label={TaskText.TaskLabel} className="space-y-1">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h2 className="font-semibold">
+          <IdChip id={p.Task.task} /> ·{" "}
+          {p.TaskTitle || <span className="text-muted-foreground">{p.Foreign && history ? TaskText.NoTitleHere : TaskText.NoTitleRecorded}</span>}
+          <TsrChips tsr={tsr} task={p.Task.task} />
+        </h2>
+        {run && (
+          <p>
+            <StateBadge tone={run.StateClass}>{run.State}</StateBadge> {run.More && <span className="text-muted-foreground">{run.More}</span>}
+          </p>
+        )}
+      </div>
+      <GateMarks gate={gate} />
       <nav aria-label={TaskText.Views} className="flex gap-1 text-sm">
         {[
           [TaskText.ViewInvestigate, x.investigate_href, !history],
           [TaskText.ViewHistory, x.history_href, history],
         ].map(([label, href, on]) => (
-          <a key={label as string} href={href as string} aria-current={on ? "page" : undefined} className={cn("rounded-full border px-3 py-1", on && "bg-primary text-primary-foreground")}>
+          <a key={label as string} href={href as string} aria-current={on ? "page" : undefined} className={cn(Ctl.Pill, on && Ctl.PillOn)}>
             {label}
           </a>
         ))}
@@ -57,7 +69,7 @@ function Attempt({ a, inspect, sessions, foreign }: { a: RunAttempt; inspect: st
     <Fold
       id={`attempt-${a.N}`}
       open={a.Open}
-      className="rounded border p-2"
+      className={cn(PANEL, "p-2")}
       summary={
         <span className="inline-flex flex-wrap gap-3">
           <b>{TaskText.Attempt(a.N)}</b>
@@ -115,24 +127,21 @@ function History({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: TaskD
   const sessions = p.Sessions ?? [];
   const S = TaskText.SCol;
   return (
-    <div className="space-y-4">
-      <Head p={p} x={x} history>
+    <div className="space-y-3">
+      <Head p={p} x={x} history tsr={tsrOf(env)} gate={gateOf(env)}>
         <p className="flex flex-wrap items-center gap-3 text-sm">
-          <a className="underline" href={x.investigate_href}>
+          <a href={x.investigate_href}>
             {TaskText.InvestigateRun}
           </a>
           {x.pr_href && (
-            <a className="underline" href={x.pr_href} rel="noreferrer">
+            <a href={x.pr_href} rel="noreferrer">
               {TaskText.OpenPR(x.pr_num)}
             </a>
           )}
           <span>
             {TaskText.Project} <CrumbLink c={crumbs[1]} />
           </span>
-          <span>
-            {TaskText.Goal} <CrumbLink c={crumbs[2]} />
-            {p.GoalTitle && ` ${p.GoalTitle}`}
-          </span>
+          <GoalTeam env={env} p={p} />
           <span>{TaskText.Machine(p.Task.machine ?? "")}</span>
           {p.Task.harness && <span>{TaskText.Harness(p.Task.harness)}</span>}
         </p>
@@ -158,6 +167,8 @@ function History({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: TaskD
           <a href="#reference">{TaskText.TocAll}</a>
         </nav>
       </Head>
+      <PriceLine price={priceOf(env)} />
+      <FlowSection scope={Scope.Task} id={p.Task.key} />
       <Decisions d={p.Decisions} tz={tz} />
       {run && attempts.length > 0 && (
         <>
@@ -269,7 +280,7 @@ function History({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: TaskD
 
 function Inspector({ s, missing, p, x, tz }: { s: InvStep | null; missing: boolean; p: TaskPage; x: TaskDerived; tz: number }) {
   return (
-    <section id="inspector" tabIndex={-1} aria-label={TaskText.Inspector} className="rounded-md border p-4 space-y-2">
+    <section id="inspector" tabIndex={-1} aria-label={TaskText.Inspector} className={cn(PANEL, "p-3 space-y-2")}>
       <h3 className="font-semibold">{TaskText.InspectorH}</h3>
       {missing ? (
         <>
@@ -335,15 +346,40 @@ function Inspector({ s, missing, p, x, tz }: { s: InvStep | null; missing: boole
 }
 
 /** investigate.html: lanes of the run's time, the recorded steps, model usage and the selected step. */
+const GOAL_PATH = "/goal"; // the goal page's route, as the server's crumbs link it
+
+/** HM-88: the run's team on the Go runner is the roles of its sessions, in the order they first worked. */
+export function teamOf(sessions: { role?: string }[] | null | undefined): string {
+  return [...new Set((sessions ?? []).map((s) => s.role).filter(Boolean))].join(", ");
+}
+
+/** HM-88: the goal link and the team, for the header line of both views ("" parts left out). */
+function GoalTeam({ env, p }: { env: ScreenProps["env"]; p: TaskPage }) {
+  const goal = (env.crumbs ?? []).find((c) => new URL(c.Href, location.origin).pathname === GOAL_PATH);
+  const team = teamOf(p.Sessions);
+  return (
+    <>
+      {goal && (
+        <span>
+          {TaskText.Goal} <CrumbLink c={goal} />
+          {p.GoalTitle && ` ${p.GoalTitle}`}
+        </span>
+      )}
+      {team && <span>{TaskText.Team(team)}</span>}
+    </>
+  );
+}
+
 function Investigate({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: TaskDerived }) {
   const v = p.Investigation!;
   const tz = env.tz_offset_min;
   const act = !!p.Decisions && (!!p.Decisions.Open?.length || !!p.Decisions.Flash);
   return (
-    <section aria-label={TaskText.Investigation} className="space-y-4">
-      <Head p={p} x={x} history={false}>
+    <section aria-label={TaskText.Investigation} className="space-y-3">
+      <Head p={p} x={x} history={false} tsr={tsrOf(env)} gate={gateOf(env)}>
         <p className="flex flex-wrap gap-3 text-sm">
           <a href={x.history_href}>{TaskText.FullHistory}</a>
+          <GoalTeam env={env} p={p} />
           {x.pr_href && (
             <a href={x.pr_href} rel="noreferrer">
               {TaskText.OpenPR(x.pr_num)}
@@ -354,10 +390,12 @@ function Investigate({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: T
         {p.Foreign && <Muted>{TaskText.RemoteTask}</Muted>}
         <OriginNote o={p.OriginView} allHref={x.all_href} />
       </Head>
+      <PriceLine price={priceOf(env)} />
+      <FlowSection scope={Scope.Task} id={p.Task.key} />
       {act && <Decisions d={p.Decisions} tz={tz} />}
-      <div className="grid gap-4 lg:grid-cols-[1fr_minmax(0,24rem)]">
-        <div className="space-y-4">
-          <section id="phases" aria-labelledby="inv-phases-h" className="rounded-md border p-4 space-y-2">
+      <div className="grid gap-3 lg:grid-cols-[1fr_minmax(0,24rem)]">
+        <div className="space-y-3">
+          <section id="phases" aria-labelledby="inv-phases-h" className={cn(PANEL, "p-3 space-y-2")}>
             <h3 id="inv-phases-h" className="font-semibold">
               {TaskText.SpentTime}
             </h3>
@@ -387,8 +425,8 @@ function Investigate({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: T
             <Muted>{v.TimingNote}</Muted>
             <p className="text-sm text-muted-foreground">{TaskText.MachinesNote}</p>
           </section>
-          <div className="grid gap-4 md:grid-cols-2">
-            <section id="steps" aria-labelledby="inv-steps-h" className="rounded-md border p-4 space-y-2">
+          <div className="grid gap-3 md:grid-cols-2">
+            <section id="steps" aria-labelledby="inv-steps-h" className={cn(PANEL, "p-3 space-y-2")}>
               <h3 id="inv-steps-h" className="font-semibold">
                 {TaskText.RecordedSteps}
               </h3>
@@ -414,7 +452,7 @@ function Investigate({ env, p, x }: { env: ScreenProps["env"]; p: TaskPage; x: T
                 <Muted>{TaskText.NoSteps}</Muted>
               )}
             </section>
-            <section id="sessions" aria-labelledby="inv-usage-h" className="rounded-md border p-4 space-y-2">
+            <section id="sessions" aria-labelledby="inv-usage-h" className={cn(PANEL, "p-3 space-y-2")}>
               <h3 id="inv-usage-h" className="font-semibold">
                 {TaskText.ModelUsage}
               </h3>

@@ -110,14 +110,14 @@ describe("Task screen, decisions (read-only)", () => {
     expect(within(d).queryByRole("textbox")).toBeNull();
   });
 
-  it("draws the answer controls disabled when signed in", () => {
+  it("draws the answer form enabled when signed in", () => {
     const env = Fixture.taskAsks();
     (env.page.Decisions as TaskActions).Signed = true;
     render(<Task env={env} />);
     const d = screen.getByRole("region", { name: TaskText.Decide });
-    expect(within(d).getByText(TaskText.WritesLater)).toBeTruthy();
-    expect((within(d).getByRole("textbox", { name: TaskText.YourAnswer(1) }) as HTMLTextAreaElement).disabled).toBe(true);
-    expect((within(d).getByRole("button", { name: TaskText.SendAnswer(false) }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(d).queryByText(TaskText.SignIn)).toBeNull();
+    expect((within(d).getByRole("textbox", { name: TaskText.YourAnswer(1) }) as HTMLTextAreaElement).disabled).toBe(false);
+    expect((within(d).getByRole("button", { name: TaskText.SendAnswer(false) }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("a task from another machine's log says its texts stay there and its decisions belong to the origin", () => {

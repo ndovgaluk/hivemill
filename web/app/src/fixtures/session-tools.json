@@ -23,6 +23,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "/session",
       "date_filters": false,
@@ -122,10 +127,83 @@
       "scope_label": "Workshop",
       "usage_note": "Local transcript costs read 0s ago.",
       "waits": "2 things wait for you"
-    }
+    },
+    "tsr": {}
   },
   "kind": "session",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "current": true,
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -293,9 +371,12 @@
         "Icon": "",
         "Label": "Investigate"
       }
-    ]
+    ],
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-02T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-02T12:00:00Z",
     "AsksLocal": false,
@@ -646,5 +727,5 @@
   "path": "/session",
   "signed": false,
   "title": "Session s-task-5",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

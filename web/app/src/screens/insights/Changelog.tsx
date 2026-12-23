@@ -1,4 +1,7 @@
+import { IdChip } from "../../components/pieces.tsx";
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
+import { TsrChips, tsrOf } from "../../components/TsrChip.tsx";
 import { Spark } from "../../components/charts/Charts.tsx";
 import type { ScreenProps } from "../registry.ts";
 import { derivedOf, EmptyBox, pageOf, zip } from "../work/common.tsx";
@@ -6,9 +9,10 @@ import { Muted } from "../work/TaskTable.tsx";
 import { td, tdNum } from "../task/parts.tsx";
 import { ChangeText as T } from "./text.ts";
 import { ChangeBy, InsightsDerived, InsightsPage, type ChangelogDerived, type ChangelogPage } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
-const chip = "rounded-full border px-3 py-1";
-const on = "bg-primary text-primary-foreground";
+const chip = Ctl.Pill;
+const on = Ctl.PillOn;
 
 /** /changelog (changelog.html): what shipped, the goal chips and the merged PRs by day or by goal. */
 export function Changelog({ env }: ScreenProps) {
@@ -22,9 +26,9 @@ export function Changelog({ env }: ScreenProps) {
   const wider = x.range.wider;
   const cols = T.Col(byDate);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p>{T.Lede(x.range.period, pf)}</p>
-      <section id="cl-figures" aria-labelledby="cl-figures-h" className="space-y-2 rounded-md border p-4">
+      <section id="cl-figures" aria-labelledby="cl-figures-h" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="cl-figures-h" className="font-semibold">
             {T.Figures}
@@ -90,7 +94,7 @@ export function Changelog({ env }: ScreenProps) {
           {x.wider_href && <a href={x.wider_href}>{T.ShowWider(wider)}</a>}
         </div>
       ) : (
-        <section aria-labelledby="cl-shipped" className="space-y-2 rounded-md border p-4">
+        <section aria-labelledby="cl-shipped" className={cn(PANEL, "space-y-2 p-3")}>
           <div className="flex items-baseline gap-2">
             <h2 id="cl-shipped" className="font-semibold">
               {T.Shipped(!byDate)}
@@ -124,13 +128,14 @@ export function Changelog({ env }: ScreenProps) {
                     <tr key={e.key}>
                       <td className={td}>{v.when}</td>
                       <td className={td}>
-                        <a href={v.href}>{e.task}</a>
+                        <IdChip id={e.task} href={v.href} />
+                        <TsrChips tsr={tsrOf(env)} task={e.task} />
                         <a className="ml-2 text-xs" href={v.investigate_href}>
                           {T.Investigate}
                         </a>
                       </td>
                       <td className={td}>{e.title ? e.title : <Muted>{v.foreign ? T.TitleOn(e.machine) : T.NoTitle}</Muted>}</td>
-                      {byDate && <td className={td}>{e.goal ? <a href={v.goal_href}>{e.goal}</a> : <Muted>{T.None}</Muted>}</td>}
+                      {byDate && <td className={td}>{e.goal ? <IdChip id={e.goal} href={v.goal_href} /> : <Muted>{T.None}</Muted>}</td>}
                       <td className={td}>{e.project}</td>
                       <td className={td}>{v.pr_href ? <a href={v.pr_href}>#{v.pr_n}</a> : <Muted>{T.None}</Muted>}</td>
                       <td className={tdNum}>{v.cost}</td>

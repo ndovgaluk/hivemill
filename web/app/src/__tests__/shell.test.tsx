@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FetchError, fetchPage, pageJSONAddress } from "../api.ts";
-import { KIT_QUERY, PAGE_API } from "../constants.ts";
+import { KIT_QUERY, LOGIN_PATH, loginHref, PAGE_API } from "../constants.ts";
+import { HTTP } from "../lib/submit.ts";
 import { AppShell } from "../layout/AppShell.tsx";
+import { navigate } from "../router.ts";
 import { THEME_STORAGE_KEY, Theme } from "../theme.ts";
 import { Kind, Path, envelope, jsonResponse } from "./envelope.ts";
 
@@ -30,12 +32,21 @@ describe("app shell", () => {
     expect(within(nav).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
   });
 
-  it("theme switch sets the class and stores it", async () => {
-    renderTasks();
-    const group = await screen.findByRole("group", { name: "Theme" });
-    fireEvent.click(within(group).getByRole("button", { name: Theme.Gray }));
-    expect(document.documentElement.classList.contains(Theme.Gray)).toBe(true);
+  it("applies the theme of the page data, and a changed setting without a reload", async () => {
+    let theme: string = Theme.Gray;
+    const fetchImpl = vi.fn(async () => {
+      const env = envelope(Kind.Tasks, Path.Tasks, TITLE);
+      env.nav.theme = theme;
+      return jsonResponse(env);
+    });
+    renderTasks(fetchImpl);
+    await waitFor(() => expect(document.documentElement.classList.contains(Theme.Gray)).toBe(true));
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(Theme.Gray);
+    expect(screen.queryByRole("group", { name: "Theme" })).toBeNull();
+    theme = Theme.Dark;
+    act(() => navigate(Path.Goals));
+    await waitFor(() => expect(document.documentElement.classList.contains(Theme.Dark)).toBe(true));
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(Theme.Dark);
   });
 
   it("load error shows the error state with a retry", async () => {
@@ -73,5 +84,11 @@ describe("fetchPage", () => {
     expect(r).toEqual({ ok: false, error: FetchError.Status, status: 404, message: "not a page" });
     const n = await fetchPage("/x", async () => new Response("<p>", { status: 500 }));
     expect(!n.ok && n.error).toBe(FetchError.NotJson);
+  });
+  // HM-182: a page answer of 401 (the session ended) opens the login page, which comes back here after sign-in
+  it("a 401 page answer navigates to the login path with next", async () => {
+    renderTasks(vi.fn(async () => jsonResponse({ error: "sign in" }, HTTP.Unauthorized)), "?status=held");
+    await waitFor(() => expect(location.pathname).toBe(LOGIN_PATH));
+    expect(location.pathname + location.search).toBe(loginHref(Path.Tasks + "?status=held"));
   });
 });

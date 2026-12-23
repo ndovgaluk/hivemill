@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Settings: fork · hivemill obs</title></head>
+<body>
+<main>
+<h1>Settings: fork</h1>
+<p>The fork's own settings. This classic page is read-only: change a value with the command on its row, or in the React console (<code>{{.Fork.Back}}</code>).</p>
+{{with .Fork}}{{if .Flash}}<p role="status">{{.Flash}}</p>{{end}}
+{{range .Groups}}<section><h2>{{.Name}}</h2><dl>
+{{range .Rows}}<dt id="set-{{.Key}}">{{.Label}} <code>{{.Key}}</code></dt><dd>{{if .Value}}{{.Value}}{{else}}(empty){{end}}{{if .Err}} <strong>{{.Err}}</strong>{{end}}<br>{{.Help}}<br><code>{{.Cmd}}</code></dd>
+{{end}}</dl></section>
+{{end}}<section><h2>{{.ReplacedTitle}}</h2><dl>
+{{range .Replaced}}<dt>{{.Label}} <code>{{.Key}}</code></dt><dd>{{.Now}}</dd>
+{{end}}</dl></section>{{end}}
+</main>
+</body>
+</html>

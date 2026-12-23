@@ -1,3 +1,5 @@
+import { PANEL } from "@/components/panel";
+import { cn } from "@/lib/utils";
 import type { Envelope } from "../../api.ts";
 import { Chips } from "../../components/pieces.tsx";
 import { WorkText } from "./text.ts";
@@ -25,10 +27,10 @@ export function StatusChips({ chips, label }: { chips: TaskChip[] | null; label:
 /** work.html's empty-box with the setup guide link. */
 export function EmptyBox({ title, body }: { title: string; body: string }) {
   return (
-    <div role="status" className="rounded-md border p-4 space-y-2">
+    <div role="status" className={cn(PANEL, "p-3 space-y-2")}>
       <b>{title}</b>
       <p>{body}</p>
-      <a className="underline" href={WorkText.SetupGuideHref} rel="noreferrer">
+      <a href={WorkText.SetupGuideHref} rel="noreferrer">
         {WorkText.SetupGuide}
       </a>
     </div>
@@ -38,7 +40,7 @@ export function EmptyBox({ title, body }: { title: string; body: string }) {
 /** A panel with a heading and its count (work.html's .panel .ph). */
 export function Panel({ id, title, n, extra, children }: { id: string; title: string; n: string | number; extra?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-md border p-4 space-y-2">
+    <section aria-labelledby={id} className={cn(PANEL, "p-3 space-y-2")}>
       <div className="flex items-baseline gap-2">
         <h2 id={id} className="font-semibold">
           {title}

@@ -7,6 +7,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "",
       "date_filters": false,
@@ -35,10 +40,83 @@
       "scope_label": "Workshop",
       "usage_note": "Local transcript costs read 0s ago.",
       "waits": "2 things wait for you"
-    }
+    },
+    "tsr": {}
   },
   "kind": "limits",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "current": true,
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -170,9 +248,12 @@
       "Running": 0,
       "Waits": true
     },
-    "section": null
+    "section": null,
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-02T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-02T12:00:00Z",
     "AsksLocal": false,
@@ -327,7 +408,7 @@
               "changed": false,
               "cmd": "hivemill config max_concurrent 2",
               "default": "2",
-              "help": "Working and judging runs, over all machines. Only decreases here; raising it adds cost, so raise it in the boss chat.",
+              "help": "Working and judging runs, over all machines. Raising it adds cost.",
               "key": "max_concurrent",
               "name": "Sessions at one time",
               "now": "1 working now",
@@ -338,7 +419,7 @@
               "changed": false,
               "cmd": "hivemill config max_waiting 20",
               "default": "20",
-              "help": "Runs in CI, waiting to merge or held. Reached: no new run. Only decreases here; raise it in the boss chat.",
+              "help": "Runs in CI, waiting to merge or held. Reached: no new run.",
               "key": "max_waiting",
               "name": "Runs waiting at one time",
               "now": "3 waiting now",
@@ -367,7 +448,7 @@
               "changed": false,
               "cmd": "hivemill config disk_trim_pct 80",
               "default": "80%",
-              "help": "Above this, idle Go build caches are emptied. Only increases here, so cleanup starts later.",
+              "help": "Above this, idle Go build caches are emptied.",
               "key": "disk_trim_pct",
               "name": "Disk level that starts cleanup",
               "value": "80%"
@@ -383,7 +464,7 @@
               "changed": false,
               "cmd": "hivemill config local_ci_job_cpus 2",
               "default": "2",
-              "help": "Used when Local CI jobs is auto. More reserved CPUs allow fewer jobs; only increases here.",
+              "help": "Used when Local CI jobs is auto. More reserved CPUs allow fewer jobs.",
               "key": "local_ci_job_cpus",
               "name": "CPUs reserved per CI job",
               "value": "2"
@@ -392,7 +473,7 @@
               "changed": false,
               "cmd": "hivemill config local_ci_job_mem_gb 4",
               "default": "4 GB",
-              "help": "Used when Local CI jobs is auto. More reserved memory allows fewer jobs; only increases here.",
+              "help": "Used when Local CI jobs is auto. More reserved memory allows fewer jobs.",
               "key": "local_ci_job_mem_gb",
               "name": "Memory reserved per CI job",
               "value": "4 GB"
@@ -401,7 +482,7 @@
               "changed": false,
               "cmd": "hivemill config local_ci_jobs_max 6",
               "default": "6",
-              "help": "Used when Local CI jobs is auto. Only decreases here.",
+              "help": "Used when Local CI jobs is auto.",
               "key": "local_ci_jobs_max",
               "name": "Automatic CI job cap",
               "value": "6"
@@ -426,7 +507,7 @@
               "changed": false,
               "cmd": "hivemill config planner_min_gap_s 900",
               "default": "900 s",
-              "help": "Owner answers and manual wakes bypass this delay. Only increases here; 0 means no delay. Uses the legacy wake gap until this key is saved.",
+              "help": "Owner answers and manual wakes bypass this delay. 0 means no delay. Uses the legacy wake gap until this key is saved.",
               "key": "planner_min_gap_s",
               "name": "Minimum time between planner wakes",
               "value": "900 s"
@@ -444,7 +525,7 @@
               "changed": false,
               "cmd": "hivemill config planner_level_quiet_s 3600",
               "default": "3600 s",
-              "help": "Only increases here; 0 disables the quiet period. Disabling an active throttle stays in the boss chat.",
+              "help": "0 disables the quiet period.",
               "key": "planner_level_quiet_s",
               "name": "Quiet period for repeated planner reasons",
               "value": "3600 s"
@@ -453,7 +534,7 @@
               "changed": false,
               "cmd": "hivemill config planner_busy_max_s 1800",
               "default": "1800 s",
-              "help": "Then restart it within the existing restart limit. Only decreases here. 0 means no timeout. You can set a timeout here when it is off; removing an active timeout stays in the boss chat.",
+              "help": "Then restart it within the existing restart limit. 0 means no timeout.",
               "key": "planner_busy_max_s",
               "name": "Longest busy planner with work due",
               "value": "1800 s"
@@ -654,7 +735,7 @@
               "changed": false,
               "cmd": "hivemill config backup_keep 7",
               "default": "7",
-              "help": "Only increases here, to retain more backups.",
+              "help": "",
               "key": "backup_keep",
               "name": "Backups kept",
               "value": "7"
@@ -663,7 +744,7 @@
               "changed": false,
               "cmd": "hivemill config worktree_keep_h 24",
               "default": "24 h",
-              "help": "Only increases here, to keep worktrees longer.",
+              "help": "",
               "key": "worktree_keep_h",
               "name": "Finished worktrees kept",
               "value": "24 h"
@@ -681,7 +762,7 @@
               "changed": false,
               "cmd": "hivemill config transcript_keep_d 30",
               "default": "30 d",
-              "help": "Only increases here, to delay compression.",
+              "help": "",
               "key": "transcript_keep_d",
               "name": "Transcripts kept before they are compressed",
               "value": "30 d"
@@ -699,7 +780,7 @@
               "changed": false,
               "cmd": "hivemill config go_cache_max_gb 12",
               "default": "12 GB",
-              "help": "Only increases here; 0 or off disables cache trimming.",
+              "help": " 0 or off disables cache trimming.",
               "key": "go_cache_max_gb",
               "name": "Go build cache cap",
               "value": "12 GB"
@@ -708,7 +789,7 @@
               "changed": false,
               "cmd": "hivemill config clean_attic_after_d 3",
               "default": "3 d",
-              "help": "Dirty or unmerged worktrees are saved after this age. Only increases here; off leaves them in place indefinitely.",
+              "help": "Dirty or unmerged worktrees are saved after this age. off leaves them in place indefinitely.",
               "key": "clean_attic_after_d",
               "name": "Ended worktrees saved to attic after",
               "value": "3 d"
@@ -717,7 +798,7 @@
               "changed": false,
               "cmd": "hivemill config clean_tmp_pressure_pct 80",
               "default": "80%",
-              "help": "Known build/test leftovers idle for two hours may be removed above this level. Only increases here; 0 or off disables this cleanup.",
+              "help": "Known build/test leftovers idle for two hours may be removed above this level. 0 or off disables this cleanup.",
               "key": "clean_tmp_pressure_pct",
               "name": "Temp disk level that starts cleanup",
               "value": "80%"
@@ -742,7 +823,7 @@
               "changed": false,
               "cmd": "hivemill config standby_check_days 30",
               "default": "30 d",
-              "help": "Whole days, only decreases here. 0 disables checks; enabling is allowed, disabling stays in the boss chat. Requires a configured standby source.",
+              "help": "Whole days. 0 disables checks. Requires a configured standby source.",
               "key": "standby_check_days",
               "name": "Check warm standby every",
               "value": "30 d"
@@ -751,7 +832,7 @@
               "changed": false,
               "cmd": "hivemill config health_max_age_s 300",
               "default": "300 s",
-              "help": "Older successful passes make the health check fail. Only decreases here.",
+              "help": "Older successful passes make the health check fail.",
               "key": "health_max_age_s",
               "name": "Oldest healthy pass trusted",
               "value": "300 s"
@@ -839,7 +920,7 @@
               "changed": false,
               "cmd": "hivemill config waste_alert_usd 5",
               "default": "$5",
-              "help": "One owner alert when waste in the window passes this many dollars (API prices) and nothing merged. Only decreases here.",
+              "help": "One owner alert when waste in the window passes this many dollars (API prices) and nothing merged.",
               "key": "waste_alert_usd",
               "name": "Waste alert above",
               "value": "$5"
@@ -848,7 +929,7 @@
               "changed": false,
               "cmd": "hivemill config waste_alert_pct 40",
               "default": "40%",
-              "help": "Or when waste is more than this share of the window's spend. Only decreases here.",
+              "help": "Or when waste is more than this share of the window's spend.",
               "key": "waste_alert_pct",
               "name": "Waste alert above share",
               "value": "40%"
@@ -882,7 +963,7 @@
               "changed": false,
               "cmd": "hivemill config task_workflows large",
               "default": "large",
-              "help": "Read-only: changes how task sessions delegate work; change it in the boss chat.",
+              "help": "",
               "key": "task_workflows",
               "name": "Tasks using workflows",
               "value": "large"
@@ -891,7 +972,7 @@
               "changed": false,
               "cmd": "hivemill config task_workflow_agents 6",
               "default": "6",
-              "help": "Read-only: changes task delegation capacity; change it in the boss chat.",
+              "help": "",
               "key": "task_workflow_agents",
               "name": "Agents per workflow",
               "value": "6"
@@ -900,7 +981,7 @@
               "changed": false,
               "cmd": "hivemill config task_goal 1",
               "default": "1",
-              "help": "Read-only: changes session behavior; change it in the boss chat.",
+              "help": "",
               "key": "task_goal",
               "name": "Start task sessions with a goal",
               "value": "1"
@@ -909,7 +990,7 @@
               "changed": false,
               "cmd": "hivemill config task_goal_turns 60",
               "default": "60",
-              "help": "Read-only: changes the task execution limit; change it in the boss chat.",
+              "help": "",
               "key": "task_goal_turns",
               "name": "Turns per task goal",
               "value": "60"
@@ -918,7 +999,7 @@
               "changed": false,
               "cmd": "hivemill config spec_max_criteria 6",
               "default": "6",
-              "help": "A task filed with more is refused and must be split; tasks already filed still run. Read-only: loosening the spec gate is the owner's; change it in the boss chat.",
+              "help": "A task filed with more is refused and must be split; tasks already filed still run.",
               "key": "spec_max_criteria",
               "name": "Most criteria per filed task",
               "value": "6"
@@ -927,7 +1008,7 @@
               "changed": false,
               "cmd": "hivemill config spec_max_files 6",
               "default": "6",
-              "help": "A task whose spec FILES: line lists more paths (a directory counts as one) is refused and must be split; tasks already filed still run. Read-only: loosening the spec gate is the owner's; change it in the boss chat.",
+              "help": "A task whose spec FILES: line lists more paths (a directory counts as one) is refused and must be split; tasks already filed still run.",
               "key": "spec_max_files",
               "name": "Most FILES: paths per filed task",
               "value": "6"
@@ -936,7 +1017,7 @@
               "changed": false,
               "cmd": "hivemill config spec_manual_rule on",
               "default": "on",
-              "help": "On: a task filed with more manual: criteria than cmd:/test:/flow: ones, or with a manual: criterion asking for a head-bound review, an owner confirmation or a manual capture (unless marked [owner-checked at merge]), is refused; tasks already filed still run. Read-only: change it in the boss chat.",
+              "help": "On: a task filed with more manual: criteria than cmd:/test:/flow: ones, or with a manual: criterion asking for a head-bound review, an owner confirmation or a manual capture (unless marked [owner-checked at merge]), is refused; tasks already filed still run.",
               "key": "spec_manual_rule",
               "name": "Manual criteria may not outnumber automatic ones",
               "value": "on"
@@ -1049,5 +1130,5 @@
   "path": "/limits",
   "signed": false,
   "title": "Limits",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

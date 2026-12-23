@@ -9,8 +9,7 @@ export const HomeText = {
   // inbox
   NeedsYou: "Needs you",
   SignedIn: "Signed in",
-  SignIn: "Sign in to answer: run hivemill console login on the factory's machine and open its link. Until then this list is read-only.",
-  WritesLater: "Answering and approving from this console arrive with the writes task; use the classic page until then.",
+  SignIn: "This list is read-only until you sign in.",
   Held: "Held",
   Question: "Question",
   T3: "T3 hard limit",
@@ -24,6 +23,10 @@ export const HomeText = {
   KeepHolding: "Keep holding",
   AnswerOption: (l: string) => `Answer ${l}`,
   WriteAnswer: "Write an answer",
+  AnswerChange: "Answer with what to change",
+  YourAnswer: (n: number) => `Your answer to question #${n}`,
+  SendAnswer: "Send answer",
+  ApproveT3: "Approve merge…",
   OpenPR: (n: string) => `Open PR${n ? ` ${n}` : ""}`,
   InboxEmpty: "Nothing needs you. A question or a held run shows here.",
   // look

@@ -1,14 +1,16 @@
+import { PANEL } from "@/components/panel";
 import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/ui";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { StateBadge } from "../../components/pieces.tsx";
 import { Tone } from "../../components/text.ts";
+import { HoldActs, TextAnswer } from "../../lib/acts.tsx";
 import { short, when } from "../../lib/format.ts";
 import { zip } from "../work/common.tsx";
 import { Muted } from "../work/TaskTable.tsx";
 import { TaskText } from "./text.ts";
 import type { EventView, ObsEvent, OriginEvidence, TaskActions } from "./types.ts";
+import { SignInNote } from "../../components/SignInNote.tsx";
 
 /** A <details> whose body mounts only once opened: a long run's prompts and tool results stay out of the DOM until read. */
 export function Fold({ summary, open = false, className, id, children }: { summary: ReactNode; open?: boolean; className?: string; id?: string; children: () => ReactNode }) {
@@ -25,7 +27,7 @@ export function Fold({ summary, open = false, className, id, children }: { summa
 export function Card({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   const h = `${id ?? title}-h`;
   return (
-    <section id={id} aria-labelledby={h} className="rounded-md border p-4 space-y-3">
+    <section id={id} aria-labelledby={h} className={cn(PANEL, "p-3 space-y-3")}>
       <h3 id={h} className="font-semibold">
         {title}
       </h3>
@@ -116,7 +118,7 @@ export function OriginNote({ o, allHref }: { o: OriginEvidence | null; allHref: 
     <>
       {o.Href && (
         <p className="flex gap-2">
-          <a className="underline" href={o.Href} rel="noreferrer">
+          <a href={o.Href} rel="noreferrer">
             {TaskText.OpenOrigin}
           </a>
           <span>{o.Factory}</span>
@@ -135,12 +137,12 @@ export function OriginNote({ o, allHref }: { o: OriginEvidence | null; allHref: 
   );
 }
 
-/** drill.html "taskdecisions", read-only: the controls show disabled until the writes task brings answering here. */
+/** drill.html "taskdecisions": the open decisions with upstream's approve, hold and answer forms when signed in. */
 export function Decisions({ d, tz }: { d: TaskActions | null; tz: number }) {
   if (!d) return null;
   const open = d.Open ?? [];
   return (
-    <section id="decisions" aria-labelledby="decisions-h" className="rounded-md border p-4 space-y-3">
+    <section id="decisions" aria-labelledby="decisions-h" className={cn(PANEL, "p-3 space-y-3")}>
       <div className="flex items-baseline justify-between">
         <h2 id="decisions-h" className="font-semibold">
           {TaskText.Decide}
@@ -158,26 +160,27 @@ export function Decisions({ d, tz }: { d: TaskActions | null; tz: number }) {
         <>
           {open.length ? (
             <>
-              <p className="text-muted-foreground">{d.Signed ? TaskText.WritesLater : TaskText.SignIn}</p>
+              {!d.Signed && <p className="text-muted-foreground"><SignInNote text={TaskText.SignIn} /></p>}
               {open.map((r) => (
-                <article key={r.ask} aria-labelledby={`decision-${r.ask}`} className="space-y-2 rounded border p-3">
+                <article key={r.ask} aria-labelledby={`decision-${r.ask}`} className={cn(PANEL, "space-y-2 p-3")}>
                   <h3 id={`decision-${r.ask}`} className="flex gap-2 font-medium">
-                    {TaskText.Question(r.ask)} <StatusBadge tone={Tone.Warn}>{r.Status}</StatusBadge>
-                    {r.T3 && <StatusBadge tone={Tone.Bad}>{TaskText.T3}</StatusBadge>}
+                    {TaskText.Question(r.ask)} <StateBadge tone={Tone.Warn}>{r.Status}</StateBadge>
+                    {r.T3 && <StateBadge tone={Tone.Bad}>{TaskText.T3}</StateBadge>}
                   </h3>
                   <p className="whitespace-pre-wrap">{r.Text}</p>
                   {r.Held && <Muted>{r.Approve ? TaskText.ApplyHead(short(r.Head), r.Round) : r.NoApprove}</Muted>}
                   {d.Signed && (
                     <div className="flex flex-wrap items-end gap-2">
-                      {r.Held && r.Approve && <Button disabled>{r.T3 ? TaskText.ApproveT3 : TaskText.Approve}</Button>}
-                      {r.Held && <Button disabled>{TaskText.KeepHolding}</Button>}
-                      {r.Open && (
-                        <div className="flex flex-col gap-1 text-sm">
-                          <label htmlFor={`decision-answer-${r.ask}`}>{TaskText.YourAnswer(r.ask)}</label>
-                          <textarea id={`decision-answer-${r.ask}`} disabled rows={3} className="rounded border p-2" />
-                          <Button disabled>{TaskText.SendAnswer(!!r.Release)}</Button>
-                        </div>
-                      )}
+                      {r.Held && <HoldActs run={r.Run} back={d.Back} bind={r} canApprove={r.Approve} approveLabel={r.T3 ? TaskText.ApproveT3 : TaskText.Approve} keepLabel={TaskText.KeepHolding} />}
+                      {r.Open &&
+                        (r.Held ? (
+                          <details>
+                            <summary className="cursor-pointer text-sm">{TaskText.AnswerChange}</summary>
+                            <TextAnswer ask={r.ask} back={d.Back} bind={r} idPrefix="decision-answer" label={TaskText.YourAnswer(r.ask)} send={TaskText.SendAnswer(!!r.Release)} />
+                          </details>
+                        ) : (
+                          <TextAnswer ask={r.ask} back={d.Back} idPrefix="decision-answer" label={TaskText.YourAnswer(r.ask)} send={TaskText.SendAnswer(!!r.Release)} />
+                        ))}
                     </div>
                   )}
                 </article>

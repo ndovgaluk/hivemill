@@ -149,7 +149,7 @@
 }
 
 .layout-breadcrumb-separator {
-  @apply text-[var(--muted-foreground)] mx-1 opacity-50 select-none;
+  @apply text-[var(--muted-foreground)] mx-1 select-none; /* HM-172: no faded text */
 }
 
 /* ===== Section Header Extended ===== */
@@ -198,7 +198,7 @@
 }
 
 .breadcrumb-separator {
-  @apply text-[var(--muted-foreground)] text-xs opacity-40;
+  @apply text-[var(--muted-foreground)] text-xs; /* HM-172: no faded text */
 }
 
 /* Optional: Truncate on smaller screens */

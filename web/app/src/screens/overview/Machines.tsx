@@ -1,5 +1,7 @@
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
+import { PoolCard, poolOf } from "../../components/PoolCard.tsx";
 import { Tone } from "../../components/text.ts";
 import type { ScreenProps } from "../registry.ts";
 import { Table, td, tdNum } from "../task/parts.tsx";
@@ -7,6 +9,7 @@ import { derivedOf } from "../work/common.tsx";
 import { Muted } from "../work/TaskTable.tsx";
 import { MachText as T } from "./text.ts";
 import { MeterKind, OverviewDerived, type MachineMeter, type MachinesDerived } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
 function Meter({ m }: { m: MachineMeter }) {
   const n = (s: string) => (s === "" ? undefined : Number(s));
@@ -41,7 +44,7 @@ export function Machines({ env }: ScreenProps) {
   const warn = !!v.ReadyWarn;
   const H = v.Solo ? "h2" : "h3";
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p className="text-muted-foreground">{T.Lede}</p>
       {v.ReadyWarn && (
         <p role="status" className="rounded border border-destructive p-2">
@@ -64,12 +67,12 @@ export function Machines({ env }: ScreenProps) {
           </div>
         ))}
       </dl>
-      <section aria-labelledby="gate-h" className="rounded-md border p-4 space-y-2">
+      <section aria-labelledby="gate-h" className={cn(PANEL, "p-3 space-y-2")}>
         <div className="flex items-center gap-2">
           <h2 id="gate-h" className="font-semibold">
             {T.Gate}
           </h2>
-          <StatusBadge tone={v.Gate.Open ? Tone.Ok : Tone.Bad}>{v.Gate.Open ? T.Open : T.Closed}</StatusBadge>
+          <StateBadge tone={v.Gate.Open ? Tone.Ok : Tone.Bad}>{v.Gate.Open ? T.Open : T.Closed}</StateBadge>
         </div>
         <p>{v.Gate.Sentence}</p>
         {v.Gate.Note && <Muted>{v.Gate.Note}</Muted>}
@@ -83,12 +86,13 @@ export function Machines({ env }: ScreenProps) {
               <td className={tdNum}>{c.Now}</td>
               <td className={td}>{c.Limit || T.Dash}</td>
               <td className={td}>
-                <StatusBadge tone={c.Tone}>{c.Word}</StatusBadge>
+                <StateBadge tone={c.Tone}>{c.Word}</StateBadge>
               </td>
             </tr>
           ))}
         </Table>
       </section>
+      <PoolCard pool={poolOf(env)} />
       {!v.Solo && (
         <h2 className="font-semibold">
           {T.Machines} <span className="text-muted-foreground">{v.Cards?.length ?? 0}</span>
@@ -102,8 +106,8 @@ export function Machines({ env }: ScreenProps) {
                 {c.Title}
                 {c.Alias && <span className="ml-1 text-muted-foreground">{c.Name}</span>}
               </H>
-              <StatusBadge tone="">{c.Role}</StatusBadge>
-              <StatusBadge tone={c.StateTone}>{c.State}</StatusBadge>
+              <StateBadge tone="">{c.Role}</StateBadge>
+              <StateBadge tone={c.StateTone}>{c.State}</StateBadge>
             </div>
             <p className="flex flex-wrap gap-2 text-sm text-muted-foreground">
               <span>
@@ -127,7 +131,7 @@ export function Machines({ env }: ScreenProps) {
               <ul className="text-sm">
                 {c.Running.map((r) => (
                   <li key={r.Task}>
-                    {r.Href ? <a href={r.Href}>{r.Task}</a> : <code>{r.Task}</code>}
+                    <IdChip id={r.Task} href={r.Href || undefined} />
                     {r.InvestigateHref && (
                       <>
                         {" "}
@@ -146,7 +150,7 @@ export function Machines({ env }: ScreenProps) {
         ))}
       </div>
       {v.Solo ? <Muted>{T.SoloNote(v.AnySeen)}</Muted> : !v.AnySeen && <Muted>{T.NoneSeen}</Muted>}
-      <section id="agents" aria-labelledby="agents-h" className="rounded-md border p-4 space-y-2">
+      <section id="agents" aria-labelledby="agents-h" className={cn(PANEL, "p-3 space-y-2")}>
         <div className="flex items-baseline gap-2">
           <h2 id="agents-h" className="font-semibold">
             {T.Agents}
@@ -155,7 +159,7 @@ export function Machines({ env }: ScreenProps) {
         </div>
         <nav aria-label={T.AgentsShown} className="flex flex-wrap gap-2 text-sm">
           {(v.Agents.Chips ?? []).map((c) => (
-            <a key={c.Label} href={c.Href} aria-current={c.Current ? "true" : undefined} className={cn("rounded-full border px-3 py-1", c.Current && "bg-primary text-primary-foreground")}>
+            <a key={c.Label} href={c.Href} aria-current={c.Current ? "true" : undefined} className={cn(Ctl.Pill, c.Current && Ctl.PillOn)}>
               {c.Label} {c.N}
             </a>
           ))}
@@ -183,7 +187,7 @@ export function Machines({ env }: ScreenProps) {
                     </td>
                     <td className={td}>{r.Machine}</td>
                     <td className={td}>
-                      <StatusBadge tone={r.Tone}>{r.State}</StatusBadge>
+                      <StateBadge tone={r.Tone}>{r.State}</StateBadge>
                     </td>
                     <td className={tdNum}>{r.Elapsed}</td>
                     <td className={td}>

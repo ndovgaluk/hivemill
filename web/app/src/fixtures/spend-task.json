@@ -7,6 +7,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "/spend",
       "date_filters": true,
@@ -625,10 +630,83 @@
       "waste": [],
       "waste_window_end": "",
       "wider_href": "/spend?days=90"
-    }
+    },
+    "tsr": {}
   },
   "kind": "spend",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "current": true,
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -775,9 +853,12 @@
         "Icon": "",
         "Label": "Changelog"
       }
-    ]
+    ],
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-10T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-10T12:00:00Z",
     "AsksLocal": false,
@@ -1455,5 +1536,5 @@
   "path": "/spend",
   "signed": false,
   "title": "Spend \u0026 tokens",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

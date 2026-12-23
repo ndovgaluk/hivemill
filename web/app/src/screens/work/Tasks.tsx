@@ -8,6 +8,8 @@ import { WorkText, TaskField } from "./text.ts";
 import { TaskMore, TaskTable } from "./TaskTable.tsx";
 import { EmptyBox, StatusChips, clockOf, derivedOf, pageOf } from "./common.tsx";
 import { WorkDerived, WorkPage, type TableDerived, type TasksPage } from "./types.ts";
+import { cn } from "@/lib/utils";
+import { Ctl } from "@/lib/controls";
 
 const TASKS_ACTION = "/tasks";
 const SORT_UPDATED = "updated";
@@ -28,7 +30,7 @@ export function Tasks({ env }: ScreenProps) {
   const pg = env.page as { Projects?: string[] | null; Machines?: string[] | null; Harnesses?: string[] | null; PFilter?: string; F?: { machine?: string; harness?: string } };
   const fid = (n: string) => `${id}-${n}`;
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {(p.Any || p.Filtered) && <p className="text-muted-foreground max-w-prose">{lede(p)}</p>}
       {!p.Any ? (
         <EmptyBox title={WorkText.NoTask} body={WorkText.NoTaskBody} />
@@ -47,7 +49,7 @@ export function Tasks({ env }: ScreenProps) {
               </Button>
             </form>
             <details className="text-sm">
-              <summary className="cursor-pointer">
+              <summary className={cn(Ctl.Disclosure, "-mx-2 inline-block")}>
                 {WorkText.Filters} <span className={p.FilterN ? "font-semibold" : "text-muted-foreground"}>{WorkText.FiltersOn(p.FilterN)}</span>
               </summary>
               <form method="get" action={TASKS_ACTION} onSubmit={submitGet(TASKS_ACTION)} aria-label={WorkText.Filters} className="mt-2 flex flex-wrap items-end gap-3">

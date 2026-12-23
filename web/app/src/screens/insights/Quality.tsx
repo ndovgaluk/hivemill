@@ -1,3 +1,4 @@
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
 import { BarSeries, Gauge } from "../../components/charts/Charts.tsx";
 import { fp, insDay, qlDur, qlPct, usd, when } from "../../lib/format.ts";
@@ -27,12 +28,12 @@ export function Quality({ env }: ScreenProps) {
     </>
   ) : null;
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p>
         {T.Lede(x.range.text, pf, q.days)}
         {x.no_prev && T.NoPrev(q.days)}
       </p>
-      <section id="q-figures" aria-labelledby="q-figures-h" className="space-y-2 rounded-md border p-4">
+      <section id="q-figures" aria-labelledby="q-figures-h" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="q-figures-h" className="font-semibold">
             {T.Figures}
@@ -54,7 +55,7 @@ export function Quality({ env }: ScreenProps) {
           ))}
         </dl>
       </section>
-      <section aria-labelledby="q-bouncing" className="space-y-2 rounded-md border p-4">
+      <section aria-labelledby="q-bouncing" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="q-bouncing" className="font-semibold">
             {T.Bouncing}
@@ -102,7 +103,7 @@ export function Quality({ env }: ScreenProps) {
           </Note>
         )}
       </section>
-      <section aria-labelledby="q-sources" className="space-y-2 rounded-md border p-4">
+      <section aria-labelledby="q-sources" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="q-sources" className="font-semibold">
             {T.BySource}
@@ -179,7 +180,7 @@ export function Quality({ env }: ScreenProps) {
           </Note>
         )}
       </Card>
-      <section aria-labelledby="q-projects" id="q-projects-card" className="space-y-2 rounded-md border p-4">
+      <section aria-labelledby="q-projects" id="q-projects-card" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="q-projects" className="font-semibold">
             {T.ByProject}
@@ -225,7 +226,7 @@ export function Quality({ env }: ScreenProps) {
           </Note>
         )}
       </section>
-      <section aria-labelledby="q-churn" id="q-churn-card" className="space-y-2 rounded-md border p-4">
+      <section aria-labelledby="q-churn" id="q-churn-card" className={cn(PANEL, "space-y-2 p-3")}>
         <div className="flex items-baseline gap-2">
           <h2 id="q-churn" className="font-semibold">
             {T.Churn}

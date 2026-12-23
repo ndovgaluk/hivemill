@@ -1,5 +1,7 @@
 import { DataTable, type Column } from "../../components/DataTable.tsx";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { controlOf, HoldBadge, type HoldView } from "../../components/Control.tsx";
+import { TsrChips, tsrOf, type TsrDerived } from "../../components/TsrChip.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { Tone } from "../../components/text.ts";
 import { Badge } from "@/ui";
 import type { ScreenProps } from "../registry.ts";
@@ -17,20 +19,30 @@ interface Row {
 }
 
 /** work-goal-table: one row per goal, upstream's columns. */
-export function GoalTable({ goals, extras, clock }: { goals: GoalRow[]; extras: GoalExtra[]; clock: Clock }) {
+export function GoalTable({ goals, extras, clock, tsr, holds }: { goals: GoalRow[]; extras: GoalExtra[]; clock: Clock; tsr?: TsrDerived; holds?: Record<string, HoldView> }) {
   const columns: Column<Row>[] = [
-    { key: WorkText.ColGoal, label: WorkText.ColGoal, cell: ({ g, x }) => <a href={x.href}>{g.id}</a> },
+    { key: WorkText.ColGoal, label: WorkText.ColGoal, cell: ({ g, x }) => <IdChip id={g.id} href={x.href} /> },
     {
       key: WorkText.ColTitle,
       label: WorkText.ColTitle,
       cell: ({ g, x }) => (
         <>
           {g.title || <Muted>{WorkText.NoTitleHere}</Muted>}
+          {g.project && <Badge className="ml-1">{g.project}</Badge>}
+          <TsrChips tsr={tsr} goal={g.id} />
           {x.has_prio && <Badge className="ml-1">{WorkText.Priority(g.priority ?? 0)}</Badge>}
         </>
       ),
     },
-    { key: WorkText.ColState, label: WorkText.ColState, cell: ({ x }) => <StatusBadge tone={x.tone}>{x.state_label}</StatusBadge> },
+    {
+      key: WorkText.ColState,
+      label: WorkText.ColState,
+      cell: ({ g, x }) => (
+        <>
+          <StateBadge tone={x.tone}>{x.state_label}</StateBadge> <HoldBadge hold={holds?.[g.id]} />
+        </>
+      ),
+    },
     {
       key: WorkText.ColProgress,
       label: WorkText.ColProgress,
@@ -62,7 +74,7 @@ export function GoalTable({ goals, extras, clock }: { goals: GoalRow[]; extras: 
       cell: ({ g, x }) =>
         g.criteria ? (x.tagged ? WorkText.CritMet(g.criteria_met, g.criteria) : WorkText.CritUntagged(g.criteria)) : <Muted>{WorkText.None}</Muted>,
     },
-    { key: WorkText.ColNeeds, label: WorkText.ColNeeds, cell: ({ g }) => (g.needs_you ? <StatusBadge tone={Tone.You}>{WorkText.NeedsYou(g.needs_you)}</StatusBadge> : null) },
+    { key: WorkText.ColNeeds, label: WorkText.ColNeeds, cell: ({ g }) => (g.needs_you ? <StateBadge tone={Tone.You}>{WorkText.NeedsYou(g.needs_you)}</StateBadge> : null) },
     { key: WorkText.ColCost, label: WorkText.ColCost, numeric: true, cell: ({ x }) => x.cost_text },
     { key: WorkText.ColLast, label: WorkText.ColLast, numeric: true, cell: ({ g }) => <Ago ts={g.last} clock={clock} /> },
   ];
@@ -82,10 +94,10 @@ export function Goals({ env }: ScreenProps) {
   const open = p.Open ?? [];
   const done = p.Done ?? [];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {lede && <p className="text-muted-foreground max-w-prose">{WorkText.GoalsLede}</p>}
-        <a className="underline" href={p.TasksHref}>
+        <a href={p.TasksHref}>
           {WorkText.AllTasks}
         </a>
       </div>
@@ -97,7 +109,7 @@ export function Goals({ env }: ScreenProps) {
           {p.ShowOpen && (
             <Panel id="goals-open" title={WorkText.OpenGoals} n={open.length}>
               {open.length ? (
-                <GoalTable goals={open} extras={d.open} clock={clock} />
+                <GoalTable goals={open} extras={d.open} clock={clock} tsr={tsrOf(env)} holds={controlOf(env).holds} />
               ) : (
                 <p role="status">
                   {p.Show === SHOW_NEEDS ? WorkText.NoOpenNeeds : WorkText.NoOpen}
@@ -109,7 +121,7 @@ export function Goals({ env }: ScreenProps) {
           )}
           {p.ShowDone && (
             <Panel id="goals-done" title={WorkText.DoneGoals} n={done.length}>
-              {done.length ? <GoalTable goals={done} extras={d.done} clock={clock} /> : <p role="status">{WorkText.NoDone}</p>}
+              {done.length ? <GoalTable goals={done} extras={d.done} clock={clock} tsr={tsrOf(env)} holds={controlOf(env).holds} /> : <p role="status">{WorkText.NoDone}</p>}
             </Panel>
           )}
           <p className="text-sm text-muted-foreground">{WorkText.GoalsNote}</p>

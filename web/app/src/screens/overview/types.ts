@@ -31,6 +31,10 @@ export interface NowTop {
 
 export interface InboxRow extends Need {
   Anchor: string;
+  Run: string;
+  HoldAsk: number;
+  Head: string;
+  Round: number;
   Name: string;
   TaskHref: string;
   Held: boolean;
@@ -74,6 +78,7 @@ export interface UsageMeter {
 export interface HomePage {
   Waiting: number;
   Signed: boolean;
+  Back: string;
   Flash: string;
   FlashBad: boolean;
   InboxUnset: string;

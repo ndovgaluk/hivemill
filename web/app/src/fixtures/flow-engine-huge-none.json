@@ -1,0 +1,996 @@
+{
+  "scope": "goal",
+  "id": "G-90",
+  "goal_id": "G-90",
+  "title": "G-90",
+  "status": "",
+  "start": "2026-01-02T22:00:00+11:00",
+  "now": "2026-01-02T12:00:00Z",
+  "elapsed_s": 3600,
+  "show_text": true,
+  "totals": {
+    "agent_s": 3540,
+    "tokens": null,
+    "cost": null,
+    "cost_as_of": "2026-10-25",
+    "cost_note": "unknown for: s-build, s-review",
+    "unattributed_cost": 0,
+    "overhead_cost": 0,
+    "rejections": 0,
+    "messages": 0
+  },
+  "nodes": [
+    {
+      "id": "boss",
+      "label": "Boss",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "engine",
+      "label": "Engine",
+      "state": "live",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": "run building",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "architect",
+      "label": "Architect",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "planned, not built",
+      "links": [],
+      "agents": [],
+      "planned": true
+    },
+    {
+      "id": "builder",
+      "label": "Builder",
+      "state": "live",
+      "work_s": 3540,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "unknown for: s-build",
+      "current_s": null,
+      "note": null,
+      "links": [
+        {
+          "label": "s-build",
+          "url": "/session?s=s-build"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-build",
+          "status": "running",
+          "work_s": 3540,
+          "cost": null,
+          "task_id": "T-90",
+          "session_id": "s-build",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "child_review",
+      "label": "Reviewer",
+      "state": "fail",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "1 of 2 reviewed, 3 fix rounds",
+      "links": [
+        {
+          "label": "s-review",
+          "url": "/session?s=s-review"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-review",
+          "status": "ended",
+          "work_s": 600,
+          "cost": null,
+          "task_id": "T-90",
+          "session_id": "s-review",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "branch_qa",
+      "label": "QA",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "planned, not built: the whole branch",
+      "links": [],
+      "agents": [],
+      "planned": true
+    },
+    {
+      "id": "merge_queue",
+      "label": "Merge queue",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "planned, not built",
+      "links": [],
+      "agents": [],
+      "planned": true
+    },
+    {
+      "id": "land",
+      "label": "Land on main",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "no tests",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "wait",
+      "label": "Waiting",
+      "state": "idle",
+      "work_s": 0,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "id": "be",
+      "from": "boss",
+      "to": [
+        "engine"
+      ],
+      "label": "start",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "eb",
+      "from": "engine",
+      "to": [
+        "builder"
+      ],
+      "label": "kickoff",
+      "wait_s": 60,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 1,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-90",
+          "wait_s": 60,
+          "start_s": 0,
+          "end_s": 60,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "ea",
+      "from": "engine",
+      "to": [
+        "architect"
+      ],
+      "label": "design",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    },
+    {
+      "id": "ab",
+      "from": "architect",
+      "to": [
+        "builder"
+      ],
+      "label": "frozen design",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    },
+    {
+      "id": "br",
+      "from": "builder",
+      "to": [
+        "child_review"
+      ],
+      "label": "in review",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "rb",
+      "from": "child_review",
+      "to": [
+        "builder"
+      ],
+      "label": "changes",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "ra",
+      "from": "child_review",
+      "to": [
+        "architect"
+      ],
+      "label": "non-convergence",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    },
+    {
+      "id": "rq",
+      "from": "child_review",
+      "to": [
+        "branch_qa"
+      ],
+      "label": "reviewed",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    },
+    {
+      "id": "qm",
+      "from": "branch_qa",
+      "to": [
+        "merge_queue"
+      ],
+      "label": "passed",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    },
+    {
+      "id": "ld",
+      "from": "land",
+      "to": [
+        "done"
+      ],
+      "label": "close",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "rf",
+      "from": "child_review",
+      "to": [
+        "land"
+      ],
+      "label": "all reviewed",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "mf",
+      "from": "merge_queue",
+      "to": [
+        "land"
+      ],
+      "label": "merge",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": true
+    }
+  ],
+  "lanes": [
+    {
+      "id": "boss",
+      "node": "boss",
+      "label": "Boss",
+      "rows": []
+    },
+    {
+      "id": "engine",
+      "node": "engine",
+      "label": "Engine",
+      "rows": []
+    },
+    {
+      "id": "builder",
+      "node": "builder",
+      "label": "Builder",
+      "rows": [
+        {
+          "name": "s-build",
+          "task_id": "T-90",
+          "spans": [
+            {
+              "start_s": 0,
+              "end_s": 3600,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child_review",
+      "node": "child_review",
+      "label": "Reviewer (child)",
+      "rows": [
+        {
+          "name": "s-review",
+          "task_id": "T-90",
+          "spans": [
+            {
+              "start_s": 1200,
+              "end_s": 1800,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "node": "wait",
+      "label": "Waiting",
+      "rows": []
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "key": "E1",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 0,
+      "ts": "2026-01-02T11:00:00Z",
+      "lane": "engine",
+      "row": null,
+      "edge": "eb",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "engine",
+      "to_node": "builder",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E2",
+      "key": "E2",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 60,
+      "ts": "2026-01-02T11:01:00Z",
+      "lane": "builder",
+      "row": "s-build",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "builder",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-build",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E3",
+      "key": "E3",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 1200,
+      "ts": "2026-01-02T11:20:00Z",
+      "lane": "child_review",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "story-review",
+      "to": null,
+      "from_node": "child_review",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "story-review session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E4",
+      "key": "E4",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 1800,
+      "ts": "2026-01-02T11:30:00Z",
+      "lane": "child_review",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "story-review",
+      "to": null,
+      "from_node": "child_review",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "story-review session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "W1",
+      "key": "W1",
+      "ref": {
+        "table": "incidents",
+        "rowid": 1
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 2400,
+      "ts": "2026-01-02T11:40:00Z",
+      "lane": "child_review",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "engine",
+      "to": null,
+      "from_node": "child_review",
+      "to_node": null,
+      "kind": "status",
+      "severity": "bad",
+      "title": "rejection changes-requested: the queue test does not cover a restart",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null,
+      "incident": {
+        "kind": "rejection",
+        "cause": "changes-requested",
+        "summary": "the queue test does not cover a restart",
+        "child": "HM-3",
+        "round": null
+      }
+    },
+    {
+      "id": "W2",
+      "key": "W2",
+      "ref": {
+        "table": "incidents",
+        "rowid": 2
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 2460,
+      "ts": "2026-01-02T11:41:00Z",
+      "lane": "engine",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "engine",
+      "to": null,
+      "from_node": "engine",
+      "to_node": null,
+      "kind": "status",
+      "severity": "warn",
+      "title": "warning land-refused: the checkout has uncommitted changes",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null,
+      "incident": {
+        "kind": "warning",
+        "cause": "land-refused",
+        "summary": "the checkout has uncommitted changes",
+        "child": null,
+        "round": null
+      }
+    }
+  ],
+  "findings": [],
+  "phases": [
+    {
+      "id": "p1",
+      "title": "T-90",
+      "summary": "runner, task, story-review and 1 more: 6 status updates.",
+      "event_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "W1",
+        "W2"
+      ],
+      "span_refs": [
+        {
+          "lane": "builder",
+          "row": "s-build",
+          "index": 0
+        },
+        {
+          "lane": "child_review",
+          "row": "s-review",
+          "index": 0
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "kind": "huge",
+    "origin": "chosen",
+    "ci": "none",
+    "ci_text": "no PR, no tests",
+    "state": "building",
+    "story": "HM-1",
+    "note": null
+  },
+  "children": [
+    {
+      "key": "HM-2",
+      "story": "HM-1",
+      "state": "reviewed",
+      "rounds": 1
+    },
+    {
+      "key": "HM-3",
+      "story": "HM-1",
+      "state": "fixing",
+      "rounds": 2
+    }
+  ],
+  "layout": {
+    "canvas": {
+      "w": 1408,
+      "h": 428
+    },
+    "boxes": {
+      "architect": {
+        "x": 426,
+        "y": 16
+      },
+      "boss": {
+        "x": 10,
+        "y": 16
+      },
+      "branch_qa": {
+        "x": 634,
+        "y": 216
+      },
+      "builder": {
+        "x": 218,
+        "y": 216
+      },
+      "child_review": {
+        "x": 426,
+        "y": 216
+      },
+      "done": {
+        "x": 1258,
+        "y": 216
+      },
+      "engine": {
+        "x": 218,
+        "y": 16
+      },
+      "land": {
+        "x": 1050,
+        "y": 216
+      },
+      "merge_queue": {
+        "x": 842,
+        "y": 216
+      },
+      "wait": {
+        "x": 634,
+        "y": 16
+      }
+    },
+    "frames": {},
+    "edges": {
+      "ab": {
+        "points": [
+          [
+            550,
+            80
+          ],
+          [
+            550,
+            162
+          ],
+          [
+            294,
+            162
+          ],
+          [
+            294,
+            216
+          ]
+        ],
+        "label": [
+          475.55,
+          181
+        ]
+      },
+      "be": {
+        "points": [
+          [
+            150,
+            48
+          ],
+          [
+            218,
+            48
+          ]
+        ],
+        "label": [
+          191.55,
+          5
+        ]
+      },
+      "br": {
+        "points": [
+          [
+            358,
+            248
+          ],
+          [
+            426,
+            248
+          ]
+        ],
+        "label": [
+          406.85,
+          205
+        ]
+      },
+      "ea": {
+        "points": [
+          [
+            358,
+            48
+          ],
+          [
+            426,
+            48
+          ]
+        ],
+        "label": [
+          399.55,
+          5
+        ]
+      },
+      "eb": {
+        "points": [
+          [
+            328,
+            80
+          ],
+          [
+            328,
+            216
+          ]
+        ],
+        "label": [
+          366.55,
+          181
+        ]
+      },
+      "ld": {
+        "points": [
+          [
+            1190,
+            248
+          ],
+          [
+            1258,
+            248
+          ]
+        ],
+        "label": [
+          1231.55,
+          205
+        ]
+      },
+      "mf": {
+        "points": [
+          [
+            982,
+            248
+          ],
+          [
+            1050,
+            248
+          ]
+        ],
+        "label": [
+          1023.55,
+          205
+        ]
+      },
+      "qm": {
+        "points": [
+          [
+            774,
+            248
+          ],
+          [
+            842,
+            248
+          ]
+        ],
+        "label": [
+          815.55,
+          205
+        ]
+      },
+      "ra": {
+        "points": [
+          [
+            536,
+            216
+          ],
+          [
+            536,
+            80
+          ]
+        ],
+        "label": [
+          603.75,
+          181
+        ]
+      },
+      "rb": {
+        "points": [
+          [
+            536,
+            280
+          ],
+          [
+            536,
+            370
+          ],
+          [
+            204,
+            370
+          ],
+          [
+            204,
+            264
+          ],
+          [
+            218,
+            264
+          ]
+        ],
+        "label": [
+          370,
+          370
+        ]
+      },
+      "rf": {
+        "points": [
+          [
+            550,
+            280
+          ],
+          [
+            550,
+            398
+          ],
+          [
+            1036,
+            398
+          ],
+          [
+            1036,
+            264
+          ],
+          [
+            1050,
+            264
+          ]
+        ],
+        "label": [
+          793,
+          398
+        ]
+      },
+      "rq": {
+        "points": [
+          [
+            566,
+            248
+          ],
+          [
+            634,
+            248
+          ]
+        ],
+        "label": [
+          611.2,
+          205
+        ]
+      }
+    }
+  }
+}

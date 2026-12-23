@@ -12,7 +12,7 @@ export function Fallback({ env, href }: ScreenProps & { href: string }) {
   return (
     <section className="space-y-2">
       <p className="text-muted-foreground">This page has no screen in the new console yet.</p>
-      <a className="underline" href={classicHref(href)}>
+      <a href={classicHref(href)}>
         Open {env.title || "the page"} in the classic console
       </a>
     </section>

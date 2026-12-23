@@ -1,3 +1,5 @@
+import { PANEL } from "@/components/panel";
+import { SessionFlowLink } from "../../flow/FlowSummary.tsx";
 import { cn } from "@/lib/utils";
 import { when } from "../../lib/format.ts";
 import type { ScreenProps } from "../registry.ts";
@@ -6,6 +8,7 @@ import { Muted, Toned } from "../work/TaskTable.tsx";
 import { Card, Events, Facts, Fold, OriginNote, Pre } from "./parts.tsx";
 import { TaskText } from "./text.ts";
 import { TaskDerivedKey, TurnKind, type SessionDerived, type SessionPage, type Turn } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
 function Time({ ts, tz }: { ts: string; tz: number }) {
   return (
@@ -18,7 +21,7 @@ function Time({ ts, tz }: { ts: string; tz: number }) {
 function ToolTurn({ t, status, elapsed, tz }: { t: Turn; status: string; elapsed: string; tz: number }) {
   return (
     <Fold
-      className="rounded border p-2"
+      className={cn(PANEL, "p-2")}
       summary={
         <span className="inline-flex flex-wrap items-baseline gap-2">
           <b>{t.Tool}</b>
@@ -63,7 +66,7 @@ export function Session({ env }: ScreenProps) {
   const tr = p.Transcript;
   const turns = tr?.Turns ?? [];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <Card title={TaskText.Session}>
         <Facts
           rows={[
@@ -82,6 +85,11 @@ export function Session({ env }: ScreenProps) {
           ]}
         />
       </Card>
+      {p.Task && (
+        <p className="text-sm">
+          <SessionFlowLink taskKey={p.Task.key} session={s.id} />
+        </p>
+      )}
       <OriginNote o={p.OriginView} allHref={x.all_href} />
       <Card id="transcript" title={TaskText.Transcript}>
         {x.back_href && (
@@ -110,7 +118,7 @@ export function Session({ env }: ScreenProps) {
                     [TaskText.ToolCallsN(x.tool_count), x.tools_href, x.tools],
                   ] as const
                 ).map(([label, href, on]) => (
-                  <a key={href} href={href} aria-current={on ? "true" : undefined} className={cn("rounded-full border px-3 py-1", on && "bg-primary text-primary-foreground")}>
+                  <a key={href} href={href} aria-current={on ? "true" : undefined} className={cn(Ctl.Pill, on && Ctl.PillOn)}>
                     {label}
                   </a>
                 ))}

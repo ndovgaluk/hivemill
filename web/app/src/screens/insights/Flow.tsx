@@ -1,3 +1,5 @@
+import { IdChip } from "../../components/pieces.tsx";
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
 import { BarSeries } from "../../components/charts/Charts.tsx";
 import { dur, when } from "../../lib/format.ts";
@@ -6,6 +8,7 @@ import { Card, Fold, Table, td, tdNum } from "../task/parts.tsx";
 import { derivedOf, pageOf, zip } from "../work/common.tsx";
 import { FlowText as T } from "./text.ts";
 import { FAIL_PREFIX, InsightsDerived, InsightsPage, MERGED, type FlowDerived, type FlowHistory, type FlowPage, type FlowTask, type Links } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
 const warn = "text-amber-700 dark:text-amber-400";
 
@@ -16,7 +19,7 @@ export function Note({ children }: { children: React.ReactNode }) {
 export function TaskCell({ t, l }: { t: { task: string }; l: Links }) {
   return (
     <td className={td}>
-      <a href={l.href}>{t.task}</a>
+      <IdChip id={t.task} href={l.href} />
       <a className="ml-2 text-xs" href={l.investigate_href}>
         {T.Investigate}
       </a>
@@ -57,7 +60,7 @@ function Paging({ h }: { h: FlowHistory }) {
 function Timing({ x, h, wider }: { x: FlowDerived; h: FlowHistory; wider: number }) {
   const tasks = h.Tasks ?? [];
   return (
-    <section id="flow-timing" aria-labelledby="flow-timing-h" className="space-y-3 rounded-md border p-4">
+    <section id="flow-timing" aria-labelledby="flow-timing-h" className={cn(PANEL, "space-y-3 p-3")}>
       <div className="flex items-baseline gap-2">
         <h2 id="flow-timing-h" className="font-semibold">
           {T.Timing}
@@ -89,7 +92,7 @@ function Timing({ x, h, wider }: { x: FlowDerived; h: FlowHistory; wider: number
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded border px-3 py-1">
+        <button type="submit" className={Ctl.Button}>
           {T.Apply}
         </button>
       </form>
@@ -145,7 +148,7 @@ function Timing({ x, h, wider }: { x: FlowDerived; h: FlowHistory; wider: number
 
 function Exceptions({ id, title, rows, links, heads, cells, allHref, allText, shownAll, tail, empty }: { id: string; title: string; rows: FlowTask[]; links: Links[]; heads: string[]; cells: (t: FlowTask) => React.ReactNode; allHref: string; allText: string; shownAll: boolean; tail?: string; empty?: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="space-y-2 rounded-md border p-4">
+    <section id={id} aria-labelledby={`${id}-h`} className={cn(PANEL, "space-y-2 p-3")}>
       <div className="flex items-baseline gap-2">
         <h2 id={`${id}-h`} className="font-semibold">
           {title}
@@ -185,7 +188,7 @@ export function Flow({ env }: ScreenProps) {
   const wider = x.range.wider;
   const guard = Object.entries(f.guard_blocks ?? {});
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>{x.timing ? T.TimingLede : T.Lede(stuck.length, f.merged, x.range.period)}</p>
         <a className="rounded border px-3 py-1 text-sm" href={x.toggle_href}>

@@ -1,7 +1,11 @@
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
+import { HomeAlerts } from "../../components/Alerts.tsx";
+import { TsrChips, tsrOf, type TsrDerived } from "../../components/TsrChip.tsx";
 import { Button } from "@/ui";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { Tone } from "../../components/text.ts";
+import { HoldActs, OptionAnswer, TextAnswer } from "../../lib/acts.tsx";
 import { dur, fp, short, usd, when } from "../../lib/format.ts";
 import type { ScreenProps } from "../registry.ts";
 import { Card, Fold, Table, td, tdNum } from "../task/parts.tsx";
@@ -9,13 +13,15 @@ import { derivedOf, pageOf, zip } from "../work/common.tsx";
 import { Muted } from "../work/TaskTable.tsx";
 import { HomeText as T } from "./text.ts";
 import { HomeTab, NeedKind, OverviewDerived, OverviewPage, PORTFOLIO_ALL, type Agents, type HomeDerived, type HomePage, type Need, type NowPage, type NowTop } from "./types.ts";
+import { Ctl } from "@/lib/controls";
+import { SignInNote } from "../../components/SignInNote.tsx";
 
 const warn = "text-amber-700 dark:text-amber-400";
 
 function Roles({ a }: { a: Agents }) {
   return (
     <>
-      <dl className="flex gap-6">
+      <dl className="flex gap-4">
         {[
           [T.Boss, a.Boss, a.BossTone],
           [T.Planner, a.Planner, a.PlannerTone],
@@ -23,7 +29,7 @@ function Roles({ a }: { a: Agents }) {
           <div key={k}>
             <dt className="text-xs text-muted-foreground">{k}</dt>
             <dd>
-              <StatusBadge tone={tone ?? ""}>{v}</StatusBadge>
+              <StateBadge tone={tone ?? ""}>{v}</StateBadge>
             </dd>
           </div>
         ))}
@@ -34,38 +40,37 @@ function Roles({ a }: { a: Agents }) {
   );
 }
 
-/** home.html "inbox": what waits for the owner. Read-only: the answer and approve controls show disabled. */
+/** home.html "inbox": what waits for the owner, with upstream's answer, approve and hold forms when signed in. */
 function Inbox({ h, x }: { h: HomePage; x: HomeDerived }) {
   const rows = h.Inbox ?? [];
   return (
-    <section id="inbox" aria-labelledby="inbox-h" className="rounded-md border p-4 space-y-3">
+    <section id="inbox" aria-labelledby="inbox-h" className={cn(PANEL, "p-3 space-y-3")}>
       <div className="flex items-baseline gap-2">
         <h2 id="inbox-h" className="font-semibold">
           {T.NeedsYou}
         </h2>
         <span className="tabular-nums text-muted-foreground">{h.Waiting}</span>
-        {h.Signed && <StatusBadge tone={Tone.Ok}>{T.SignedIn}</StatusBadge>}
+        {h.Signed && <StateBadge tone={Tone.Ok}>{T.SignedIn}</StateBadge>}
       </div>
-      {!h.Signed && rows.length > 0 && <p className="text-sm">{T.SignIn}</p>}
-      {h.Signed && rows.length > 0 && <Muted>{T.WritesLater}</Muted>}
+      {!h.Signed && rows.length > 0 && <p className="text-sm"><SignInNote text={T.SignIn} /></p>}
       {h.InboxUnset && <p className="text-destructive">{h.InboxUnset}</p>}
       {rows.length > 0 ? (
         <ul className="space-y-3">
           {zip(rows, x.inbox, T.NeedsYou).map(({ a: r, b: v }) => (
-            <li key={r.Anchor} id={r.Anchor} className="space-y-1 rounded border p-3">
+            <li key={r.Anchor} id={r.Anchor} className={cn(PANEL, "space-y-1 p-3")}>
               <p className="flex flex-wrap items-center gap-2">
                 {r.TaskHref ? (
                   <a href={r.TaskHref}>
-                    <code>{r.task}</code> {r.Name}
+                    {r.task && <IdChip id={r.task} copy={false} />} {r.Name}
                   </a>
                 ) : (
                   <>
-                    {r.task && <code>{r.task}</code>} <span>{r.Name}</span>
+                    {r.task && <IdChip id={r.task} />} <span>{r.Name}</span>
                   </>
                 )}
-                {r.Held || r.kind === NeedKind.Held ? <StatusBadge tone={Tone.Warn}>{T.Held}</StatusBadge> : <StatusBadge tone={Tone.You}>{T.Question}</StatusBadge>}
-                {r.T3 && <StatusBadge tone={Tone.Bad}>{T.T3}</StatusBadge>}
-                {r.Release && <StatusBadge tone={Tone.Bad}>{T.Release(r.Release)}</StatusBadge>}
+                {r.Held || r.kind === NeedKind.Held ? <StateBadge tone={Tone.Warn}>{T.Held}</StateBadge> : <StateBadge tone={Tone.You}>{T.Question}</StateBadge>}
+                {r.T3 && <StateBadge tone={Tone.Bad}>{T.T3}</StateBadge>}
+                {r.Release && <StateBadge tone={Tone.Bad}>{T.Release(r.Release)}</StateBadge>}
               </p>
               <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                 {r.age_sec ? (
@@ -88,43 +93,40 @@ function Inbox({ h, x }: { h: HomePage; x: HomeDerived }) {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 {v.prompts_href && (
                   <>
-                    <a className="underline" href={v.prompts_href}>
+                    <a href={v.prompts_href}>
                       {T.Prompts}
                     </a>
-                    <a className="underline" href={v.investigate_href}>
+                    <a href={v.investigate_href}>
                       {T.Investigate}
                     </a>
                   </>
                 )}
                 {h.Signed && r.Held && (
                   <>
-                    <Button size="sm" disabled>
-                      {T.Approve}
-                    </Button>
-                    {!r.Approve && <Muted>{r.NoApprove}</Muted>}
-                    <Button size="sm" disabled>
-                      {T.KeepHolding}
-                    </Button>
+                    {!r.Approve && (
+                      <>
+                        <Button size="sm" disabled>
+                          {T.Approve}
+                        </Button>
+                        <Muted>{r.NoApprove}</Muted>
+                      </>
+                    )}
+                    <HoldActs run={r.Run} back={h.Back} bind={r} canApprove={r.Approve} approveLabel={r.T3 ? T.ApproveT3 : T.Approve} keepLabel={T.KeepHolding} />
                   </>
                 )}
-                {h.Signed &&
-                  r.Open &&
-                  (r.Options ?? []).map((o) => (
-                    <Button key={o.Answer} size="sm" disabled>
-                      {T.AnswerOption(o.Label)}
-                    </Button>
-                  ))}
-                {h.Signed && r.Open && (
-                  <Button size="sm" disabled>
-                    {T.WriteAnswer}
-                  </Button>
-                )}
+                {h.Signed && r.Open && r.ask && (r.Options ?? []).map((o) => <OptionAnswer key={o.Answer} ask={r.ask!} back={h.Back} answer={o.Answer} label={T.AnswerOption(o.Label)} />)}
                 {v.pr_href && (
-                  <a className="underline" href={v.pr_href} rel="noreferrer">
+                  <a href={v.pr_href} rel="noreferrer">
                     {T.OpenPR(r.PRN)}
                   </a>
                 )}
               </div>
+              {h.Signed && r.Open && r.ask ? (
+                <details>
+                  <summary className="cursor-pointer text-sm">{r.Held ? T.AnswerChange : T.WriteAnswer}</summary>
+                  <TextAnswer ask={r.ask} back={h.Back} bind={r.Held ? r : undefined} idPrefix="a" label={T.YourAnswer(r.ask)} send={T.SendAnswer} />
+                </details>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -136,7 +138,7 @@ function Inbox({ h, x }: { h: HomePage; x: HomeDerived }) {
   );
 }
 
-function LookList({ rows, x }: { rows: Need[]; x: HomeDerived }) {
+function LookList({ rows, x, tsr }: { rows: Need[]; x: HomeDerived; tsr: TsrDerived }) {
   return (
     <ul className="space-y-1">
       {zip(rows, x.look, T.Look).map(({ a: n, b: v }, i) => (
@@ -146,7 +148,8 @@ function LookList({ rows, x }: { rows: Need[]; x: HomeDerived }) {
             {n.kind === NeedKind.Failed ? T.LookFailed : n.kind === NeedKind.Stuck ? T.LookStuck : v.all_projects ? T.LookAll : ""}
             {n.text}
           </span>
-          {n.title && <code>{n.task}</code>}
+          {n.title && n.task && <IdChip id={n.task} />}
+          <TsrChips tsr={tsr} task={n.task} />
           {n.kind === NeedKind.Failed && n.age_sec ? <Muted>{T.Ago(dur(n.age_sec))}</Muted> : null}
         </li>
       ))}
@@ -154,18 +157,18 @@ function LookList({ rows, x }: { rows: Need[]; x: HomeDerived }) {
   );
 }
 
-function Look({ head, h, x, filtered }: { head: NowTop | undefined; h: HomePage | undefined; x: HomeDerived; filtered: boolean }) {
+function Look({ head, h, x, filtered, tsr }: { head: NowTop | undefined; h: HomePage | undefined; x: HomeDerived; filtered: boolean; tsr: TsrDerived }) {
   return (
     <>
       {head && (
-        <section aria-labelledby="current-work-h" className="rounded-md border p-4 space-y-2">
+        <section aria-labelledby="current-work-h" className={cn(PANEL, "p-3 space-y-2")}>
           <div className="flex items-baseline justify-between">
             <h2 id="current-work-h" className="font-semibold">
               {T.CurrentWork(head.Project)}
             </h2>
             <a href={`${x.activity_href}#home-sections`}>{T.AgentDetails}</a>
           </div>
-          <dl className="flex gap-6">
+          <dl className="flex gap-4">
             {[
               [T.HeadCounts.Working, head.Counts.working],
               [T.HeadCounts.CI, head.Counts.ci],
@@ -181,7 +184,7 @@ function Look({ head, h, x, filtered }: { head: NowTop | undefined; h: HomePage 
         </section>
       )}
       {h && (
-        <section aria-labelledby="usage-h" className="rounded-md border p-4 space-y-2">
+        <section aria-labelledby="usage-h" className={cn(PANEL, "p-3 space-y-2")}>
           <div className="flex items-baseline gap-2">
             <h2 id="usage-h" className="font-semibold">
               {T.Usage}
@@ -223,7 +226,7 @@ function Look({ head, h, x, filtered }: { head: NowTop | undefined; h: HomePage 
         {head ? (
           head.Look?.length ? (
             <>
-              <LookList rows={head.Look} x={x} />
+              <LookList rows={head.Look} x={x} tsr={tsr} />
               {head.More > 0 && (
                 <Muted>
                   {T.AndMore(head.More)} <a href={x.board_href}>{T.SeeBoard}</a>.
@@ -251,7 +254,7 @@ function Activity({ env, h, n, x, pf }: { env: ScreenProps["env"]; h: HomePage |
   return (
     <>
       {a && (
-        <section aria-labelledby="agents-h" className="rounded-md border p-4 space-y-2">
+        <section aria-labelledby="agents-h" className={cn(PANEL, "p-3 space-y-2")}>
           <div className="flex items-baseline gap-2">
             <h2 id="agents-h" className="font-semibold">
               {T.Agents}
@@ -268,7 +271,7 @@ function Activity({ env, h, n, x, pf }: { env: ScreenProps["env"]; h: HomePage |
                 <tr key={i}>
                   <td className={td}>{r.Href ? <a href={r.Href}>{r.Name}</a> : r.Name}</td>
                   <td className={td}>
-                    <StatusBadge tone="">{r.Role}</StatusBadge>
+                    <StateBadge tone="">{r.Role}</StateBadge>
                   </td>
                   <td className={td}>{r.Machine}</td>
                   <td className={tdNum}>{r.Elapsed}</td>
@@ -303,10 +306,11 @@ function Activity({ env, h, n, x, pf }: { env: ScreenProps["env"]; h: HomePage |
             {zip(n.running, x.running, T.Running).map(({ a: r, b: v }) => (
               <tr key={r.key ?? r.task}>
                 <td className={td}>
-                  <a href={v.href}>{r.task}</a>
+                  <IdChip id={r.task} href={v.href} />
                 </td>
                 <td className={td}>
                   {r.title}
+                  <TsrChips tsr={tsrOf(env)} task={r.task} />
                   {r.key && (
                     <span className="block text-xs">
                       <a href={v.history_href}>{T.Prompts}</a> · <a href={v.investigate_href}>{T.Investigate}</a>
@@ -326,7 +330,7 @@ function Activity({ env, h, n, x, pf }: { env: ScreenProps["env"]; h: HomePage |
           <Muted>{T.RunningEmpty}</Muted>
         )}
       </Card>
-      <section aria-labelledby="planner-h" className="rounded-md border p-4 space-y-2">
+      <section aria-labelledby="planner-h" className={cn(PANEL, "p-3 space-y-2")}>
         <h2 id="planner-h" className="font-semibold">
           {T.Planner}
           {all}
@@ -352,7 +356,7 @@ function Activity({ env, h, n, x, pf }: { env: ScreenProps["env"]; h: HomePage |
           <Muted>{T.PlannerEmpty}</Muted>
         )}
       </section>
-      <section aria-labelledby="machines" className="rounded-md border p-4 space-y-2">
+      <section aria-labelledby="machines" className={cn(PANEL, "p-3 space-y-2")}>
         <h2 id="machines" className="font-semibold">
           {T.Machines}
           {all}
@@ -414,7 +418,7 @@ function Results({ env, h, n, x }: { env: ScreenProps["env"]; h: HomePage | unde
             <a href={x.changelog_href}>{T.Changelog}</a>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
-            <div className="rounded-md border p-3">
+            <div className={cn(PANEL, "p-3")}>
               <div className="text-xs text-muted-foreground">{T.MergedWeek}</div>
               <div className="text-lg font-semibold tabular-nums">{s.Week}</div>
               <div className="text-xs text-muted-foreground">{T.Today(s.Today)}</div>
@@ -424,12 +428,12 @@ function Results({ env, h, n, x }: { env: ScreenProps["env"]; h: HomePage | unde
                 </svg>
               )}
             </div>
-            <div className="rounded-md border p-3">
+            <div className={cn(PANEL, "p-3")}>
               <div className="text-xs text-muted-foreground">{T.FirstTry}</div>
               <div className="text-lg font-semibold">{s.FirstTry}</div>
               <div className="text-xs text-muted-foreground">{s.HasMerges ? T.FirstSub(s.FirstCohort.first_try, s.FirstCohort.merged, s.FirstDef, s.Days) : T.NoMerge(s.Days)}</div>
             </div>
-            <div className="rounded-md border p-3">
+            <div className={cn(PANEL, "p-3")}>
               <div className="text-xs text-muted-foreground">{T.Median}</div>
               <div className="text-lg font-semibold">{s.Median}</div>
               <div className="text-xs text-muted-foreground">{T.MedianSub(s.Days)}</div>
@@ -482,11 +486,11 @@ export function Home({ env }: ScreenProps) {
   const filtered = !!(sel?.machine?.[0] || sel?.harness?.[0]);
   const pf = !!pageOf<string>(env, OverviewPage.PFilter);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {head ? (
         <section aria-label={T.Summary} className="space-y-2">
           <p className="text-lg">{head.Lead}</p>
-          <dl className="flex flex-wrap gap-6 text-sm">
+          <dl className="flex flex-wrap gap-4 text-sm">
             {(
               [
                 [T.HeadCounts.Working, head.Counts.working],
@@ -514,9 +518,10 @@ export function Home({ env }: ScreenProps) {
         </p>
       )}
       {h && <Inbox h={h} x={x} />}
+      <HomeAlerts env={env} />
       <nav id="home-sections" aria-label={T.Sections} className="flex gap-1 text-sm">
         {x.tabs.map((t) => (
-          <a key={t.Key} href={`${t.href}#home-sections`} aria-current={t.current ? "true" : undefined} title={t.Hint} className={cn("rounded-full border px-3 py-1", t.current && "bg-primary text-primary-foreground")}>
+          <a key={t.Key} href={`${t.href}#home-sections`} aria-current={t.current ? "true" : undefined} title={t.Hint} className={cn(Ctl.Pill, t.current && Ctl.PillOn)}>
             {t.Label}
             {t.N && <span className={cn("ml-1 tabular-nums", t.N !== "0" && t.Tone === Tone.Bad && "text-destructive")}>{t.N}</span>}
           </a>
@@ -527,7 +532,7 @@ export function Home({ env }: ScreenProps) {
       ) : tab === HomeTab.Results ? (
         <Results env={env} h={h} n={n} x={x} />
       ) : (
-        <Look head={head} h={h} x={x} filtered={filtered} />
+        <Look head={head} h={h} x={x} filtered={filtered} tsr={tsrOf(env)} />
       )}
     </div>
   );

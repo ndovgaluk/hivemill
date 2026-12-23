@@ -19,6 +19,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "/task",
       "date_filters": false,
@@ -54,6 +59,10 @@
       "show": true,
       "summary": "30 days",
       "to": ""
+    },
+    "gate": {
+      "hand_merge": null,
+      "review": "unknown"
     },
     "shell": {
       "home": "/",
@@ -139,10 +148,83 @@
         }
       ],
       "trace_id": "a51a0c8ff9b0390b2971f977cff2b25f"
-    }
+    },
+    "tsr": {}
   },
   "kind": "task",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "current": true,
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -316,9 +398,12 @@
         "Icon": "",
         "Label": "Full history"
       }
-    ]
+    ],
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-02T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-02T12:00:00Z",
     "AsksLocal": false,
@@ -543,7 +628,7 @@
           "Rows": [
             {
               "Bad": false,
-              "Clock": "22:10",
+              "Clock": "11:10",
               "ID": "",
               "Long": false,
               "NewPhase": true,
@@ -557,7 +642,7 @@
             },
             {
               "Bad": true,
-              "Clock": "22:50",
+              "Clock": "11:50",
               "ID": "trouble",
               "Long": true,
               "NewPhase": true,
@@ -573,7 +658,7 @@
           "Sec": 3000,
           "StepID": "e79b09efdf9f8e255b549772",
           "Steps": 2,
-          "When": "Jan 2 22:10 to now"
+          "When": "Jan 2 11:10 to now"
         },
         {
           "Bad": true,
@@ -583,7 +668,7 @@
           "Rows": [
             {
               "Bad": false,
-              "Clock": "21:00",
+              "Clock": "10:00",
               "ID": "",
               "Long": false,
               "NewPhase": true,
@@ -597,7 +682,7 @@
             },
             {
               "Bad": false,
-              "Clock": "21:01",
+              "Clock": "10:01",
               "ID": "",
               "Long": false,
               "NewPhase": false,
@@ -611,7 +696,7 @@
             },
             {
               "Bad": false,
-              "Clock": "21:02",
+              "Clock": "10:02",
               "ID": "",
               "Long": false,
               "NewPhase": false,
@@ -630,7 +715,7 @@
             },
             {
               "Bad": true,
-              "Clock": "22:00",
+              "Clock": "11:00",
               "ID": "",
               "Long": false,
               "NewPhase": true,
@@ -644,7 +729,7 @@
             },
             {
               "Bad": false,
-              "Clock": "22:05",
+              "Clock": "11:05",
               "ID": "",
               "Long": false,
               "NewPhase": true,
@@ -660,7 +745,7 @@
           "Sec": 3900,
           "StepID": "1498e51bfb081bf947de5059",
           "Steps": 5,
-          "When": "Jan 2 21:00 to 22:05"
+          "When": "Jan 2 10:00 to 11:05"
         }
       ],
       "Facts": [
@@ -836,5 +921,5 @@
   "path": "/task",
   "signed": false,
   "title": "Task T-5",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

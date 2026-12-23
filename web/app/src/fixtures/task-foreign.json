@@ -19,6 +19,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "/task",
       "date_filters": false,
@@ -54,6 +59,10 @@
       "show": true,
       "summary": "30 days",
       "to": ""
+    },
+    "gate": {
+      "hand_merge": null,
+      "review": "unknown"
     },
     "shell": {
       "home": "/",
@@ -100,10 +109,83 @@
       "selected_pr": "",
       "sessions": [],
       "trace_id": "c3852f1294f516f5d1d5341dcaacea4e"
-    }
+    },
+    "tsr": {}
   },
   "kind": "task",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "current": true,
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -278,9 +360,12 @@
         "Icon": "",
         "Label": "Full history"
       }
-    ]
+    ],
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-02T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-02T12:00:00Z",
     "AsksLocal": false,
@@ -444,7 +529,7 @@
           "Rows": [
             {
               "Bad": false,
-              "Clock": "22:30",
+              "Clock": "11:30",
               "ID": "",
               "Long": false,
               "NewPhase": true,
@@ -458,7 +543,7 @@
             },
             {
               "Bad": false,
-              "Clock": "22:30",
+              "Clock": "11:30",
               "ID": "",
               "Long": false,
               "NewPhase": false,
@@ -474,7 +559,7 @@
           "Sec": 1800,
           "StepID": "d57ca1b54dc021457c61e669",
           "Steps": 2,
-          "When": "Jan 2 22:30 to now"
+          "When": "Jan 2 11:30 to now"
         }
       ],
       "Facts": [
@@ -618,5 +703,5 @@
   "path": "/task",
   "signed": false,
   "title": "Task T-7",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

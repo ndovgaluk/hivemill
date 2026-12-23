@@ -5,6 +5,9 @@ import { screens } from "../../screens/registry.ts";
 import { WorkText } from "../../screens/work/text.ts";
 import { WorkKind, WorkPage, type GoalsPage } from "../../screens/work/types.ts";
 import { Fixture } from "./fixtures.ts";
+import { TsrText } from "../../components/text.ts";
+import { TSR_DERIVED, TsrKind } from "../../components/TsrChip.tsx";
+import { STORY_RUN_DERIVED, StoryRunText, type StoryRun } from "../../flow/storyRun.ts";
 
 const Goals = screens[WorkKind.Goals]!;
 
@@ -58,5 +61,45 @@ describe("Goal screen (same kind, GoalPg set)", () => {
     expect(within(tasks).getByRole("columnheader", { name: "Waiting on you 2" })).toBeTruthy();
     expect(screen.getByText(WorkText.CountTasks("box-a", 5))).toBeTruthy();
     expect(screen.getByText(WorkText.NoTeam)).toBeTruthy();
+  });
+});
+
+describe("Goal screen: Taskosaur", () => {
+  it("Taskosaur card lists the story and each child", () => {
+    const env = Fixture.goal();
+    env.derived[TSR_DERIVED] = { web_url: "https://tsr.example.com", goals: { "G-1": [{ key: "DEV-1", kind: TsrKind.Story }] }, tasks: { "T-2": [{ key: "DEV-2", kind: TsrKind.Child }] } };
+    render(<Goals env={env} />);
+    const card = screen.getByRole("region", { name: TsrText.Card });
+    expect(within(card).getByRole("link", { name: "DEV-1" })).toBeTruthy();
+    const kid = within(card).getByRole("link", { name: "DEV-2" }).closest("li")!;
+    expect(within(kid).getByText("T-2")).toBeTruthy();
+    expect(within(card).queryByText(TsrText.NoAddress)).toBeNull();
+  });
+
+  it("a goal without links shows no card and no chip", () => {
+    render(<Goals env={Fixture.goal()} />);
+    expect(screen.queryByRole("region", { name: TsrText.Card })).toBeNull();
+    expect(screen.queryByText(TsrText.Label)).toBeNull();
+  });
+});
+
+describe("Goal screen: story run card (HM-146)", () => {
+  const run: StoryRun = { story: "HM-1", workflow: "simple", ci: "local", ci_text: "no PR, the project's tests on this machine",
+    state: "building", children: 2, reviewed: 1, open_incidents: 1 };
+
+  it("shows the run's story, workflow, CI mode, state, progress and open incidents for an engine run", () => {
+    const env = Fixture.goal();
+    env.derived[STORY_RUN_DERIVED] = run;
+    render(<Goals env={env} />);
+    const card = screen.getByRole("region", { name: `${StoryRunText.Title} HM-1` });
+    for (const text of [StoryRunText.Workflow("simple"), StoryRunText.Ci("local", run.ci_text), 
+      StoryRunText.Reviewed(1, 2), StoryRunText.Incidents(1)]) expect(within(card).getByText(text)).toBeTruthy();
+    expect(within(card).getAllByTestId("state-badge").map((b) => b.textContent)).toContain("building"); // HM-169: the run state is a badge
+    expect(within(card).getByRole("link", { name: StoryRunText.ToFlow }).getAttribute("href")).toBe("#flow");
+  });
+
+  it("is absent for a plain goal", () => {
+    render(<Goals env={Fixture.goal()} />);
+    expect(screen.queryByRole("region", { name: new RegExp(StoryRunText.Title) })).toBeNull();
   });
 });

@@ -1,5 +1,7 @@
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
-import { Tone } from "../../components/text.ts";
+import { TsrChips, tsrOf, type TsrDerived } from "../../components/TsrChip.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { clock, dur, prNum } from "../../lib/format.ts";
 import type { ScreenProps } from "../registry.ts";
 import { Facts } from "../task/parts.tsx";
@@ -8,7 +10,7 @@ import { Muted } from "../work/TaskTable.tsx";
 import { BoardText as T } from "./text.ts";
 import { BOARD_HELD, OverviewDerived, OverviewPage, type BoardCard, type BoardColumnView, type BoardDerived, type BoardPanel } from "./types.ts";
 
-function Cards({ cards, tz }: { cards: BoardCard[]; tz: number }) {
+function Cards({ cards, tz, tsr }: { cards: BoardCard[]; tz: number; tsr: TsrDerived }) {
   return (
     <ul className="space-y-1">
       {cards.map((c, i) => (
@@ -21,7 +23,8 @@ function Cards({ cards, tz }: { cards: BoardCard[]; tz: number }) {
             <span className="font-medium">{c.title || c.task}</span>
           )}
           <span className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-            {c.title && <code>{c.task}</code>}
+            {c.title && <IdChip id={c.task} />}
+            <TsrChips tsr={tsr} task={c.task} />
             {c.age_sec ? <span>{dur(c.age_sec)}</span> : null}
             {c.at && <span>{clock(c.at, tz)}</span>}
             {c.note && (
@@ -37,9 +40,9 @@ function Cards({ cards, tz }: { cards: BoardCard[]; tz: number }) {
   );
 }
 
-function Column({ c, tz }: { c: BoardColumnView; tz: number }) {
+function Column({ c, tz, tsr }: { c: BoardColumnView; tz: number; tsr: TsrDerived }) {
   return (
-    <section aria-labelledby={`col-${c.id}`} className="min-w-56 flex-1 space-y-2 rounded-md border p-3">
+    <section aria-labelledby={`col-${c.id}`} className={cn(PANEL, "min-w-56 flex-1 space-y-2 p-3")}>
       <h2 id={`col-${c.id}`} className="font-semibold">
         {c.name} <span className="tabular-nums text-muted-foreground">{c.count}</span>
       </h2>
@@ -51,11 +54,11 @@ function Column({ c, tz }: { c: BoardColumnView; tz: number }) {
               {g.name} <span className="tabular-nums text-muted-foreground">{g.count}</span>
             </h3>
           </summary>
-          <Cards cards={g.cards} tz={tz} />
+          <Cards cards={g.cards} tz={tz} tsr={tsr} />
           {g.more.length > 0 && (
             <details open={g.more_open}>
               <summary className="cursor-pointer text-sm">{T.More(g.more_n)}</summary>
-              <Cards cards={g.more} tz={tz} />
+              <Cards cards={g.more} tz={tz} tsr={tsr} />
               {g.count > g.listed && <Muted>{T.FirstListed(g.listed)}</Muted>}
             </details>
           )}
@@ -68,30 +71,30 @@ function Column({ c, tz }: { c: BoardColumnView; tz: number }) {
 function Panel({ pn, x }: { pn: BoardPanel; x: NonNullable<BoardDerived["panel"]> }) {
   const run = pn.Run;
   return (
-    <aside aria-label={T.TaskLabel(pn.Task)} className="w-full space-y-2 rounded-md border p-4 lg:w-96">
+    <aside aria-label={T.TaskLabel(pn.Task)} className={cn(PANEL, "w-full space-y-2 p-3 lg:w-96")}>
       <p className="flex gap-2 text-sm">
         {pn.Task && (
           <>
-            <a className="underline" href={x.investigate_href}>
+            <a href={x.investigate_href}>
               {T.Investigate}
             </a>
-            <a className="underline" href={x.history_href}>
+            <a href={x.history_href}>
               {T.FullHistory}
             </a>
           </>
         )}
-        <a className="ml-auto underline" href={x.close_href}>
+        <a className="ml-auto" href={x.close_href}>
           {T.Close}
         </a>
       </p>
       {pn.Task ? (
         <>
           <p className="font-medium">
-            <code>{pn.Task}</code> {pn.Title || <span className="text-muted-foreground">{pn.Foreign ? T.NoTitleHere : T.NoTitle}</span>}
+            <IdChip id={pn.Task} /> {pn.Title || <span className="text-muted-foreground">{pn.Foreign ? T.NoTitleHere : T.NoTitle}</span>}
           </p>
           {run && (
             <p>
-              <b className={cn(run.StateClass === Tone.Warn && "text-amber-700 dark:text-amber-400", run.StateClass === Tone.Bad && "text-destructive")}>{run.State}</b>{" "}
+              <StateBadge tone={run.StateClass}>{run.State}</StateBadge>{" "}
               {run.More && <Muted>{run.More}</Muted>}
             </p>
           )}
@@ -155,17 +158,17 @@ export function Board({ env }: ScreenProps) {
   if (!x) return null;
   const tz = env.tz_offset_min;
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
+    <div className="flex flex-col gap-3 lg:flex-row">
       <div className="min-w-0 flex-1 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p>{x.line}</p>
-          <a className="underline" href={x.toggle_href}>
+          <a href={x.toggle_href}>
             {x.all ? T.FoldEmpty : T.ShowAll}
           </a>
         </div>
         <div className="flex gap-3 overflow-x-auto" tabIndex={0} role="region" aria-label={T.Board}>
           {x.columns.map((c) => (
-            <Column key={c.id} c={c} tz={tz} />
+            <Column key={c.id} c={c} tz={tz} tsr={tsrOf(env)} />
           ))}
         </div>
         {x.empty.length > 0 && (

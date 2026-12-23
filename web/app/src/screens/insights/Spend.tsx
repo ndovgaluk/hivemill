@@ -1,7 +1,8 @@
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
 import { StackedBars } from "../../components/charts/Charts.tsx";
 import { CHART_COLORS } from "../../components/charts/types.ts";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { Tone } from "../../components/text.ts";
 import { tokens, usd } from "../../lib/format.ts";
 import type { ScreenProps } from "../registry.ts";
@@ -10,6 +11,7 @@ import { derivedOf, pageOf, zip } from "../work/common.tsx";
 import { Note } from "./Flow.tsx";
 import { FlowText, SpendText as T } from "./text.ts";
 import { InsightsDerived, InsightsPage, SpendBy, type SpendDerived, type SpendMeter, type SpendPage } from "./types.ts";
+import { Ctl } from "@/lib/controls";
 
 const warn = "text-amber-700 dark:text-amber-400";
 
@@ -32,7 +34,7 @@ function Meter({ m, xs }: { m: SpendMeter; xs: string[] }) {
       )}
       <span>
         {m.has_reading && `${m.text} `}
-        <StatusBadge tone={m.state}>{m.word}</StatusBadge>
+        <StateBadge tone={m.state}>{m.word}</StateBadge>
       </span>
       <span className="col-start-2 col-end-4 text-xs text-muted-foreground">
         {ticks.map((t, i) => `${i ? " · " : ""}${t.pct}% ${t.label}`).join("")}
@@ -51,7 +53,7 @@ function Meter({ m, xs }: { m: SpendMeter; xs: string[] }) {
 
 function Key({ items, label }: { items: { name: string; n: number; text: string }[]; label: string }) {
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-4 text-sm">
+    <ul aria-label={label} className="flex flex-wrap gap-3 text-sm">
       {items.map((k) => (
         <li key={k.name} className="flex items-center gap-1">
           <i className="inline-block size-3 rounded-sm" style={{ background: CHART_COLORS[k.n] }} />
@@ -82,10 +84,10 @@ export function Spend({ env }: ScreenProps) {
   const lead = 1 + (named ? 1 : 0) + (byGoal ? 1 : 0);
   const findings = w?.findings ?? [];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p>{T.Lede}</p>
       {l && (
-        <section aria-labelledby="sp-lim" className="space-y-2 rounded-md border p-4">
+        <section aria-labelledby="sp-lim" className={cn(PANEL, "space-y-2 p-3")}>
           <div className="flex items-baseline gap-2">
             <h2 id="sp-lim" className="font-semibold">
               {T.Limits}
@@ -100,7 +102,7 @@ export function Spend({ env }: ScreenProps) {
               {T.Halted(l.halt_at_pct ? l.halt_at_pct.toFixed(0) : "", l.halt_since ?? "", l.halt_until || T.WeeklyReset)}
             </p>
           )}
-          {l.override && <p className="rounded border p-2">{T.Override(l.override_pct ?? 0, l.override_until ?? "")}</p>}
+          {l.override && <p className={cn(PANEL, "p-2")}>{T.Override(l.override_pct ?? 0, l.override_until ?? "")}</p>}
           {!l.has_reading ? (
             <Note>
               {T.NoReading}
@@ -116,7 +118,7 @@ export function Spend({ env }: ScreenProps) {
           </div>
           <Note>
             {T.HaltLine}
-            <StatusBadge tone={l.halted ? Tone.Bad : Tone.Ok}>{l.halted ? T.Fired : T.NotFired}</StatusBadge>
+            <StateBadge tone={l.halted ? Tone.Bad : Tone.Ok}>{l.halted ? T.Fired : T.NotFired}</StateBadge>
             {T.HaltAt(l.halt_pct, l.override)}
             {T.Today(x.today_cost, pf)}
             {l.has_day_cap ? T.Cap(usd(l.day_cap_usd), l.top_project ?? "") : T.NoCap}
@@ -131,7 +133,7 @@ export function Spend({ env }: ScreenProps) {
         </section>
       )}
       {w && (
-        <section aria-labelledby="sp-waste" className="space-y-2 rounded-md border p-4">
+        <section aria-labelledby="sp-waste" className={cn(PANEL, "space-y-2 p-3")}>
           <div className="flex items-baseline gap-2">
             <h2 id="sp-waste" className="font-semibold">
               {T.Waste}
@@ -178,7 +180,7 @@ export function Spend({ env }: ScreenProps) {
           )}
         </section>
       )}
-      <section aria-labelledby="sp-estimates" className="space-y-2 rounded-md border p-4">
+      <section aria-labelledby="sp-estimates" className={cn(PANEL, "space-y-2 p-3")}>
         <h2 id="sp-estimates" className="font-semibold">
           {T.Short}
         </h2>
@@ -212,7 +214,7 @@ export function Spend({ env }: ScreenProps) {
                           {zip(t.top_sessions ?? [], tops, T.Short).map(({ a: ss, b: v }, i) => (
                             <span key={ss.session}>
                               {i > 0 && "; "}
-                              {v.task_href ? <a href={v.task_href}>{ss.task}</a> : ss.task} {ss.role}{" "}
+                              <IdChip id={ss.task} href={v.task_href || undefined} /> {ss.role}{" "}
                               {v.session_href ? (
                                 <a href={v.session_href}>
                                   {T.InspectSession} <code>{ss.session}</code>
@@ -247,7 +249,7 @@ export function Spend({ env }: ScreenProps) {
         </Card>
       ) : (
         <>
-          <section id="sp-totals" aria-labelledby="sp-totals-h" className="space-y-2 rounded-md border p-4">
+          <section id="sp-totals" aria-labelledby="sp-totals-h" className={cn(PANEL, "space-y-2 p-3")}>
             <div className="flex items-baseline gap-2">
               <h2 id="sp-totals-h" className="font-semibold">
                 {T.Totals}
@@ -337,7 +339,7 @@ export function Spend({ env }: ScreenProps) {
               </Note>
             )}
           </Card>
-          <section id="sp-groups" aria-labelledby="sp-groups-h" className="space-y-2 rounded-md border p-4">
+          <section id="sp-groups" aria-labelledby="sp-groups-h" className={cn(PANEL, "space-y-2 p-3")}>
             <h2 id="sp-groups-h" className="font-semibold">
               {T.GroupsTitle(x.group_label)}
             </h2>
@@ -345,7 +347,7 @@ export function Spend({ env }: ScreenProps) {
               <span id="spend-by">{T.GroupBy}</span>
               <span role="group" aria-labelledby="spend-by" className="flex gap-1">
                 {x.groups.map((g) => (
-                  <a key={g.by} href={g.href} aria-current={g.current ? "true" : undefined} className={cn("rounded-full border px-3 py-1", g.current && "bg-primary text-primary-foreground")}>
+                  <a key={g.by} href={g.href} aria-current={g.current ? "true" : undefined} className={cn(Ctl.Pill, g.current && Ctl.PillOn)}>
                     {g.label}
                   </a>
                 ))}

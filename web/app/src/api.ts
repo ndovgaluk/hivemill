@@ -1,4 +1,4 @@
-import { JSON_TYPE, PAGE_API, SETTINGS_PREFIX } from "./constants.ts";
+import { JSON_TYPE, PAGE_API, SETTINGS_PREFIX, type RoleName } from "./constants.ts";
 
 export interface NavItem {
   Label: string;
@@ -117,10 +117,30 @@ export interface NavListGroup {
   stopped?: NavListItem[] | null;
 }
 
+/** nav.alerts: the open owner alerts, counted (go/internal/hm/fork_alerts_view.go). */
+export interface NavAlerts {
+  open: number;
+  worst: string;
+}
+
 /** nav.lists: the fork's sidebar goals and tasks (absent on the hub). */
 export interface NavLists {
   goals: NavListGroup;
   tasks: NavListGroup;
+}
+
+/** One item of a sidebar group (go/internal/hm/fork_nav_groups.go forkNavLink). */
+export interface NavGroupLink {
+  key: string;
+  label: string;
+  href: string;
+  current?: boolean;
+}
+
+/** nav.groups: Work, Insights and System, as main's sidebar (absent on the all-factories scope). */
+export interface NavGroup {
+  name: string;
+  items: NavGroupLink[];
 }
 
 export interface Envelope {
@@ -132,10 +152,14 @@ export interface Envelope {
   now: string;
   tz_offset_min: number;
   signed: boolean;
+  /** HM-168: console_sign_in is off, so there is nothing to sign in to (fork_page_json.go). */
+  open?: boolean;
   csrf?: string;
+  /** HM-179: the signed-in user when users are on. */
+  user?: { name: string; role: RoleName; remembered: boolean };
   page: Record<string, unknown>;
   derived: { shell?: ShellDerived; filters?: FiltersDerived } & Record<string, unknown>;
-  nav: { primary: NavItem[] | null; section: NavItem[] | null; rail: Rail | null; lists?: NavLists };
+  nav: { primary: NavItem[] | null; section: NavItem[] | null; rail: Rail | null; lists?: NavLists; alerts?: NavAlerts; groups?: NavGroup[]; width?: number; theme?: string };
 }
 
 export const FetchError = { Network: "network", NotJson: "not-json", Status: "status" } as const;

@@ -38,3 +38,17 @@ export const APP_NAME = "hivemill obs";
 
 /** The overview screens read their page again this often while the tab is visible and nobody is typing. */
 export const REFRESH_MS = 30_000;
+
+/** HM-182: the console's sign-in with users (docs/fork-console-api.md, HM-179). */
+export const LOGIN_PATH = "/login";
+export const NEXT_QUERY = "next";
+export const LOGOUT_PATH = "/settings/logout";
+export const REMEMBER_ON = "on";
+export const LoginField = { Username: "username", Password: "password", Next: "next", Remember: "remember" } as const;
+export const Role = { Admin: "admin", Super: "super_admin" } as const;
+export type RoleName = (typeof Role)[keyof typeof Role];
+
+/** The login page's address that comes back to next after sign-in. */
+export function loginHref(next: string): string {
+  return `${LOGIN_PATH}?${NEXT_QUERY}=${encodeURIComponent(next)}`;
+}

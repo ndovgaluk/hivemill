@@ -64,6 +64,8 @@ describe("the shell's refetch", () => {
     fold.open = true;
     const link = screen.getByRole("link", { name: BoardText.ShowAll });
     link.focus();
+    // React sets the interval in an effect after the commit findByText saw; vi.waitFor polls on real timers, so it adds none
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
     act(() => vi.advanceTimersByTime(REFRESH_MS));
     await waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
     expect(fetchImpl.mock.calls.map((c) => (c as unknown[])[0])).toEqual([PAGE_API + "/board?refresh=1", PAGE_API + "/board"]);

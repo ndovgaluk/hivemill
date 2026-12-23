@@ -112,6 +112,8 @@ export interface Investigation {
 
 export interface DecisionRow {
   ask: number;
+  Run: string;
+  HoldAsk: number;
   Status: string;
   T3: boolean;
   Text: string;

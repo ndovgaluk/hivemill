@@ -10,6 +10,7 @@ export const TaskText = {
   OpenPR: (n: string) => `Open PR ${n}`,
   Project: "project",
   Goal: "goal",
+  Team: (roles: string) => `team ${roles}`,
   Machine: (m: string) => `machine ${m}`,
   Harness: (h: string) => `harness ${h}`,
   ForeignHistory: (origin: string) => `This task is from the log of ${origin}. Its title and the texts of its prompts stay on that machine.`,
@@ -72,8 +73,7 @@ export const TaskText = {
   // decisions
   Decide: "Decide & verify",
   ReturnInbox: "Return to inbox",
-  SignIn: "Sign in on this factory to answer or approve: run hivemill console login on its machine and open its link. These decisions are read-only until then.",
-  WritesLater: "Answering and approving from this console arrive with the writes task; use the classic page until then.",
+  SignIn: "These decisions are read-only until you sign in.",
   Question: (n: number) => `Question #${n}`,
   T3: "T3 hard limit",
   ApplyHead: (head: string, round: number) => `Approval applies to judged head ${head}, round ${round}. The runner rechecks the PR before merging.`,

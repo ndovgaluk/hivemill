@@ -4,6 +4,19 @@
 
 /* Base component patterns */
 @layer components {
+  /* HM-155 scope 20: one panel style for every bordered box of the screens (components/panel.ts PANEL); a panel
+     inside a panel is an inset on the muted surface */
+  .fork-panel {
+    background-color: var(--panel-bg);
+    color: var(--card-foreground);
+    border-radius: 10px;
+    box-shadow: var(--panel-shadow);
+  }
+  .fork-panel .fork-panel {
+    background-color: var(--panel-inset);
+    box-shadow: none;
+  }
+
   /* Core Layout Classes */
   .interactive-card {
     @apply flex items-center gap-3 p-4 rounded-lg hover:bg-[var(--muted)] transition-colors cursor-pointer;
@@ -200,5 +213,34 @@
 
   .page-title {
     @apply text-2xl font-bold text-[var(--foreground)];
+  }
+
+  /* HM-160: Orca's thin scrollbar (orca src/shared/styles/scrollbar-sleek.css), for its Taskosaur panel */
+  .scrollbar-sleek {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground, #737373) 34%, transparent) transparent;
+  }
+  .scrollbar-sleek::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  .scrollbar-sleek::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-sleek::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted-foreground, #737373) 28%, transparent);
+    border: 3px solid transparent;
+    border-radius: 0;
+    background-clip: padding-box;
+    min-height: 28px;
+  }
+  .scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--muted-foreground, #737373) 48%, transparent);
+  }
+  .scrollbar-sleek::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--foreground, #171717) 36%, transparent);
+  }
+  .scrollbar-sleek:hover {
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground, #737373) 48%, transparent) transparent;
   }
 }

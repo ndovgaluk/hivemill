@@ -9,7 +9,46 @@
 @source not "../../dev";
 @import "tw-animate-css";
 
+/* main's fonts, served by the console (HM-161, HM-155 scope 19) */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/assets/obs/fonts/inter-latin-var.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/obs/fonts/jetbrains-mono-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/obs/fonts/jetbrains-mono-latin-500.woff2") format("woff2"); }
+
 @custom-variant dark (&:where(.dark, .dark *, .gray, .gray *));
+/* HM-156: a disabled control never shows a hover state (the kit lets it take the pointer for its not-allowed cursor) */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @slot;
+    }
+  }
+}
+
+/* Tailwind v4 draws a bare `border` in currentColor: outlines take the theme's faint border colour instead (HM-155) */
+@layer base {
+  *, ::before, ::after, ::backdrop {
+    border-color: var(--border);
+  }
+  /* HM-155: every section heading of a screen, one style (18/24, 600); the page title is TopBar's h1 (24/32). A
+     utility class on a heading still wins (the sidebar's group headings keep 15 px). */
+  main h2 {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  /* HM-170: every link looks like a link: the link colour at rest, another colour and the underline on hover or
+     keyboard focus. A class that sets its own colour or decoration (nav rows, pills, chips: Ctl.NotLink) wins. */
+  a[href] {
+    color: var(--link);
+    text-decoration-line: none;
+    text-underline-offset: 2px;
+  }
+  a[href]:hover,
+  a[href]:focus-visible {
+    color: var(--link-hover);
+    text-decoration-line: underline;
+  }
+}
 
 @theme inline {
   --color-accent: var(--accent);
@@ -76,6 +115,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-heading: var(--sidebar-heading);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -95,6 +135,12 @@
   --color-status-suspended-border: var(--status-suspended-border);
   --color-status-suspended-text: var(--status-suspended-text);
   --color-task-color-base: var(--task-color-base);
+  /* HM-160: Orca's tokens for its Taskosaur panel, under Orca's names and values (orca main.css) */
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: calc(1 / 0.6875);
+  --shadow-floating: 0 10px 24px rgb(0 0 0 / 0.18);
 }
 
 @import "./common/theme.css";
@@ -115,3 +161,10 @@
 @import "./common/utilities.css";
 @import "./common/animations.css";
 
+
+/* HM-156: one focus outline for every field, 2 px in the theme's ring colour (a mid gray in gray and dark, never white).
+   Outside the layers on purpose, so a field's outline-none utility does not drop it. */
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}

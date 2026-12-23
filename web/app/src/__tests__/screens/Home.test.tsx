@@ -32,7 +32,7 @@ describe("Home screen", () => {
     expect(within(head).getByText(T.HeadCounts.Held).nextElementSibling?.textContent).toBe("1");
   });
 
-  it("inbox rows show the question, the held reason and their links; options draw disabled when signed in", () => {
+  it("inbox rows show the question, the held reason and their links; signed in, an option is an enabled answer button", () => {
     const env = Fixture.home();
     const h = home(env);
     h.Signed = true;
@@ -45,7 +45,7 @@ describe("Home screen", () => {
     expect(within(inbox).getByText("Ship with the old…")).toBeTruthy();
     expect(within(inbox).getByText(T.FullQuestion)).toBeTruthy();
     expect(within(inbox).getByText(T.HeldWhy("tier T3 is above T2; the owner merges"))).toBeTruthy();
-    expect((within(inbox).getByRole("button", { name: T.AnswerOption("yes") }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(inbox).getByRole("button", { name: T.AnswerOption("yes") }) as HTMLButtonElement).disabled).toBe(false);
     expect(within(inbox).getAllByRole("link", { name: T.Prompts })[0]!.getAttribute("href")).toBe("/task?k=box-a%2FT-4&view=history#steps");
     expect(within(inbox).getByRole("link", { name: T.OpenPR("#7") }).getAttribute("href")).toBe("https://github.com/zz-test/www/pull/7");
   });

@@ -1,0 +1,1006 @@
+{
+  "scope": "task",
+  "id": "box-a/T-90",
+  "goal_id": "G-90",
+  "title": "",
+  "status": "open",
+  "start": "2026-01-02T11:00:00Z",
+  "now": "2026-01-02T12:00:00Z",
+  "elapsed_s": 3600,
+  "show_text": true,
+  "totals": {
+    "agent_s": 3540,
+    "tokens": null,
+    "cost": null,
+    "cost_as_of": "2026-10-25",
+    "cost_note": "unknown for: s-build, s-review",
+    "unattributed_cost": 0,
+    "overhead_cost": null,
+    "rejections": 0,
+    "messages": 0
+  },
+  "nodes": [
+    {
+      "id": "boss",
+      "label": "Boss",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "engine",
+      "label": "Engine",
+      "state": "live",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": "run building",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "builder",
+      "label": "Builder",
+      "state": "live",
+      "work_s": 3540,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "unknown for: s-build",
+      "current_s": null,
+      "note": null,
+      "links": [
+        {
+          "label": "s-build",
+          "url": "/session?s=s-build"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-build",
+          "status": "running",
+          "work_s": 3540,
+          "cost": null,
+          "task_id": "T-90",
+          "session_id": "s-build",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "child_review",
+      "label": "Reviewer",
+      "state": "fail",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": "1 of 2 reviewed, 3 fix rounds",
+      "links": [
+        {
+          "label": "s-review",
+          "url": "/session?s=s-review"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-review",
+          "status": "ended",
+          "work_s": 600,
+          "cost": null,
+          "task_id": "T-90",
+          "session_id": "s-review",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "pr",
+      "label": "Pull request",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "token usage not loaded",
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": "checks and review",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "ci",
+      "label": "CI",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "judge",
+      "label": "Judge",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "main",
+      "label": "Merged",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "wait",
+      "label": "Waiting",
+      "state": "idle",
+      "work_s": 0,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "id": "be",
+      "from": "boss",
+      "to": [
+        "engine"
+      ],
+      "label": "start",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "eb",
+      "from": "engine",
+      "to": [
+        "builder"
+      ],
+      "label": "kickoff",
+      "wait_s": 60,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 1,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-90",
+          "wait_s": 60,
+          "start_s": 0,
+          "end_s": 60,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "br",
+      "from": "builder",
+      "to": [
+        "child_review"
+      ],
+      "label": "in review",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "rb",
+      "from": "child_review",
+      "to": [
+        "builder"
+      ],
+      "label": "changes",
+      "wait_s": null,
+      "severity": "",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "pg",
+      "from": "pr",
+      "to": [
+        "gate"
+      ],
+      "label": "to gate",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gb",
+      "from": "gate",
+      "to": [
+        "builder"
+      ],
+      "label": "blocked",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gc",
+      "from": "gate",
+      "to": [
+        "ci"
+      ],
+      "label": "to CI",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "cr",
+      "from": "ci",
+      "to": [
+        "builder"
+      ],
+      "label": "red",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "cj",
+      "from": "ci",
+      "to": [
+        "judge"
+      ],
+      "label": "to judge",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jr",
+      "from": "judge",
+      "to": [
+        "builder"
+      ],
+      "label": "reject",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jm",
+      "from": "judge",
+      "to": [
+        "main"
+      ],
+      "label": "merge",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "md",
+      "from": "main",
+      "to": [
+        "done"
+      ],
+      "label": "close",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "rf",
+      "from": "child_review",
+      "to": [
+        "pr"
+      ],
+      "label": "all reviewed",
+      "wait_s": null,
+      "severity": "",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    }
+  ],
+  "lanes": [
+    {
+      "id": "boss",
+      "node": "boss",
+      "label": "Boss",
+      "rows": []
+    },
+    {
+      "id": "engine",
+      "node": "engine",
+      "label": "Engine",
+      "rows": []
+    },
+    {
+      "id": "builder",
+      "node": "builder",
+      "label": "Builder",
+      "rows": [
+        {
+          "name": "s-build",
+          "task_id": "T-90",
+          "spans": [
+            {
+              "start_s": 0,
+              "end_s": 3600,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child_review",
+      "node": "child_review",
+      "label": "Reviewer (child)",
+      "rows": [
+        {
+          "name": "s-review",
+          "task_id": "T-90",
+          "spans": [
+            {
+              "start_s": 1200,
+              "end_s": 1800,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "node": "gate",
+      "label": "Gate",
+      "rows": []
+    },
+    {
+      "id": "ci",
+      "node": "ci",
+      "label": "CI",
+      "rows": []
+    },
+    {
+      "id": "judge",
+      "node": "judge",
+      "label": "Judge",
+      "rows": []
+    },
+    {
+      "id": "wait",
+      "node": "wait",
+      "label": "Waiting",
+      "rows": []
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "key": "E1",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 0,
+      "ts": "2026-01-02T11:00:00Z",
+      "lane": "engine",
+      "row": null,
+      "edge": "eb",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "engine",
+      "to_node": "builder",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E2",
+      "key": "E2",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 60,
+      "ts": "2026-01-02T11:01:00Z",
+      "lane": "builder",
+      "row": "s-build",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "builder",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-build",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E3",
+      "key": "E3",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 1200,
+      "ts": "2026-01-02T11:20:00Z",
+      "lane": "child_review",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "story-review",
+      "to": null,
+      "from_node": "child_review",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "story-review session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E4",
+      "key": "E4",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-90",
+      "goal_id": "G-90",
+      "t_s": 1800,
+      "ts": "2026-01-02T11:30:00Z",
+      "lane": "child_review",
+      "row": null,
+      "edge": null,
+      "dir": null,
+      "from": "story-review",
+      "to": null,
+      "from_node": "child_review",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "story-review session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    }
+  ],
+  "findings": [],
+  "phases": [
+    {
+      "id": "p1",
+      "title": "Dispatch",
+      "summary": "runner: 1 status update.",
+      "event_ids": [
+        "E1"
+      ],
+      "span_refs": [
+        {
+          "lane": "builder",
+          "row": "s-build",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Coding attempt 1",
+      "summary": "task and story-review: 3 status updates.",
+      "event_ids": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "span_refs": []
+    }
+  ],
+  "workflow": {
+    "kind": "simple",
+    "origin": "chosen",
+    "ci": "github",
+    "ci_text": "pull request, gate, CI, judge",
+    "state": "building",
+    "story": "HM-1",
+    "note": null
+  },
+  "children": [
+    {
+      "key": "HM-2",
+      "story": "HM-1",
+      "state": "reviewed",
+      "rounds": 1
+    },
+    {
+      "key": "HM-3",
+      "story": "HM-1",
+      "state": "fixing",
+      "rounds": 2
+    }
+  ],
+  "layout": {
+    "canvas": {
+      "w": 1824,
+      "h": 484
+    },
+    "boxes": {
+      "boss": {
+        "x": 10,
+        "y": 16
+      },
+      "builder": {
+        "x": 218,
+        "y": 216
+      },
+      "child_review": {
+        "x": 426,
+        "y": 216
+      },
+      "ci": {
+        "x": 1050,
+        "y": 216
+      },
+      "done": {
+        "x": 1674,
+        "y": 216
+      },
+      "engine": {
+        "x": 218,
+        "y": 16
+      },
+      "gate": {
+        "x": 842,
+        "y": 216
+      },
+      "judge": {
+        "x": 1258,
+        "y": 216
+      },
+      "main": {
+        "x": 1466,
+        "y": 216
+      },
+      "pr": {
+        "x": 634,
+        "y": 216
+      },
+      "wait": {
+        "x": 426,
+        "y": 16
+      }
+    },
+    "frames": {},
+    "edges": {
+      "be": {
+        "points": [
+          [
+            150,
+            48
+          ],
+          [
+            218,
+            48
+          ]
+        ],
+        "label": [
+          191.55,
+          5
+        ]
+      },
+      "br": {
+        "points": [
+          [
+            358,
+            248
+          ],
+          [
+            426,
+            248
+          ]
+        ],
+        "label": [
+          406.85,
+          205
+        ]
+      },
+      "cj": {
+        "points": [
+          [
+            1190,
+            248
+          ],
+          [
+            1258,
+            248
+          ]
+        ],
+        "label": [
+          1235.2,
+          205
+        ]
+      },
+      "cr": {
+        "points": [
+          [
+            1160,
+            280
+          ],
+          [
+            1160,
+            426
+          ],
+          [
+            176,
+            426
+          ],
+          [
+            176,
+            232
+          ],
+          [
+            218,
+            232
+          ]
+        ],
+        "label": [
+          668,
+          426
+        ]
+      },
+      "eb": {
+        "points": [
+          [
+            328,
+            80
+          ],
+          [
+            328,
+            216
+          ]
+        ],
+        "label": [
+          366.55,
+          181
+        ]
+      },
+      "gb": {
+        "points": [
+          [
+            952,
+            280
+          ],
+          [
+            952,
+            398
+          ],
+          [
+            190,
+            398
+          ],
+          [
+            190,
+            248
+          ],
+          [
+            218,
+            248
+          ]
+        ],
+        "label": [
+          571,
+          398
+        ]
+      },
+      "gc": {
+        "points": [
+          [
+            982,
+            248
+          ],
+          [
+            1050,
+            248
+          ]
+        ],
+        "label": [
+          1023.55,
+          205
+        ]
+      },
+      "jm": {
+        "points": [
+          [
+            1398,
+            248
+          ],
+          [
+            1466,
+            248
+          ]
+        ],
+        "label": [
+          1439.55,
+          205
+        ]
+      },
+      "jr": {
+        "points": [
+          [
+            1368,
+            280
+          ],
+          [
+            1368,
+            454
+          ],
+          [
+            162,
+            454
+          ],
+          [
+            162,
+            216
+          ],
+          [
+            218,
+            216
+          ]
+        ],
+        "label": [
+          765,
+          454
+        ]
+      },
+      "md": {
+        "points": [
+          [
+            1606,
+            248
+          ],
+          [
+            1674,
+            248
+          ]
+        ],
+        "label": [
+          1647.55,
+          205
+        ]
+      },
+      "pg": {
+        "points": [
+          [
+            774,
+            248
+          ],
+          [
+            842,
+            248
+          ]
+        ],
+        "label": [
+          815.55,
+          205
+        ]
+      },
+      "rb": {
+        "points": [
+          [
+            536,
+            280
+          ],
+          [
+            536,
+            370
+          ],
+          [
+            204,
+            370
+          ],
+          [
+            204,
+            264
+          ],
+          [
+            218,
+            264
+          ]
+        ],
+        "label": [
+          370,
+          370
+        ]
+      },
+      "rf": {
+        "points": [
+          [
+            566,
+            248
+          ],
+          [
+            634,
+            248
+          ]
+        ],
+        "label": [
+          625.8,
+          205
+        ]
+      }
+    }
+  }
+}

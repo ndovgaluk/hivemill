@@ -4,9 +4,10 @@ export type ThemeName = (typeof Theme)[keyof typeof Theme];
 
 export const THEMES: readonly ThemeName[] = Object.values(Theme);
 export const THEME_STORAGE_KEY = "hivemill-fork-theme";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
+/** Without a setting or a stored choice (the all-factories scope, the first paint): gray, the fork_theme default. */
+export const DEFAULT_THEME: ThemeName = Theme.Gray;
 
-function isTheme(value: string | null): value is ThemeName {
+export function isTheme(value: string | null): value is ThemeName {
   return value !== null && (THEMES as readonly string[]).includes(value);
 }
 
@@ -14,15 +15,15 @@ function stored(): string | null {
   try {
     return localStorage.getItem(THEME_STORAGE_KEY);
   } catch {
-    return null; // storage refused (private mode, policy): fall back to the system
+    return null; // storage refused (private mode, policy): fall back to the default
   }
 }
 
-/** The stored theme, else the operating system's preference. */
+/** The stored theme, else the default. The page's fork_theme setting then wins (AppShell). */
 export function getTheme(): ThemeName {
   const saved = stored();
   if (isTheme(saved)) return saved;
-  return typeof matchMedia === "function" && matchMedia(DARK_QUERY).matches ? Theme.Dark : Theme.Light;
+  return DEFAULT_THEME;
 }
 
 /** Puts exactly this theme's class on the root element, without storing it (page start). */

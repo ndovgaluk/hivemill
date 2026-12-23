@@ -1,0 +1,1055 @@
+{
+  "scope": "task",
+  "id": "box-a/T-2",
+  "goal_id": "G-1",
+  "title": "",
+  "status": "open",
+  "start": "2026-01-02T10:20:00Z",
+  "now": "2026-01-02T12:00:00Z",
+  "elapsed_s": 6000,
+  "show_text": true,
+  "totals": {
+    "agent_s": 5940,
+    "tokens": {
+      "input": 60,
+      "output": 10,
+      "cache_read": 0,
+      "cache_write": 0
+    },
+    "cost": 0.00022,
+    "cost_as_of": "2026-10-25",
+    "cost_note": null,
+    "unattributed_cost": 0,
+    "overhead_cost": null,
+    "rejections": 2,
+    "messages": 1
+  },
+  "nodes": [
+    {
+      "id": "boss",
+      "label": "Boss",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "planner",
+      "label": "Planner",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "held",
+      "label": "Held",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "wait",
+      "label": "Waiting",
+      "state": "idle",
+      "work_s": 0,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "session",
+      "label": "Session",
+      "state": "live",
+      "work_s": 5940,
+      "tokens": {
+        "input": 60,
+        "output": 10,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00022,
+      "cost_note": null,
+      "current_s": null,
+      "note": "build",
+      "links": [
+        {
+          "label": "s-2",
+          "url": "/session?s=s-2"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-2",
+          "status": "running",
+          "work_s": 5940,
+          "cost": 0.00022,
+          "task_id": "T-2",
+          "session_id": "s-2",
+          "after_last_event": {
+            "tokens": {
+              "input": 0,
+              "output": 0,
+              "cache_read": 0,
+              "cache_write": 0
+            },
+            "cost": 0
+          }
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": "checks and review",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "ci",
+      "label": "CI",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "judge",
+      "label": "Judge",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "main",
+      "label": "Merged",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [
+        {
+          "label": "PR",
+          "url": "https://github.com/example/demo/pull/11"
+        }
+      ],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "state": "pending",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "id": "ps",
+      "from": "planner",
+      "to": [
+        "session"
+      ],
+      "label": "dispatch",
+      "wait_s": 60,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 2,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-2",
+          "wait_s": 60,
+          "start_s": 0,
+          "end_s": 60,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "sg",
+      "from": "session",
+      "to": [
+        "gate"
+      ],
+      "label": "to gate",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gb",
+      "from": "gate",
+      "to": [
+        "session"
+      ],
+      "label": "blocked",
+      "wait_s": null,
+      "severity": "bad",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 2
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gc",
+      "from": "gate",
+      "to": [
+        "ci"
+      ],
+      "label": "to CI",
+      "wait_s": 3600,
+      "severity": "bad",
+      "pending": true,
+      "counts": {
+        "forward": 1,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-2",
+          "wait_s": 3600,
+          "start_s": 2400,
+          "end_s": 6000,
+          "open": true,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "cr",
+      "from": "ci",
+      "to": [
+        "session"
+      ],
+      "label": "red",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "cj",
+      "from": "ci",
+      "to": [
+        "judge"
+      ],
+      "label": "to judge",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jr",
+      "from": "judge",
+      "to": [
+        "session"
+      ],
+      "label": "reject",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jm",
+      "from": "judge",
+      "to": [
+        "main"
+      ],
+      "label": "merge",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "md",
+      "from": "main",
+      "to": [
+        "done"
+      ],
+      "label": "close",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": true,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "ch",
+      "from": "ci",
+      "to": [
+        "held"
+      ],
+      "label": "held",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    }
+  ],
+  "lanes": [
+    {
+      "id": "boss",
+      "node": "boss",
+      "label": "Boss",
+      "rows": []
+    },
+    {
+      "id": "planner",
+      "node": "planner",
+      "label": "Planner",
+      "rows": []
+    },
+    {
+      "id": "session",
+      "node": "session",
+      "label": "Session",
+      "rows": [
+        {
+          "name": "s-2",
+          "task_id": "T-2",
+          "spans": [
+            {
+              "start_s": 0,
+              "end_s": 1200,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 1200,
+              "end_s": 1800,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 1800,
+              "end_s": 2400,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "node": "gate",
+      "label": "Gate",
+      "rows": []
+    },
+    {
+      "id": "ci",
+      "node": "ci",
+      "label": "CI",
+      "rows": [
+        {
+          "name": "CI",
+          "task_id": "T-2",
+          "spans": [
+            {
+              "start_s": 2400,
+              "end_s": 6000,
+              "kind": "wait",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "node": "judge",
+      "label": "Judge",
+      "rows": []
+    },
+    {
+      "id": "wait",
+      "node": "wait",
+      "label": "Waiting",
+      "rows": []
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "key": "E1",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 0,
+      "ts": "2026-01-02T10:20:00Z",
+      "lane": "planner",
+      "row": null,
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E2",
+      "key": "E2",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 60,
+      "ts": "2026-01-02T10:21:00Z",
+      "lane": "session",
+      "row": "s-2",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E3",
+      "key": "E3",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 60,
+      "ts": "2026-01-02T10:21:00Z",
+      "lane": "planner",
+      "row": "s-2",
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "task",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "msg",
+      "severity": "ok",
+      "title": "prompt sent: first prompts/T-2/001-first.txt",
+      "is_instruction": true,
+      "body_html": "\u003cpre\u003eMake the queue drain in order.\u003c/pre\u003e",
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E4",
+      "key": "E4",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 1200,
+      "ts": "2026-01-02T10:40:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 60,
+        "output": 10,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00022,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": null,
+        "task_id": "T-2",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 1,
+        "rounds": 2,
+        "rework_start_s": null,
+        "resolved_by": "E6"
+      },
+      "detail": null
+    },
+    {
+      "id": "E5",
+      "key": "E5",
+      "ref": {
+        "table": "events",
+        "rowid": 5
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 1800,
+      "ts": "2026-01-02T10:50:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": null,
+        "task_id": "T-2",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 2,
+        "rounds": 2,
+        "rework_start_s": null,
+        "resolved_by": "E6"
+      },
+      "detail": null
+    },
+    {
+      "id": "E6",
+      "key": "E6",
+      "ref": {
+        "table": "events",
+        "rowid": 6
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 2400,
+      "ts": "2026-01-02T11:00:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gc",
+      "dir": 1,
+      "from": "task",
+      "to": "ci",
+      "from_node": "gate",
+      "to_node": "ci",
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "gate passed",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "rejections",
+      "severity": "warn",
+      "title": "Rejections",
+      "text": "2 rejections by Gate, all resolved",
+      "target": {
+        "kind": "edge",
+        "id": "gb"
+      },
+      "node": "gate"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "title": "Dispatch",
+      "summary": "runner: 1 status update.",
+      "event_ids": [
+        "E1"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Coding attempt 1",
+      "summary": "task and runner: 1 message, 1 status update.",
+      "event_ids": [
+        "E2",
+        "E3"
+      ],
+      "span_refs": []
+    },
+    {
+      "id": "p3",
+      "title": "Coding attempt 2",
+      "summary": "task: 1 verdict (1 rejected).",
+      "event_ids": [
+        "E4"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Coding attempt 3",
+      "summary": "task: 1 verdict (1 rejected).",
+      "event_ids": [
+        "E5"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 2
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Review and QA attempt 1",
+      "summary": "task: 1 verdict.",
+      "event_ids": [
+        "E6"
+      ],
+      "span_refs": [
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 0
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "kind": "runner",
+    "origin": null,
+    "ci": null,
+    "ci_text": null,
+    "state": "ci",
+    "story": null,
+    "note": null
+  },
+  "children": [],
+  "layout": {
+    "canvas": {
+      "w": 1408,
+      "h": 416
+    },
+    "boxes": {
+      "boss": {
+        "x": 10,
+        "y": 16
+      },
+      "ci": {
+        "x": 634,
+        "y": 176
+      },
+      "done": {
+        "x": 1258,
+        "y": 176
+      },
+      "gate": {
+        "x": 426,
+        "y": 176
+      },
+      "held": {
+        "x": 634,
+        "y": 16
+      },
+      "judge": {
+        "x": 842,
+        "y": 176
+      },
+      "main": {
+        "x": 1050,
+        "y": 176
+      },
+      "planner": {
+        "x": 218,
+        "y": 16
+      },
+      "session": {
+        "x": 218,
+        "y": 176
+      },
+      "wait": {
+        "x": 842,
+        "y": 16
+      }
+    },
+    "frames": {},
+    "edges": {
+      "ch": {
+        "points": [
+          [
+            744,
+            176
+          ],
+          [
+            744,
+            80
+          ]
+        ],
+        "label": [
+          782.55,
+          128
+        ]
+      },
+      "cj": {
+        "points": [
+          [
+            774,
+            208
+          ],
+          [
+            842,
+            208
+          ]
+        ],
+        "label": [
+          819.2,
+          165
+        ]
+      },
+      "cr": {
+        "points": [
+          [
+            744,
+            240
+          ],
+          [
+            744,
+            358
+          ],
+          [
+            190,
+            358
+          ],
+          [
+            190,
+            208
+          ],
+          [
+            218,
+            208
+          ]
+        ],
+        "label": [
+          467,
+          358
+        ]
+      },
+      "gb": {
+        "points": [
+          [
+            536,
+            240
+          ],
+          [
+            536,
+            330
+          ],
+          [
+            204,
+            330
+          ],
+          [
+            204,
+            224
+          ],
+          [
+            218,
+            224
+          ]
+        ],
+        "label": [
+          370,
+          330
+        ]
+      },
+      "gc": {
+        "points": [
+          [
+            566,
+            208
+          ],
+          [
+            634,
+            208
+          ]
+        ],
+        "label": [
+          607.55,
+          165
+        ]
+      },
+      "jm": {
+        "points": [
+          [
+            982,
+            208
+          ],
+          [
+            1050,
+            208
+          ]
+        ],
+        "label": [
+          1023.55,
+          165
+        ]
+      },
+      "jr": {
+        "points": [
+          [
+            952,
+            240
+          ],
+          [
+            952,
+            386
+          ],
+          [
+            176,
+            386
+          ],
+          [
+            176,
+            192
+          ],
+          [
+            218,
+            192
+          ]
+        ],
+        "label": [
+          564,
+          386
+        ]
+      },
+      "md": {
+        "points": [
+          [
+            1190,
+            208
+          ],
+          [
+            1258,
+            208
+          ]
+        ],
+        "label": [
+          1231.55,
+          165
+        ]
+      },
+      "ps": {
+        "points": [
+          [
+            328,
+            80
+          ],
+          [
+            328,
+            176
+          ]
+        ],
+        "label": [
+          370.2,
+          128
+        ]
+      },
+      "sg": {
+        "points": [
+          [
+            358,
+            208
+          ],
+          [
+            426,
+            208
+          ]
+        ],
+        "label": [
+          399.55,
+          165
+        ]
+      }
+    }
+  }
+}

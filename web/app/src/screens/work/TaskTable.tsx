@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DataTable, type Column, type SortDirName } from "../../components/DataTable.tsx";
-import { StatusBadge } from "../../components/pieces.tsx";
+import { IdChip, StateBadge } from "../../components/pieces.tsx";
 import { Tone } from "../../components/text.ts";
 import { ago, dur, when } from "../../lib/format.ts";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export function Ago({ ts, clock }: { ts?: string; clock: Clock }) {
 /** The cells after State, in upstream's column order (obs_tasks.go taskTableCols); the server's heads give labels and sort links. */
 function cells(t: TasksTable, clock: Clock): ((row: Row) => ReactNode)[] {
   return [
-    ({ r, x }) => (x.href ? <a href={t.Investigate ? x.investigate_href : x.href}>{r.task}</a> : <code>{r.task}</code>),
+    ({ r, x }) => <IdChip id={r.task} href={x.href ? (t.Investigate ? x.investigate_href : x.href) : undefined} />,
     ({ r, x }) => (
       <>
         {r.title || <Muted>{r.key ? WorkText.NoTitleHere : WorkText.NoTitle}</Muted>}
@@ -56,7 +56,7 @@ function cells(t: TasksTable, clock: Clock): ((row: Row) => ReactNode)[] {
         </span>
       </>
     ),
-    ({ r, x }) => (r.goal ? <a href={x.goal_href}>{r.goal}</a> : <Muted>{WorkText.None}</Muted>),
+    ({ r, x }) => (r.goal ? <IdChip id={r.goal} href={x.goal_href} /> : <Muted>{WorkText.None}</Muted>),
     ({ r }) => r.project || WorkText.None,
     ({ r }) => r.machine || <Muted>{WorkText.NotPlaced}</Muted>,
     ({ r, x }) =>
@@ -77,7 +77,7 @@ function cells(t: TasksTable, clock: Clock): ((row: Row) => ReactNode)[] {
 export function TaskTable({ t, d, clock }: { t: TasksTable; d: TableDerived; clock: Clock }) {
   const fill = cells(t, clock);
   const columns: Column<Row>[] = [
-    { key: WorkText.State, label: WorkText.State, cell: ({ x }) => <StatusBadge tone={x.tone}>{x.state_label}</StatusBadge> },
+    { key: WorkText.State, label: WorkText.State, cell: ({ x }) => <StateBadge tone={x.tone}>{x.state_label}</StateBadge> },
     ...(t.Heads ?? []).map((h, i) => ({
       key: h.Label,
       label: h.Label,

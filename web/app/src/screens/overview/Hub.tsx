@@ -1,3 +1,5 @@
+import { IdChip } from "../../components/pieces.tsx";
+import { PANEL } from "@/components/panel";
 import { cn } from "@/lib/utils";
 import { Tone } from "../../components/text.ts";
 import { dur } from "../../lib/format.ts";
@@ -18,7 +20,7 @@ export function Hub({ env }: ScreenProps) {
   const rows = h.Rows ?? [];
   const needs = h.Needs ?? [];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p>
         {T.Summary(h.NeedsCount, rows.length)}
         {h.Unidentified > 0 && T.Unidentified(h.Unidentified)}
@@ -31,7 +33,7 @@ export function Hub({ env }: ScreenProps) {
         <>
           <ul aria-label={T.Attention} className="space-y-2">
             {zip(needs, x.needs, T.Attention).map(({ a: n, b: v }, i) => (
-              <li key={i} className="flex flex-wrap items-start gap-3 rounded border p-3">
+              <li key={i} className={cn(PANEL, "flex flex-wrap items-start gap-3 p-3")}>
                 <div className="flex w-40 flex-col text-sm">
                   <b>{n.Factory}</b>
                   <span className={toneClass[v.tone]}>
@@ -43,7 +45,7 @@ export function Hub({ env }: ScreenProps) {
                 <div className="min-w-0 flex-1">
                   {(n.task || n.title) && (
                     <p>
-                      {n.key ? <a href={v.task_href}>{n.task}</a> : n.task}
+                      {n.task && <IdChip id={n.task} href={n.key ? v.task_href : undefined} />}
                       {n.title && ` ${n.title}`}
                     </p>
                   )}
@@ -51,7 +53,7 @@ export function Hub({ env }: ScreenProps) {
                   {n.Cut && <Muted>{T.Cut(v.open === HubOpen.Question ? HubOpen.Question : HubOpen.Task)}</Muted>}
                 </div>
                 <div className="flex gap-2 text-sm">
-                  <a className="underline" href={v.href}>
+                  <a href={v.href}>
                     {T.Open(v.open)}
                   </a>
                   {v.pr_href && (
@@ -98,7 +100,7 @@ export function Hub({ env }: ScreenProps) {
                     </tr>
                   );
                 return (
-                  <tr key={i} className={cn(r.State && "opacity-70")}>
+                  <tr key={i} className={cn(r.State && "text-muted-foreground")}>
                     <td className={td}>
                       <a href={v.Home}>{r.Label}</a>
                       {r.self && <Muted> {T.ThisOne}</Muted>}

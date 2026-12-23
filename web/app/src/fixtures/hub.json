@@ -7,6 +7,11 @@
     }
   ],
   "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "",
       "date_filters": false,
@@ -101,10 +106,15 @@
       "scope_label": "All factories",
       "usage_note": "Local transcript costs read 0s ago.",
       "waits": ""
-    }
+    },
+    "tsr": {}
   },
   "kind": "hub",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
     "lists": {
       "goals": {
         "done": null,
@@ -218,9 +228,12 @@
       "Running": 0,
       "Waits": true
     },
-    "section": null
+    "section": null,
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-02T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-02T12:00:00Z",
     "AsksLocal": false,
@@ -680,5 +693,5 @@
   "path": "/all",
   "signed": false,
   "title": "All factories",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

@@ -2,6 +2,12 @@
 
 @layer base {
   :root {
+    --status-success: #147638; /* HM-160: Orca's light values */
+    --status-warning: #ca8a04;
+    /* HM-119: status hues of the flow debugger (flow/App.module.css .root), one set per theme */
+    --info: oklch(0.55 0.15 250);
+    --warning: oklch(0.68 0.15 70);
+    --success: oklch(0.58 0.13 155);
     --card-radius: 0.65rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -15,7 +21,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #636368; /* HM-155 scope 20: main's light --text-3; oklch(0.556) gave 4.25:1 on the #F2F2F7 page */
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -83,6 +89,7 @@
     --sidebar-border: oklch(0.922 0 0 / 0.15); /* More visible border */
     --sidebar-ring: oklch(0.708 0 0);
     --sidebar-muted: oklch(0.6 0 0); /* Better contrast for muted icons */
+    --sidebar-heading: oklch(0.145 0 0); /* HM-155 scope 16: group headings stronger than the items (0.25) */
     --hover-bg: oklch(0.92 0 0); /* More visible hover state */
     --skeleton: #e5e7eb; /* gray-200 */
     --skeleton-foreground: #d1d5db; /* gray-300 */
@@ -108,29 +115,52 @@
     --status-suspended-bg: oklch(0.86 0.25 25); /* vivid red */
     --status-suspended-text: oklch(0.28 0.24 25); /* deep crimson text */
     --status-suspended-border: oklch(0.65 0.22 25);
+    /* HM-155 scope 19: main's status tokens (main:web/static/app.css) and fonts, for the sidebar entries */
+    --info-fg: #0058B0;
+    --info-bg: #E5F0FC;
+    /* HM-170: links (rest, hover) and the hover of a button on a selected row: a deeper blue than the row */
+    --link: #0058B0;
+    --link-hover: #002F66;
+    --selected-hover: color-mix(in oklab, var(--info-bg) 70%, var(--info-solid));
+    --selected-hover-fg: #002F66;
+    --info-solid: #0071E3;
+    --success-solid: #1F9446;
+    --meter-track: #F0F0F3;
+    --panel-shadow: 0 1px 2px rgba(0, 0, 0, .05); /* HM-155 scope 20: main's --e1 */
+    /* HM-155 scope 20: page and panel take main's surface-0 and surface-1 */
+    --page: #F2F2F7;
+    --panel-bg: #FFFFFF;
+    --panel-inset: var(--muted);
+    --font-main: "Inter", system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-main-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   /* not :is(.dark, .gray): that form is tried on every element in every restyle (DVDG-437) */
   .dark, .gray {
+    --status-success: #86efac; /* HM-160: Orca's dark values (gray is a dark theme) */
+    --status-warning: #eab308;
+    --info: oklch(0.72 0.12 250);
+    --warning: oklch(0.8 0.14 80);
+    --success: oklch(0.74 0.13 155);
     --card-radius: 0.5rem;
     --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
+    --foreground: oklch(1 0 0); /* HM-172: main text is white */
     --card: oklch(0.205 0 0);
     /* Base the task card color tint mixes into; the gray theme keeps the near-black one (looks richer, DVDG-174) */
     --task-color-base: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
+    --card-foreground: oklch(1 0 0);
     --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
+    --popover-foreground: oklch(1 0 0);
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);
     --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
+    --secondary-foreground: oklch(1 0 0);
     --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted-foreground: oklch(0.86 0 0); /* HM-172: light gray, one step below white */
     --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --accent-foreground: oklch(1 0 0);
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
+    --border: oklch(1 0 0 / 22%); /* HM-172: outlines visible */
     --popup-border: oklch(0.38 0 0);
     --button-secondary: oklch(0.269 0 0); /* same gray as the search filter button (--accent) */
     --button-secondary-hover: oklch(0.35 0 0);
@@ -173,6 +203,7 @@
     --sidebar-border: oklch(1 0 0 / 0.02); /* More visible border */
     --sidebar-ring: oklch(0.556 0 0);
     --sidebar-muted: oklch(0.7 0 0); /* Better contrast for muted icons */
+    --sidebar-heading: oklch(0.98 0 0); /* HM-155 scope 16: brighter than the items (0.9) */
     --hover-bg: oklch(0.3 0 0); /* More visible hover state */
     --skeleton: #171719; /* slate-800 */
     --skeleton-foreground: #1f2227; /* slate-700 */
@@ -201,24 +232,53 @@
     --status-suspended-bg: oklch(0.35 0.18 25 / 0.9);
     --status-suspended-text: oklch(0.82 0.22 25);
     --status-suspended-border: oklch(0.5 0.2 25);
+    /* HM-155 scope 19: main's dark status tokens */
+    --info-fg: #6CB4FF;
+    --info-bg: #0A2540;
+    /* HM-170: links (rest, hover) and the hover of a button on a selected row: a deeper blue than the row */
+    --link: #6CB4FF;
+    --link-hover: #B8DCFF;
+    --selected-hover: color-mix(in oklab, var(--info-solid) 55%, black);
+    --selected-hover-fg: #ffffff;
+    --info-solid: #0A84FF;
+    --success-solid: #30B35A;
+    --meter-track: #333336;
+    --panel-shadow: none; /* main's dark --e1 is a hairline ring: the panel's border */
+    --page: #000000;
+    --panel-bg: #1C1C1E;
+    --panel-inset: #2C2C2E;
   }
 
-  /* Gray: the dark theme on dark gray instead of near-black. Colors tuned by eye, not measured. */
+  /* Gray: the dark theme on dark gray instead of near-black. HM-155 (fork change): a step darker, and light gray text
+     instead of white (owner: "the white is irritating"); contrast measured in the closing comment of HM-155. */
   .gray {
+    /* HM-155 scope 20: gray keeps its accepted page, card and inset */
+    --page: var(--background);
+    --panel-bg: var(--card);
+    --panel-inset: var(--muted);
+    --ring: oklch(0.62 0 0); /* HM-156: the focus outline, mid gray on the 0.235 page and 0.27 card */
     color-scheme: dark;
-    --background: oklch(0.27 0 0);
-    --card: oklch(0.305 0 0);
-    --popover: oklch(0.32 0 0);
-    --secondary: oklch(0.36 0 0);
-    --muted: oklch(0.36 0 0);
-    --muted-foreground: oklch(0.76 0 0);
-    --accent: oklch(0.36 0 0);
-    --border: oklch(1 0 0 / 12%);
+    --background: oklch(0.235 0 0);
+    --foreground: oklch(1 0 0); /* HM-172: main text is white */
+    --card-foreground: oklch(1 0 0);
+    --popover-foreground: oklch(1 0 0);
+    --secondary-foreground: oklch(1 0 0);
+    --accent-foreground: oklch(1 0 0);
+    --primary: oklch(0.87 0 0);
+    --sidebar-foreground: oklch(1 0 0);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --card: oklch(0.27 0 0);
+    --popover: oklch(0.285 0 0);
+    --secondary: oklch(0.325 0 0);
+    --muted: oklch(0.325 0 0);
+    --muted-foreground: oklch(0.86 0 0); /* HM-172: light gray, one step below white */
+    --accent: oklch(0.325 0 0);
+    --border: oklch(1 0 0 / 22%); /* HM-172: outlines visible */
     --popup-border: oklch(0.45 0 0);
     --button-secondary: oklch(0.37 0 0);
     --button-secondary-hover: oklch(0.43 0 0);
     --input: oklch(1 0 0 / 18%);
-    --sidebar: oklch(0.295 0 0);
+    --sidebar: oklch(0.255 0 0);
     --mini-sidebar: oklch(0.32 0 0);
     --sidebar-accent: oklch(0.36 0 0);
     --hover-bg: oklch(0.39 0 0);
@@ -227,5 +287,11 @@
     --skeleton-muted: oklch(0.39 0 0);
     /* Kanban columns darker than the page so the cards stand out */
     --kanban-column: oklch(0.19 0 0);
+  }
+
+  /* HM-172: the sidebar takes the page's white and light gray text; only the group headings keep their own value
+     (HM-155 scope 16) */
+  .gray aside {
+    --sidebar-heading: oklch(0.98 0 0);
   }
 }

@@ -6,8 +6,10 @@ import { encode } from "../lib/query.ts";
 import { Button } from "@/ui";
 import { ButtonVariant } from "@/ui/constants";
 import { FilterField, FilterText } from "./text.ts";
+import { cn } from "@/lib/utils";
+import { Ctl } from "@/lib/controls";
 
-const FIELD = "h-8 rounded-md border border-input bg-background px-2 text-sm";
+export const FIELD = "h-8 rounded-md border border-input bg-background px-2 text-sm";
 
 /**
  * The shell's filter bar: page.html's filters block, drawn from derived.filters (shown, hidden fields, presets and
@@ -19,7 +21,7 @@ export function Filters({ f }: { f: FiltersDerived }) {
   const fieldId = (name: string) => `${id}-${name}`;
   return (
     <details className="text-sm" open={f.open || undefined}>
-      <summary className="cursor-pointer">
+      <summary className={cn(Ctl.Disclosure, "-mx-2 inline-block")}>
         {FilterText.Summary} <span className={f.on ? "font-semibold" : "text-muted-foreground"}>{f.summary}</span>
       </summary>
       <form method="get" action={f.action} onSubmit={submitGet(f.action)} className="mt-2 flex flex-wrap items-end gap-3" aria-label={FilterText.Summary}>
@@ -72,7 +74,7 @@ export function DateRange({ f, id }: { f: FiltersDerived; id: string }) {
     <>
       <div role="group" aria-label={FilterText.Presets} className="flex gap-2">
         {f.presets?.map((p) => (
-          <a key={p.href} href={p.href} aria-current={p.current ? "true" : undefined} className={p.current ? "font-semibold underline" : "underline"}>
+          <a key={p.href} href={p.href} aria-current={p.current ? "true" : undefined} className={p.current ? "font-semibold" : undefined}>
             {p.label}
           </a>
         ))}

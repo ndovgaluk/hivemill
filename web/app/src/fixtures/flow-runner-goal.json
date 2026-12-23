@@ -1,0 +1,2107 @@
+{
+  "scope": "goal",
+  "id": "G-1",
+  "goal_id": "G-1",
+  "title": "G-1",
+  "status": "",
+  "start": "2026-01-02T18:00:00+11:00",
+  "now": "2026-01-02T12:00:00Z",
+  "elapsed_s": 18000,
+  "show_text": true,
+  "totals": {
+    "agent_s": 13860,
+    "tokens": null,
+    "cost": null,
+    "cost_as_of": "2026-10-25",
+    "cost_note": "unknown for: s-1k; unknown for: s-3",
+    "unattributed_cost": 0,
+    "overhead_cost": 0,
+    "rejections": 5,
+    "messages": 1
+  },
+  "nodes": [
+    {
+      "id": "boss",
+      "label": "Boss",
+      "state": "idle",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "planner",
+      "label": "Planner",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "held",
+      "label": "Held",
+      "state": "fail",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "wait",
+      "label": "Waiting",
+      "state": "idle",
+      "work_s": 6600,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "session",
+      "label": "Session",
+      "state": "live",
+      "work_s": 13140,
+      "tokens": {
+        "input": 440,
+        "output": 85,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00173,
+      "cost_note": "unknown for: s-3",
+      "current_s": null,
+      "note": "build",
+      "links": [
+        {
+          "label": "s-1",
+          "url": "/session?s=s-1"
+        },
+        {
+          "label": "s-2",
+          "url": "/session?s=s-2"
+        },
+        {
+          "label": "s-3",
+          "url": "/session?s=s-3"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-1",
+          "status": "ended",
+          "work_s": 5400,
+          "cost": 0.00151,
+          "task_id": "T-1",
+          "session_id": "s-1",
+          "after_last_event": {
+            "tokens": {
+              "input": 30,
+              "output": 5,
+              "cache_read": 0,
+              "cache_write": 0
+            },
+            "cost": 0.00011
+          }
+        },
+        {
+          "name": "s-2",
+          "status": "running",
+          "work_s": 5940,
+          "cost": 0.00022,
+          "task_id": "T-2",
+          "session_id": "s-2",
+          "after_last_event": {
+            "tokens": {
+              "input": 0,
+              "output": 0,
+              "cache_read": 0,
+              "cache_write": 0
+            },
+            "cost": 0
+          }
+        },
+        {
+          "name": "s-3",
+          "status": "ended",
+          "work_s": 1800,
+          "cost": null,
+          "task_id": "T-3",
+          "session_id": "s-3",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": "checks and review",
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "ci",
+      "label": "CI",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "judge",
+      "label": "Judge",
+      "state": "done",
+      "work_s": 720,
+      "tokens": {
+        "input": 80,
+        "output": 30,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00046,
+      "cost_note": "unknown for: s-1k",
+      "current_s": null,
+      "note": null,
+      "links": [
+        {
+          "label": "s-1j",
+          "url": "/session?s=s-1j"
+        },
+        {
+          "label": "s-1k",
+          "url": "/session?s=s-1k"
+        }
+      ],
+      "agents": [
+        {
+          "name": "s-1j",
+          "status": "ended",
+          "work_s": 360,
+          "cost": 0.00046,
+          "task_id": "T-1",
+          "session_id": "s-1j",
+          "after_last_event": {
+            "tokens": {
+              "input": 0,
+              "output": 0,
+              "cache_read": 0,
+              "cache_write": 0
+            },
+            "cost": 0
+          }
+        },
+        {
+          "name": "s-1k",
+          "status": "ended",
+          "work_s": 360,
+          "cost": null,
+          "task_id": "T-1",
+          "session_id": "s-1k",
+          "after_last_event": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "main",
+      "label": "Merged",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [
+        {
+          "label": "PR",
+          "url": "https://github.com/example/demo/pull/11"
+        },
+        {
+          "label": "PR",
+          "url": "https://github.com/example/demo/pull/11"
+        },
+        {
+          "label": "PR",
+          "url": "https://github.com/example/demo/pull/11"
+        }
+      ],
+      "agents": [],
+      "planned": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "state": "done",
+      "work_s": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": null,
+      "current_s": null,
+      "note": null,
+      "links": [],
+      "agents": [],
+      "planned": false
+    }
+  ],
+  "groups": [],
+  "edges": [
+    {
+      "id": "ps",
+      "from": "planner",
+      "to": [
+        "session"
+      ],
+      "label": "dispatch",
+      "wait_s": 60,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 4,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-1",
+          "wait_s": 60,
+          "start_s": 0,
+          "end_s": 60,
+          "open": false,
+          "note": null
+        },
+        {
+          "task_id": "T-2",
+          "wait_s": 60,
+          "start_s": 12000,
+          "end_s": 12060,
+          "open": false,
+          "note": null
+        },
+        {
+          "task_id": "T-3",
+          "wait_s": 60,
+          "start_s": 15000,
+          "end_s": 15060,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "sg",
+      "from": "session",
+      "to": [
+        "gate"
+      ],
+      "label": "to gate",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gb",
+      "from": "gate",
+      "to": [
+        "session"
+      ],
+      "label": "blocked",
+      "wait_s": null,
+      "severity": "bad",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 4
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "gc",
+      "from": "gate",
+      "to": [
+        "ci"
+      ],
+      "label": "to CI",
+      "wait_s": 3600,
+      "severity": "bad",
+      "pending": true,
+      "counts": {
+        "forward": 4,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-1",
+          "wait_s": 600,
+          "start_s": 2400,
+          "end_s": 3000,
+          "open": false,
+          "note": null
+        },
+        {
+          "task_id": "T-1",
+          "wait_s": 600,
+          "start_s": 4200,
+          "end_s": 4800,
+          "open": false,
+          "note": null
+        },
+        {
+          "task_id": "T-2",
+          "wait_s": 3600,
+          "start_s": 14400,
+          "end_s": 18000,
+          "open": true,
+          "note": null
+        },
+        {
+          "task_id": "T-3",
+          "wait_s": 600,
+          "start_s": 15600,
+          "end_s": 16200,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "cr",
+      "from": "ci",
+      "to": [
+        "session"
+      ],
+      "label": "red",
+      "wait_s": null,
+      "severity": "bad",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 1
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "cj",
+      "from": "ci",
+      "to": [
+        "judge"
+      ],
+      "label": "to judge",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 2,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jr",
+      "from": "judge",
+      "to": [
+        "session"
+      ],
+      "label": "reject",
+      "wait_s": null,
+      "severity": "bad",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 1
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "jm",
+      "from": "judge",
+      "to": [
+        "main"
+      ],
+      "label": "merge",
+      "wait_s": 300,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 1,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-1",
+          "wait_s": 300,
+          "start_s": 5100,
+          "end_s": 5400,
+          "open": false,
+          "note": null
+        }
+      ],
+      "planned": false
+    },
+    {
+      "id": "md",
+      "from": "main",
+      "to": [
+        "done"
+      ],
+      "label": "close",
+      "wait_s": null,
+      "severity": "ok",
+      "pending": false,
+      "counts": {
+        "forward": 0,
+        "back": 0
+      },
+      "waits": [],
+      "planned": false
+    },
+    {
+      "id": "ch",
+      "from": "ci",
+      "to": [
+        "held"
+      ],
+      "label": "held",
+      "wait_s": 1200,
+      "severity": "warn",
+      "pending": true,
+      "counts": {
+        "forward": 1,
+        "back": 0
+      },
+      "waits": [
+        {
+          "task_id": "T-3",
+          "wait_s": 1200,
+          "start_s": 16800,
+          "end_s": 18000,
+          "open": true,
+          "note": null
+        }
+      ],
+      "planned": false
+    }
+  ],
+  "lanes": [
+    {
+      "id": "boss",
+      "node": "boss",
+      "label": "Boss",
+      "rows": []
+    },
+    {
+      "id": "planner",
+      "node": "planner",
+      "label": "Planner",
+      "rows": []
+    },
+    {
+      "id": "session",
+      "node": "session",
+      "label": "Session",
+      "rows": [
+        {
+          "name": "s-1",
+          "task_id": "T-1",
+          "spans": [
+            {
+              "start_s": 0,
+              "end_s": 1200,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 1200,
+              "end_s": 1800,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 1800,
+              "end_s": 2400,
+              "kind": "work",
+              "note": null
+            },
+            {
+              "start_s": 3300,
+              "end_s": 4200,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "s-2",
+          "task_id": "T-2",
+          "spans": [
+            {
+              "start_s": 12000,
+              "end_s": 13200,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 13200,
+              "end_s": 13800,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 13800,
+              "end_s": 14400,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "s-3",
+          "task_id": "T-3",
+          "spans": [
+            {
+              "start_s": 15000,
+              "end_s": 15600,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "node": "gate",
+      "label": "Gate",
+      "rows": []
+    },
+    {
+      "id": "ci",
+      "node": "ci",
+      "label": "CI",
+      "rows": [
+        {
+          "name": "CI",
+          "task_id": "T-1",
+          "spans": [
+            {
+              "start_s": 2400,
+              "end_s": 3000,
+              "kind": "wait",
+              "note": null
+            },
+            {
+              "start_s": 4200,
+              "end_s": 4800,
+              "kind": "wait",
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "CI",
+          "task_id": "T-2",
+          "spans": [
+            {
+              "start_s": 14400,
+              "end_s": 18000,
+              "kind": "wait",
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "CI",
+          "task_id": "T-3",
+          "spans": [
+            {
+              "start_s": 15600,
+              "end_s": 16200,
+              "kind": "fail",
+              "note": null
+            },
+            {
+              "start_s": 16200,
+              "end_s": 16800,
+              "kind": "wait",
+              "note": null
+            },
+            {
+              "start_s": 16800,
+              "end_s": 18000,
+              "kind": "fail",
+              "note": "held for the owner"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "node": "judge",
+      "label": "Judge",
+      "rows": [
+        {
+          "name": "s-1j",
+          "task_id": "T-1",
+          "spans": [
+            {
+              "start_s": 3000,
+              "end_s": 3360,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "s-1k",
+          "task_id": "T-1",
+          "spans": [
+            {
+              "start_s": 4800,
+              "end_s": 5160,
+              "kind": "work",
+              "note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "node": "wait",
+      "label": "Waiting",
+      "rows": [
+        {
+          "name": "no session running",
+          "task_id": null,
+          "spans": [
+            {
+              "start_s": 5460,
+              "end_s": 12060,
+              "kind": "wait",
+              "note": "dispatch: T-2"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "key": "E1",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 0,
+      "ts": "2026-01-02T07:00:00Z",
+      "lane": "planner",
+      "row": null,
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E2",
+      "key": "E2",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 60,
+      "ts": "2026-01-02T07:01:00Z",
+      "lane": "session",
+      "row": "s-1",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 100,
+        "output": 20,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.0004,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E3",
+      "key": "E3",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 1200,
+      "ts": "2026-01-02T07:20:00Z",
+      "lane": "gate",
+      "row": "s-1",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked: no tests",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 200,
+        "output": 40,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.0008,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": "no tests",
+        "task_id": "T-1",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 1,
+        "rounds": 3,
+        "rework_start_s": null,
+        "resolved_by": "E5"
+      },
+      "detail": null
+    },
+    {
+      "id": "E4",
+      "key": "E4",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 1800,
+      "ts": "2026-01-02T07:30:00Z",
+      "lane": "gate",
+      "row": "s-1",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked: no tests",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": "no tests",
+        "task_id": "T-1",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 2,
+        "rounds": 3,
+        "rework_start_s": null,
+        "resolved_by": "E5"
+      },
+      "detail": null
+    },
+    {
+      "id": "E5",
+      "key": "E5",
+      "ref": {
+        "table": "events",
+        "rowid": 5
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 2400,
+      "ts": "2026-01-02T07:40:00Z",
+      "lane": "gate",
+      "row": "s-1",
+      "edge": "gc",
+      "dir": 1,
+      "from": "task",
+      "to": "ci",
+      "from_node": "gate",
+      "to_node": "ci",
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "gate passed",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 50,
+        "output": 10,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.0002,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E6"
+      }
+    },
+    {
+      "id": "E6",
+      "key": "E6",
+      "ref": {
+        "table": "events",
+        "rowid": 6
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 3000,
+      "ts": "2026-01-02T07:50:00Z",
+      "lane": "ci",
+      "row": "s-1j",
+      "edge": "cj",
+      "dir": 1,
+      "from": "judge",
+      "to": "judge",
+      "from_node": "ci",
+      "to_node": "judge",
+      "kind": "status",
+      "severity": "ok",
+      "title": "judge session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E7",
+      "key": "E7",
+      "ref": {
+        "table": "events",
+        "rowid": 7
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 3300,
+      "ts": "2026-01-02T07:55:00Z",
+      "lane": "judge",
+      "row": "s-1j",
+      "edge": "jr",
+      "dir": -1,
+      "from": "judge",
+      "to": "session",
+      "from_node": "judge",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "judge REJECT",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 80,
+        "output": 30,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00046,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "judge",
+        "cause": null,
+        "task_id": "T-1",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 3,
+        "rounds": 3,
+        "rework_start_s": null,
+        "resolved_by": "E11"
+      },
+      "detail": null
+    },
+    {
+      "id": "E8",
+      "key": "E8",
+      "ref": {
+        "table": "events",
+        "rowid": 8
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 3360,
+      "ts": "2026-01-02T07:56:00Z",
+      "lane": "judge",
+      "row": "s-1j",
+      "edge": null,
+      "dir": null,
+      "from": "judge",
+      "to": null,
+      "from_node": "judge",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "judge session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E9",
+      "key": "E9",
+      "ref": {
+        "table": "events",
+        "rowid": 9
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 4200,
+      "ts": "2026-01-02T08:10:00Z",
+      "lane": "gate",
+      "row": "s-1",
+      "edge": "gc",
+      "dir": 1,
+      "from": "task",
+      "to": "ci",
+      "from_node": "gate",
+      "to_node": "ci",
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "gate passed",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E10"
+      }
+    },
+    {
+      "id": "E10",
+      "key": "E10",
+      "ref": {
+        "table": "events",
+        "rowid": 10
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 4800,
+      "ts": "2026-01-02T08:20:00Z",
+      "lane": "ci",
+      "row": "s-1k",
+      "edge": "cj",
+      "dir": 1,
+      "from": "judge",
+      "to": "judge",
+      "from_node": "ci",
+      "to_node": "judge",
+      "kind": "status",
+      "severity": "ok",
+      "title": "judge session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-1k",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E11",
+      "key": "E11",
+      "ref": {
+        "table": "events",
+        "rowid": 11
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 5100,
+      "ts": "2026-01-02T08:25:00Z",
+      "lane": "judge",
+      "row": "s-1k",
+      "edge": null,
+      "dir": null,
+      "from": "judge",
+      "to": null,
+      "from_node": "judge",
+      "to_node": null,
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "judge MERGE",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-1k",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E12"
+      }
+    },
+    {
+      "id": "E12",
+      "key": "E12",
+      "ref": {
+        "table": "events",
+        "rowid": 12
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 5160,
+      "ts": "2026-01-02T08:26:00Z",
+      "lane": "judge",
+      "row": "s-1k",
+      "edge": null,
+      "dir": null,
+      "from": "judge",
+      "to": null,
+      "from_node": "judge",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "judge session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-1k",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E13",
+      "key": "E13",
+      "ref": {
+        "table": "events",
+        "rowid": 13
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 5400,
+      "ts": "2026-01-02T08:30:00Z",
+      "lane": "judge",
+      "row": null,
+      "edge": "jm",
+      "dir": 1,
+      "from": "runner",
+      "to": "main",
+      "from_node": "judge",
+      "to_node": "main",
+      "kind": "status",
+      "severity": "ok",
+      "title": "merged",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E14",
+      "key": "E14",
+      "ref": {
+        "table": "events",
+        "rowid": 14
+      },
+      "task_id": "T-1",
+      "goal_id": "G-1",
+      "t_s": 5460,
+      "ts": "2026-01-02T08:31:00Z",
+      "lane": "session",
+      "row": "s-1",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E15",
+      "key": "E15",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 12000,
+      "ts": "2026-01-02T10:20:00Z",
+      "lane": "planner",
+      "row": null,
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E16",
+      "key": "E16",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 12060,
+      "ts": "2026-01-02T10:21:00Z",
+      "lane": "session",
+      "row": "s-2",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E17",
+      "key": "E17",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 12060,
+      "ts": "2026-01-02T10:21:00Z",
+      "lane": "planner",
+      "row": "s-2",
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "task",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "msg",
+      "severity": "ok",
+      "title": "prompt sent: first prompts/T-2/001-first.txt",
+      "is_instruction": true,
+      "body_html": "\u003cpre\u003eMake the queue drain in order.\u003c/pre\u003e",
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E18",
+      "key": "E18",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 13200,
+      "ts": "2026-01-02T10:40:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 60,
+        "output": 10,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0.00022,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": null,
+        "task_id": "T-2",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 1,
+        "rounds": 2,
+        "rework_start_s": null,
+        "resolved_by": "E20"
+      },
+      "detail": null
+    },
+    {
+      "id": "E19",
+      "key": "E19",
+      "ref": {
+        "table": "events",
+        "rowid": 5
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 13800,
+      "ts": "2026-01-02T10:50:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gb",
+      "dir": -1,
+      "from": "task",
+      "to": "session",
+      "from_node": "gate",
+      "to_node": "session",
+      "kind": "verdict",
+      "severity": "bad",
+      "title": "gate blocked",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": {
+        "source": "gate",
+        "cause": null,
+        "task_id": "T-2",
+        "task_title": "",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "round": 2,
+        "rounds": 2,
+        "rework_start_s": null,
+        "resolved_by": "E20"
+      },
+      "detail": null
+    },
+    {
+      "id": "E20",
+      "key": "E20",
+      "ref": {
+        "table": "events",
+        "rowid": 6
+      },
+      "task_id": "T-2",
+      "goal_id": "G-1",
+      "t_s": 14400,
+      "ts": "2026-01-02T11:00:00Z",
+      "lane": "gate",
+      "row": "s-2",
+      "edge": "gc",
+      "dir": 1,
+      "from": "task",
+      "to": "ci",
+      "from_node": "gate",
+      "to_node": "ci",
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "gate passed",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "cost": 0,
+      "cost_note": null,
+      "cost_exact": true,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": null
+      }
+    },
+    {
+      "id": "E21",
+      "key": "E21",
+      "ref": {
+        "table": "events",
+        "rowid": 1
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 15000,
+      "ts": "2026-01-02T11:10:00Z",
+      "lane": "planner",
+      "row": null,
+      "edge": "ps",
+      "dir": 1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "planner",
+      "to_node": "session",
+      "kind": "status",
+      "severity": "ok",
+      "title": "dispatched",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E22",
+      "key": "E22",
+      "ref": {
+        "table": "events",
+        "rowid": 2
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 15060,
+      "ts": "2026-01-02T11:11:00Z",
+      "lane": "session",
+      "row": "s-3",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session started on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-3",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    },
+    {
+      "id": "E23",
+      "key": "E23",
+      "ref": {
+        "table": "events",
+        "rowid": 3
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 15600,
+      "ts": "2026-01-02T11:20:00Z",
+      "lane": "gate",
+      "row": "s-3",
+      "edge": "gc",
+      "dir": 1,
+      "from": "task",
+      "to": "ci",
+      "from_node": "gate",
+      "to_node": "ci",
+      "kind": "verdict",
+      "severity": "ok",
+      "title": "gate passed",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-3",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E24"
+      }
+    },
+    {
+      "id": "E24",
+      "key": "E24",
+      "ref": {
+        "table": "events",
+        "rowid": 4
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 16200,
+      "ts": "2026-01-02T11:30:00Z",
+      "lane": "ci",
+      "row": null,
+      "edge": "cr",
+      "dir": -1,
+      "from": "runner",
+      "to": "session",
+      "from_node": "ci",
+      "to_node": "session",
+      "kind": "status",
+      "severity": "bad",
+      "title": "CI red (round 0)",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": {
+        "cause": null,
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E25"
+      }
+    },
+    {
+      "id": "E25",
+      "key": "E25",
+      "ref": {
+        "table": "events",
+        "rowid": 5
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 16800,
+      "ts": "2026-01-02T11:40:00Z",
+      "lane": "ci",
+      "row": null,
+      "edge": "ch",
+      "dir": 1,
+      "from": "runner",
+      "to": "held",
+      "from_node": "ci",
+      "to_node": "held",
+      "kind": "status",
+      "severity": "warn",
+      "title": "held: red twice",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "not a step of a session",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": {
+        "cause": "red twice",
+        "pr_url": "https://github.com/example/demo/pull/11",
+        "next": "E26"
+      }
+    },
+    {
+      "id": "E26",
+      "key": "E26",
+      "ref": {
+        "table": "events",
+        "rowid": 6
+      },
+      "task_id": "T-3",
+      "goal_id": "G-1",
+      "t_s": 16860,
+      "ts": "2026-01-02T11:41:00Z",
+      "lane": "session",
+      "row": "s-3",
+      "edge": null,
+      "dir": null,
+      "from": "task",
+      "to": null,
+      "from_node": "session",
+      "to_node": null,
+      "kind": "status",
+      "severity": "ok",
+      "title": "task session ended on box-a",
+      "is_instruction": false,
+      "body_html": null,
+      "tokens": null,
+      "cost": null,
+      "cost_note": "no session log found for s-3",
+      "cost_exact": false,
+      "rejection": null,
+      "detail": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "rejections",
+      "severity": "warn",
+      "title": "Rejections",
+      "text": "4 rejections by Gate, all resolved",
+      "target": {
+        "kind": "edge",
+        "id": "gb"
+      },
+      "node": "gate"
+    },
+    {
+      "id": "F2",
+      "kind": "rejections",
+      "severity": "warn",
+      "title": "Rejections",
+      "text": "1 rejection by Judge, all resolved",
+      "target": {
+        "kind": "node",
+        "id": "judge"
+      },
+      "node": "judge"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "title": "T-1",
+      "summary": "runner, task and judge: 6 verdicts (3 rejected), 8 status updates.",
+      "event_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-1",
+          "index": 0
+        },
+        {
+          "lane": "session",
+          "row": "s-1",
+          "index": 1
+        },
+        {
+          "lane": "session",
+          "row": "s-1",
+          "index": 2
+        },
+        {
+          "lane": "session",
+          "row": "s-1",
+          "index": 3
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 0
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 1
+        },
+        {
+          "lane": "judge",
+          "row": "s-1j",
+          "index": 0
+        },
+        {
+          "lane": "judge",
+          "row": "s-1k",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "T-2",
+      "summary": "runner and task: 1 message, 3 verdicts (2 rejected), 2 status updates.",
+      "event_ids": [
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 0
+        },
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 1
+        },
+        {
+          "lane": "session",
+          "row": "s-2",
+          "index": 2
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "T-3",
+      "summary": "runner and task: 1 verdict, 5 status updates.",
+      "event_ids": [
+        "E21",
+        "E22",
+        "E23",
+        "E24",
+        "E25",
+        "E26"
+      ],
+      "span_refs": [
+        {
+          "lane": "session",
+          "row": "s-3",
+          "index": 0
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 0
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 1
+        },
+        {
+          "lane": "ci",
+          "row": "CI",
+          "index": 2
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "kind": "runner",
+    "origin": null,
+    "ci": null,
+    "ci_text": null,
+    "state": null,
+    "story": null,
+    "note": null
+  },
+  "children": [],
+  "layout": {
+    "canvas": {
+      "w": 1408,
+      "h": 416
+    },
+    "boxes": {
+      "boss": {
+        "x": 10,
+        "y": 16
+      },
+      "ci": {
+        "x": 634,
+        "y": 176
+      },
+      "done": {
+        "x": 1258,
+        "y": 176
+      },
+      "gate": {
+        "x": 426,
+        "y": 176
+      },
+      "held": {
+        "x": 634,
+        "y": 16
+      },
+      "judge": {
+        "x": 842,
+        "y": 176
+      },
+      "main": {
+        "x": 1050,
+        "y": 176
+      },
+      "planner": {
+        "x": 218,
+        "y": 16
+      },
+      "session": {
+        "x": 218,
+        "y": 176
+      },
+      "wait": {
+        "x": 842,
+        "y": 16
+      }
+    },
+    "frames": {},
+    "edges": {
+      "ch": {
+        "points": [
+          [
+            744,
+            176
+          ],
+          [
+            744,
+            80
+          ]
+        ],
+        "label": [
+          782.55,
+          128
+        ]
+      },
+      "cj": {
+        "points": [
+          [
+            774,
+            208
+          ],
+          [
+            842,
+            208
+          ]
+        ],
+        "label": [
+          819.2,
+          165
+        ]
+      },
+      "cr": {
+        "points": [
+          [
+            744,
+            240
+          ],
+          [
+            744,
+            358
+          ],
+          [
+            190,
+            358
+          ],
+          [
+            190,
+            208
+          ],
+          [
+            218,
+            208
+          ]
+        ],
+        "label": [
+          467,
+          358
+        ]
+      },
+      "gb": {
+        "points": [
+          [
+            536,
+            240
+          ],
+          [
+            536,
+            330
+          ],
+          [
+            204,
+            330
+          ],
+          [
+            204,
+            224
+          ],
+          [
+            218,
+            224
+          ]
+        ],
+        "label": [
+          370,
+          330
+        ]
+      },
+      "gc": {
+        "points": [
+          [
+            566,
+            208
+          ],
+          [
+            634,
+            208
+          ]
+        ],
+        "label": [
+          607.55,
+          165
+        ]
+      },
+      "jm": {
+        "points": [
+          [
+            982,
+            208
+          ],
+          [
+            1050,
+            208
+          ]
+        ],
+        "label": [
+          1023.55,
+          165
+        ]
+      },
+      "jr": {
+        "points": [
+          [
+            952,
+            240
+          ],
+          [
+            952,
+            386
+          ],
+          [
+            176,
+            386
+          ],
+          [
+            176,
+            192
+          ],
+          [
+            218,
+            192
+          ]
+        ],
+        "label": [
+          564,
+          386
+        ]
+      },
+      "md": {
+        "points": [
+          [
+            1190,
+            208
+          ],
+          [
+            1258,
+            208
+          ]
+        ],
+        "label": [
+          1231.55,
+          165
+        ]
+      },
+      "ps": {
+        "points": [
+          [
+            328,
+            80
+          ],
+          [
+            328,
+            176
+          ]
+        ],
+        "label": [
+          370.2,
+          128
+        ]
+      },
+      "sg": {
+        "points": [
+          [
+            358,
+            208
+          ],
+          [
+            426,
+            208
+          ]
+        ],
+        "label": [
+          399.55,
+          165
+        ]
+      }
+    }
+  }
+}

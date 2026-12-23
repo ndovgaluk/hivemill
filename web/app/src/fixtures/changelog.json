@@ -134,6 +134,11 @@
       "trend": "rising",
       "wider_href": "/changelog?days=90"
     },
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
     "filters": {
       "action": "/changelog",
       "date_filters": true,
@@ -187,10 +192,83 @@
       "scope_label": "This factory / All projects",
       "usage_note": "Local transcript costs read 0s ago.",
       "waits": "1 thing waits for you"
-    }
+    },
+    "tsr": {}
   },
   "kind": "changelog",
   "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "current": true,
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
     "lists": {
       "goals": {
         "done": null,
@@ -337,9 +415,12 @@
         "Icon": "",
         "Label": "Changelog"
       }
-    ]
+    ],
+    "theme": "gray",
+    "width": 240
   },
   "now": "2026-01-10T12:00:00Z",
+  "open": false,
   "page": {
     "AsOf": "2026-01-10T12:00:00Z",
     "AsksLocal": false,
@@ -704,5 +785,5 @@
   "path": "/changelog",
   "signed": false,
   "title": "Changelog",
-  "tz_offset_min": 660
+  "tz_offset_min": 0
 }

@@ -11,7 +11,7 @@ export function Limits({ env }: ScreenProps) {
   if (!l) return null;
   const groups = l.groups ?? [];
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p>
         {T.Intro}
         <a href={T.SettingsHref}>{T.Settings}</a>.

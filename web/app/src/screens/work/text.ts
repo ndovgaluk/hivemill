@@ -88,7 +88,7 @@ export const WorkText = {
     (g.needs_you ? ` ${g.needs_you} ${g.needs_you === 1 ? "thing waits" : "things wait"} for you below.` : ""),
   OpenInTasks: "Open in Tasks",
   ProjectWord: "project",
-  StateWord: (s: string) => `state ${s}`,
+  StateWord: "state",
   PriorityWord: (p: number) => `priority P${p}`,
   Filed: (s: string) => `filed ${s}`,
   LastActivity: (s: string) => `last activity ${s} ago`,

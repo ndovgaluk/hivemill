@@ -1,0 +1,1700 @@
+{
+  "api": 1,
+  "crumbs": [
+    {
+      "Href": "/",
+      "Label": "now"
+    }
+  ],
+  "csrf": "csrf-fixture",
+  "derived": {
+    "control": {
+      "halt": null,
+      "holds": {},
+      "running": 0
+    },
+    "filters": {
+      "action": "",
+      "date_filters": false,
+      "days": 0,
+      "from": "",
+      "harness": "",
+      "harnesses": null,
+      "hidden": null,
+      "machine": "",
+      "machines": null,
+      "on": false,
+      "open": false,
+      "preset_days": "",
+      "presets": null,
+      "range_err": "",
+      "range_note": "",
+      "ranges": null,
+      "reset": "",
+      "show": false,
+      "summary": "",
+      "to": ""
+    },
+    "settings": {
+      "actions": {
+        "agents": "/settings/agents",
+        "agents_session": "/settings/agents/session",
+        "file_reset": "/settings/files/reset",
+        "file_set": "/settings/files/set",
+        "fork": "/settings/fork",
+        "guardrails": "/settings/guardrails",
+        "keys": "/settings/keys",
+        "limits": "/settings/limits",
+        "logout": "/settings/logout",
+        "machines": "/settings/machines",
+        "notifications": "/settings/notifications",
+        "projects": "/settings/projects",
+        "reset": "/settings/reset",
+        "review": "/settings/review",
+        "set": "/settings/set",
+        "users": "/settings/users"
+      },
+      "context": [],
+      "editor_hrefs": [],
+      "hit_hrefs": [],
+      "index": [
+        {
+          "anchor": "lim-money",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  money  money limits"
+        },
+        {
+          "anchor": "set-task_total_budget_usd",
+          "key": "task_total_budget_usd",
+          "path": "/settings/limits",
+          "text": "task_total_budget_usd task total budget usd combined cost cap per task all coding, review and judge sessions across attempts. at the limit the runner stops the task and refuses further sessions. money limits"
+        },
+        {
+          "anchor": "set-task_budget_usd",
+          "key": "task_budget_usd",
+          "path": "/settings/limits",
+          "text": "task_budget_usd task budget usd cost cap per task a task whose coding sessions cost more is stopped and fails. judge sessions have their own cap. money limits"
+        },
+        {
+          "anchor": "set-budget_warn_pct",
+          "key": "budget_warn_pct",
+          "path": "/settings/limits",
+          "text": "budget_warn_pct budget warn pct budget warnings parts of the task cap at which the task session is told to push and open its pr, then to wrap up. each is sent once per run. money limits"
+        },
+        {
+          "anchor": "set-retry_min_headroom_pct",
+          "key": "retry_min_headroom_pct",
+          "path": "/settings/limits",
+          "text": "retry_min_headroom_pct retry min headroom pct budget left for a retry a task with less of its cap left is not retried until its budget is raised. money limits"
+        },
+        {
+          "anchor": "set-judge_budget_usd",
+          "key": "judge_budget_usd",
+          "path": "/settings/limits",
+          "text": "judge_budget_usd judge budget usd judge cost cap per task when the judge sessions of a task cost this much, no further judge starts and the run is held for you. money limits"
+        },
+        {
+          "anchor": "set-project_daily_budget_usd",
+          "key": "project_daily_budget_usd",
+          "path": "/settings/limits",
+          "text": "project_daily_budget_usd project daily budget usd daily cap per project no new run in a project that has spent this much today. money limits"
+        },
+        {
+          "anchor": "set-weekly_budget_usd",
+          "key": "weekly_budget_usd",
+          "path": "/settings/limits",
+          "text": "weekly_budget_usd weekly budget usd weekly cap no new run once all projects have spent this much in 7 days. money limits"
+        },
+        {
+          "anchor": "lim-usage",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  claude usage  claude usage limits"
+        },
+        {
+          "anchor": "set-max_five_hour_pct",
+          "key": "max_five_hour_pct",
+          "path": "/settings/limits",
+          "text": "max_five_hour_pct max five hour pct stop at 5-hour usage no new run while plan usage in the 5-hour window is at or over this. claude usage limits"
+        },
+        {
+          "anchor": "set-max_seven_day_pct",
+          "key": "max_seven_day_pct",
+          "path": "/settings/limits",
+          "text": "max_seven_day_pct max seven day pct stop at 7-day usage no new run while plan usage in the 7-day window is at or over this. claude usage limits"
+        },
+        {
+          "anchor": "set-usage_max_age_s",
+          "key": "usage_max_age_s",
+          "path": "/settings/limits",
+          "text": "usage_max_age_s usage max age s oldest usage reading trusted an older reading counts as unknown and holds new runs. claude usage limits"
+        },
+        {
+          "anchor": "lim-capacity",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  capacity  capacity limits"
+        },
+        {
+          "anchor": "set-max_concurrent",
+          "key": "max_concurrent",
+          "path": "/settings/limits",
+          "text": "max_concurrent max concurrent sessions at one time working and judging runs, over all machines. raising it adds cost. capacity limits"
+        },
+        {
+          "anchor": "set-max_waiting",
+          "key": "max_waiting",
+          "path": "/settings/limits",
+          "text": "max_waiting max waiting runs waiting at one time runs in ci, waiting to merge or held. reached: no new run. capacity limits"
+        },
+        {
+          "anchor": "set-local_ci_jobs",
+          "key": "local_ci_jobs",
+          "path": "/settings/limits",
+          "text": "local_ci_jobs local ci jobs local ci jobs per machine the rest queue. capacity limits"
+        },
+        {
+          "anchor": "set-mem_floor_mb",
+          "key": "mem_floor_mb",
+          "path": "/settings/limits",
+          "text": "mem_floor_mb mem floor mb memory floor no new run while less memory than this is available. capacity limits"
+        },
+        {
+          "anchor": "set-disk_trim_pct",
+          "key": "disk_trim_pct",
+          "path": "/settings/limits",
+          "text": "disk_trim_pct disk trim pct disk level that starts cleanup above this, idle go build caches are emptied. capacity limits"
+        },
+        {
+          "anchor": "lim-local-ci",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  local ci resources  local ci resources limits"
+        },
+        {
+          "anchor": "set-local_ci_job_cpus",
+          "key": "local_ci_job_cpus",
+          "path": "/settings/limits",
+          "text": "local_ci_job_cpus local ci job cpus cpus reserved per ci job used when local ci jobs is auto. more reserved cpus allow fewer jobs. local ci resources limits"
+        },
+        {
+          "anchor": "set-local_ci_job_mem_gb",
+          "key": "local_ci_job_mem_gb",
+          "path": "/settings/limits",
+          "text": "local_ci_job_mem_gb local ci job mem gb memory reserved per ci job used when local ci jobs is auto. more reserved memory allows fewer jobs. local ci resources limits"
+        },
+        {
+          "anchor": "set-local_ci_jobs_max",
+          "key": "local_ci_jobs_max",
+          "path": "/settings/limits",
+          "text": "local_ci_jobs_max local ci jobs max automatic ci job cap used when local ci jobs is auto. local ci resources limits"
+        },
+        {
+          "anchor": "lim-planner",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  planner queue and timing  planner queue and timing limits"
+        },
+        {
+          "anchor": "set-planner_queue_min",
+          "key": "planner_queue_min",
+          "path": "/settings/limits",
+          "text": "planner_queue_min planner queue min ready tasks wanted per project for each active goal. 0 disables this queue target; event-driven planning continues. planner queue and timing limits"
+        },
+        {
+          "anchor": "set-planner_min_gap_s",
+          "key": "planner_min_gap_s",
+          "path": "/settings/limits",
+          "text": "planner_min_gap_s planner min gap s minimum time between planner wakes owner answers and manual wakes bypass this delay. 0 means no delay. uses the legacy wake gap until this key is saved. planner queue and timing limits"
+        },
+        {
+          "anchor": "set-planner_ack_s",
+          "key": "planner_ack_s",
+          "path": "/settings/limits",
+          "text": "planner_ack_s planner ack s redeliver unanswered work after after three unacknowledged deliveries the planner may be restarted. planner queue and timing limits"
+        },
+        {
+          "anchor": "set-planner_level_quiet_s",
+          "key": "planner_level_quiet_s",
+          "path": "/settings/limits",
+          "text": "planner_level_quiet_s planner level quiet s quiet period for repeated planner reasons 0 disables the quiet period. planner queue and timing limits"
+        },
+        {
+          "anchor": "set-planner_busy_max_s",
+          "key": "planner_busy_max_s",
+          "path": "/settings/limits",
+          "text": "planner_busy_max_s planner busy max s longest busy planner with work due then restart it within the existing restart limit. 0 means no timeout. planner queue and timing limits"
+        },
+        {
+          "anchor": "lim-patience",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  patience  patience limits"
+        },
+        {
+          "anchor": "set-run_max_working_min",
+          "key": "run_max_working_min",
+          "path": "/settings/limits",
+          "text": "run_max_working_min run max working min longest working time per round, 120 by default. then one resume; at the round start plus the limit plus 30 minutes the branch is pushed and the run fails as timed out (an open pr at the head goes to evaluation instead), however late the runner looks. patience limits"
+        },
+        {
+          "anchor": "set-obs_stuck_dispatched_min",
+          "key": "obs_stuck_dispatched_min",
+          "path": "/settings/limits",
+          "text": "obs_stuck_dispatched_min obs stuck dispatched min building counts as stuck after shown as trouble on the board and in the lists. patience limits"
+        },
+        {
+          "anchor": "set-obs_stuck_gate_min",
+          "key": "obs_stuck_gate_min",
+          "path": "/settings/limits",
+          "text": "obs_stuck_gate_min obs stuck gate min gate fixing counts as stuck after shown as trouble on the board and in the lists. patience limits"
+        },
+        {
+          "anchor": "set-obs_stuck_ci_min",
+          "key": "obs_stuck_ci_min",
+          "path": "/settings/limits",
+          "text": "obs_stuck_ci_min obs stuck ci min ci counts as stuck after shown as trouble on the board and in the lists. patience limits"
+        },
+        {
+          "anchor": "set-obs_stuck_judge_min",
+          "key": "obs_stuck_judge_min",
+          "path": "/settings/limits",
+          "text": "obs_stuck_judge_min obs stuck judge min judging counts as stuck after shown as trouble on the board and in the lists. patience limits"
+        },
+        {
+          "anchor": "set-obs_stuck_merge_min",
+          "key": "obs_stuck_merge_min",
+          "path": "/settings/limits",
+          "text": "obs_stuck_merge_min obs stuck merge min merging counts as stuck after shown as trouble on the board and in the lists. patience limits"
+        },
+        {
+          "anchor": "set-gate_hold_blocks",
+          "key": "gate_hold_blocks",
+          "path": "/settings/limits",
+          "text": "gate_hold_blocks gate hold blocks gate blocks before a hold then corrective input is needed; 0 or a value at least the failure cap disables the early hold. patience limits"
+        },
+        {
+          "anchor": "set-gate_max_blocks",
+          "key": "gate_max_blocks",
+          "path": "/settings/limits",
+          "text": "gate_max_blocks gate max blocks gate blocks per round then the task fails for the owner. patience limits"
+        },
+        {
+          "anchor": "set-judge_rounds_max",
+          "key": "judge_rounds_max",
+          "path": "/settings/limits",
+          "text": "judge_rounds_max judge rounds max judge rejections then the task fails. patience limits"
+        },
+        {
+          "anchor": "set-ci_rounds_max",
+          "key": "ci_rounds_max",
+          "path": "/settings/limits",
+          "text": "ci_rounds_max ci rounds max red ci rounds sent back to the session this often, then the task fails. patience limits"
+        },
+        {
+          "anchor": "set-resume_max",
+          "key": "resume_max",
+          "path": "/settings/limits",
+          "text": "resume_max resume max lost sessions resumed per run, then it fails as session lost. patience limits"
+        },
+        {
+          "anchor": "set-retry_max",
+          "key": "retry_max",
+          "path": "/settings/limits",
+          "text": "retry_max retry max retries per task after its first run; then the owner decides. patience limits"
+        },
+        {
+          "anchor": "lim-models",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  models  models limits"
+        },
+        {
+          "anchor": "set-model",
+          "key": "model",
+          "path": "/settings/limits",
+          "text": "model model task and judge model  models limits"
+        },
+        {
+          "anchor": "set-risk_model",
+          "key": "risk_model",
+          "path": "/settings/limits",
+          "text": "risk_model risk model model for risky tasks a sensitive path in scope or in the diff; also the judge of a t3 task. models limits"
+        },
+        {
+          "anchor": "set-risk_model_tier",
+          "key": "risk_model_tier",
+          "path": "/settings/limits",
+          "text": "risk_model_tier risk model tier t3 tasks use the risk model for judge: only the judge of a t3 task; all: its task session too. a sensitive path always picks it. models limits"
+        },
+        {
+          "anchor": "set-effort",
+          "key": "effort",
+          "path": "/settings/limits",
+          "text": "effort effort effort the effort of every session. models limits"
+        },
+        {
+          "anchor": "set-planner_model",
+          "key": "planner_model",
+          "path": "/settings/limits",
+          "text": "planner_model planner model planner model  models limits"
+        },
+        {
+          "anchor": "set-planner_effort",
+          "key": "planner_effort",
+          "path": "/settings/limits",
+          "text": "planner_effort planner effort planner effort  models limits"
+        },
+        {
+          "anchor": "lim-housekeeping",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  housekeeping  housekeeping limits"
+        },
+        {
+          "anchor": "set-backup_interval",
+          "key": "backup_interval",
+          "path": "/settings/limits",
+          "text": "backup_interval backup interval backup every off: only when asked. housekeeping limits"
+        },
+        {
+          "anchor": "set-backup_keep",
+          "key": "backup_keep",
+          "path": "/settings/limits",
+          "text": "backup_keep backup keep backups kept  housekeeping limits"
+        },
+        {
+          "anchor": "set-worktree_keep_h",
+          "key": "worktree_keep_h",
+          "path": "/settings/limits",
+          "text": "worktree_keep_h worktree keep h finished worktrees kept  housekeeping limits"
+        },
+        {
+          "anchor": "set-spec_defect_grace",
+          "key": "spec_defect_grace",
+          "path": "/settings/limits",
+          "text": "spec_defect_grace spec defect grace spec-defect prs kept open a run that failed on a spec defect keeps its pr this long for the planner's retry; 0 or off closes it after 30 minutes. housekeeping limits"
+        },
+        {
+          "anchor": "set-transcript_keep_d",
+          "key": "transcript_keep_d",
+          "path": "/settings/limits",
+          "text": "transcript_keep_d transcript keep d transcripts kept before they are compressed  housekeeping limits"
+        },
+        {
+          "anchor": "set-clean_every_min",
+          "key": "clean_every_min",
+          "path": "/settings/limits",
+          "text": "clean_every_min clean every min cleanup every  housekeeping limits"
+        },
+        {
+          "anchor": "set-go_cache_max_gb",
+          "key": "go_cache_max_gb",
+          "path": "/settings/limits",
+          "text": "go_cache_max_gb go cache max gb go build cache cap  0 or off disables cache trimming. housekeeping limits"
+        },
+        {
+          "anchor": "set-clean_attic_after_d",
+          "key": "clean_attic_after_d",
+          "path": "/settings/limits",
+          "text": "clean_attic_after_d clean attic after d ended worktrees saved to attic after dirty or unmerged worktrees are saved after this age. off leaves them in place indefinitely. housekeeping limits"
+        },
+        {
+          "anchor": "set-clean_tmp_pressure_pct",
+          "key": "clean_tmp_pressure_pct",
+          "path": "/settings/limits",
+          "text": "clean_tmp_pressure_pct clean tmp pressure pct temp disk level that starts cleanup known build/test leftovers idle for two hours may be removed above this level. 0 or off disables this cleanup. housekeeping limits"
+        },
+        {
+          "anchor": "lim-runtime",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  daemon and health  daemon and health limits"
+        },
+        {
+          "anchor": "set-pass_interval_s",
+          "key": "pass_interval_s",
+          "path": "/settings/limits",
+          "text": "pass_interval_s pass interval s time between daemon passes the running daemon reads this before its next wait. daemon and health limits"
+        },
+        {
+          "anchor": "set-standby_check_days",
+          "key": "standby_check_days",
+          "path": "/settings/limits",
+          "text": "standby_check_days standby check days check warm standby every whole days. 0 disables checks. requires a configured standby source. daemon and health limits"
+        },
+        {
+          "anchor": "set-health_max_age_s",
+          "key": "health_max_age_s",
+          "path": "/settings/limits",
+          "text": "health_max_age_s health max age s oldest healthy pass trusted older successful passes make the health check fail. daemon and health limits"
+        },
+        {
+          "anchor": "set-goal_token_tally_s",
+          "key": "goal_token_tally_s",
+          "path": "/settings/limits",
+          "text": "goal_token_tally_s goal token tally s refresh goal token totals every scans local transcripts for cached token totals. 0 disables scans. daemon and health limits"
+        },
+        {
+          "anchor": "lim-reports",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  display and reports  display and reports limits"
+        },
+        {
+          "anchor": "set-obs_label",
+          "key": "obs_label",
+          "path": "/settings/limits",
+          "text": "obs_label obs label factory name shown in the page header and the api. one line, at most 40 characters; empty shows no name. never a host name. display and reports limits"
+        },
+        {
+          "anchor": "set-obs_banner_polling_pct",
+          "key": "obs_banner_polling_pct",
+          "path": "/settings/limits",
+          "text": "obs_banner_polling_pct obs banner polling pct warn when polling is above the spend page warns when polling is above this share of spend. display and reports limits"
+        },
+        {
+          "anchor": "set-obs_banner_rounds_pct",
+          "key": "obs_banner_rounds_pct",
+          "path": "/settings/limits",
+          "text": "obs_banner_rounds_pct obs banner rounds pct warn when review rounds are above the flow page warns when more than this share of prs needed two or more review rounds. display and reports limits"
+        },
+        {
+          "anchor": "set-obs_banner_stage_pct",
+          "key": "obs_banner_stage_pct",
+          "path": "/settings/limits",
+          "text": "obs_banner_stage_pct obs banner stage pct warn when one stage holds more than the flow page warns when one stage holds more than this share of stage hours. display and reports limits"
+        },
+        {
+          "anchor": "set-waste_every_min",
+          "key": "waste_every_min",
+          "path": "/settings/limits",
+          "text": "waste_every_min waste every min waste report every the daemon writes the waste report this often. 0 turns the report off. display and reports limits"
+        },
+        {
+          "anchor": "set-waste_window_h",
+          "key": "waste_window_h",
+          "path": "/settings/limits",
+          "text": "waste_window_h waste window h waste report window the hours each waste report covers; also the rolling window with no outcome. display and reports limits"
+        },
+        {
+          "anchor": "set-waste_held_h",
+          "key": "waste_held_h",
+          "path": "/settings/limits",
+          "text": "waste_held_h waste held h held run counts as waste after a run held longer than this is a held-waiting finding. display and reports limits"
+        },
+        {
+          "anchor": "set-waste_alert_usd",
+          "key": "waste_alert_usd",
+          "path": "/settings/limits",
+          "text": "waste_alert_usd waste alert usd waste alert above one owner alert when waste in the window passes this many dollars (api prices) and nothing merged. display and reports limits"
+        },
+        {
+          "anchor": "set-waste_alert_pct",
+          "key": "waste_alert_pct",
+          "path": "/settings/limits",
+          "text": "waste_alert_pct waste alert pct waste alert above share or when waste is more than this share of the window's spend. display and reports limits"
+        },
+        {
+          "anchor": "set-obs_machine_labels",
+          "key": "obs_machine_labels",
+          "path": "/settings/limits",
+          "text": "obs_machine_labels obs machine labels machine display names names this page shows for machines, as name=label pairs separated by commas: box-a=studio,box-b=build. keys and links keep the machine names. empty shows the names. not the herdr label of a machine, which is on machines. display and reports limits"
+        },
+        {
+          "anchor": "set-herdr_spaces",
+          "key": "herdr_spaces",
+          "path": "/settings/limits",
+          "text": "herdr_spaces herdr spaces herdr app labels on: sessions start with the herdr app's space labels. off: without them. enter on or off. display and reports limits"
+        },
+        {
+          "anchor": "lim-workflow",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  workflow limits  workflow limits limits"
+        },
+        {
+          "anchor": "set-task_workflows",
+          "key": "task_workflows",
+          "path": "/settings/limits",
+          "text": "task_workflows task workflows tasks using workflows  workflow limits limits"
+        },
+        {
+          "anchor": "set-task_workflow_agents",
+          "key": "task_workflow_agents",
+          "path": "/settings/limits",
+          "text": "task_workflow_agents task workflow agents agents per workflow  workflow limits limits"
+        },
+        {
+          "anchor": "set-task_goal",
+          "key": "task_goal",
+          "path": "/settings/limits",
+          "text": "task_goal task goal start task sessions with a goal  workflow limits limits"
+        },
+        {
+          "anchor": "set-task_goal_turns",
+          "key": "task_goal_turns",
+          "path": "/settings/limits",
+          "text": "task_goal_turns task goal turns turns per task goal  workflow limits limits"
+        },
+        {
+          "anchor": "set-spec_max_criteria",
+          "key": "spec_max_criteria",
+          "path": "/settings/limits",
+          "text": "spec_max_criteria spec max criteria most criteria per filed task a task filed with more is refused and must be split; tasks already filed still run. workflow limits limits"
+        },
+        {
+          "anchor": "set-spec_max_files",
+          "key": "spec_max_files",
+          "path": "/settings/limits",
+          "text": "spec_max_files spec max files most files: paths per filed task a task whose spec files: line lists more paths (a directory counts as one) is refused and must be split; tasks already filed still run. workflow limits limits"
+        },
+        {
+          "anchor": "set-spec_manual_rule",
+          "key": "spec_manual_rule",
+          "path": "/settings/limits",
+          "text": "spec_manual_rule spec manual rule manual criteria may not outnumber automatic ones on: a task filed with more manual: criteria than cmd:/test:/flow: ones, or with a manual: criterion asking for a head-bound review, an owner confirmation or a manual capture (unless marked [owner-checked at merge]), is refused; tasks already filed still run. workflow limits limits"
+        },
+        {
+          "anchor": "lim-owner",
+          "key": "",
+          "path": "/settings/limits",
+          "text": "  owner only owner-reserved keys, read-only on this page. owner only limits"
+        },
+        {
+          "anchor": "set-max_day_pct",
+          "key": "max_day_pct",
+          "path": "/settings/limits",
+          "text": "max_day_pct max day pct max_day_pct daily usage cap: the share of the daily allowance after which no new run starts. off: no daily cap. owner only limits"
+        },
+        {
+          "anchor": "set-day_start_hour",
+          "key": "day_start_hour",
+          "path": "/settings/limits",
+          "text": "day_start_hour day start hour day_start_hour the hour the usage day starts. it moves the daily cap's window. owner only limits"
+        },
+        {
+          "anchor": "set-usage_require_5h",
+          "key": "usage_require_5h",
+          "path": "/settings/limits",
+          "text": "usage_require_5h usage require 5h usage_require_5h hold new runs without a 5-hour reading. owner only limits"
+        },
+        {
+          "anchor": "set-t3_auto_merge",
+          "key": "t3_auto_merge",
+          "path": "/settings/limits",
+          "text": "t3_auto_merge t3 auto merge t3_auto_merge merge t3 tasks on a judge merge. owner only limits"
+        },
+        {
+          "anchor": "set-auto_revert",
+          "key": "auto_revert",
+          "path": "/settings/limits",
+          "text": "auto_revert auto revert auto_revert revert a merge that turns main red. owner only limits"
+        },
+        {
+          "anchor": "set-alert_cmd",
+          "key": "alert_cmd",
+          "path": "/settings/limits",
+          "text": "alert_cmd alert cmd alert_cmd the command owner alerts run. a command, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-backup_target",
+          "key": "backup_target",
+          "path": "/settings/limits",
+          "text": "backup_target backup target backup_target where backups are copied. an address, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-backup_dir",
+          "key": "backup_dir",
+          "path": "/settings/limits",
+          "text": "backup_dir backup dir backup_dir where backups are written. a path, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-standby_from",
+          "key": "standby_from",
+          "path": "/settings/limits",
+          "text": "standby_from standby from standby_from the warm standby's source. an address, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-obs_listen",
+          "key": "obs_listen",
+          "path": "/settings/limits",
+          "text": "obs_listen obs listen obs_listen the address this page listens on. changing it from the page could lock you out or open it wider. owner only limits"
+        },
+        {
+          "anchor": "set-session_machines",
+          "key": "session_machines",
+          "path": "/settings/limits",
+          "text": "session_machines session machines session_machines which machines take task sessions. change the placement on machines, through a confirm step. owner only limits"
+        },
+        {
+          "anchor": "set-upstream",
+          "key": "upstream",
+          "path": "/settings/limits",
+          "text": "upstream upstream upstream the factory that upstream tasks are filed to. an address, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-noreply_email",
+          "key": "noreply_email",
+          "path": "/settings/limits",
+          "text": "noreply_email noreply email noreply_email the commit identity of every session, checked by the gate and the merge. owner only limits"
+        },
+        {
+          "anchor": "set-scrub_terms_file",
+          "key": "scrub_terms_file",
+          "path": "/settings/limits",
+          "text": "scrub_terms_file scrub terms file scrub_terms_file the owner terms file the public-text checks read. a path, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-public_text_repos",
+          "key": "public_text_repos",
+          "path": "/settings/limits",
+          "text": "public_text_repos public text repos public_text_repos repos whose pushes and pr text are checked for owner terms. opening it as add-only needs the owner's decision. owner only limits"
+        },
+        {
+          "anchor": "set-frozen_repos",
+          "key": "frozen_repos",
+          "path": "/settings/limits",
+          "text": "frozen_repos frozen repos frozen_repos repos the runner never merges into. a merge guard: opening it as add-only needs the owner's decision. owner only limits"
+        },
+        {
+          "anchor": "set-required_checks",
+          "key": "required_checks",
+          "path": "/settings/limits",
+          "text": "required_checks required checks required_checks ci checks every pr needs before a merge. a merge guard: opening it as add-only needs the owner's decision. owner only limits"
+        },
+        {
+          "anchor": "set-judge_ci_gate",
+          "key": "judge_ci_gate",
+          "path": "/settings/limits",
+          "text": "judge_ci_gate judge ci gate judge_ci_gate pr reads the pr's checks before a merge; none merges without them (a project's ci_gate wins). a merge gate with no hivemill config setter, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-red_main_freeze",
+          "key": "red_main_freeze",
+          "path": "/settings/limits",
+          "text": "red_main_freeze red main freeze red_main_freeze 1 holds merges into a repo while its main is red. a merge gate with no hivemill config setter, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-stale_policy",
+          "key": "stale_policy",
+          "path": "/settings/limits",
+          "text": "stale_policy stale policy stale_policy behind_ok may merge a clean pr behind main without a refresh; strict always refreshes, which restarts ci and adds cost. a merge rule with no hivemill config setter, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-upstream_goal",
+          "key": "upstream_goal",
+          "path": "/settings/limits",
+          "text": "upstream_goal upstream goal upstream_goal the goal `upstream add` files tasks under on the upstream factory. it routes work into another factory, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-machine_name",
+          "key": "machine_name",
+          "path": "/settings/limits",
+          "text": "machine_name machine name machine_name this machine's name in every event line and in machine matching; empty uses the host name. renaming it re-keys the runner and its machine matching, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-boss_quote_ttl_s",
+          "key": "boss_quote_ttl_s",
+          "path": "/settings/limits",
+          "text": "boss_quote_ttl_s boss quote ttl s boss_quote_ttl_s how long an owner quote stays valid for an owner-only approval. it decides how long approvals last, so it stays the owner's. owner only limits"
+        },
+        {
+          "anchor": "set-obs_port",
+          "key": "obs_port",
+          "path": "/settings/limits",
+          "text": "obs_port obs port obs_port the port of this page. changing it from the page could lock you out; set it on the machine. owner only limits"
+        },
+        {
+          "anchor": "set-obs_hub_url",
+          "key": "obs_hub_url",
+          "path": "/settings/limits",
+          "text": "obs_hub_url obs hub url obs_hub_url the all factories hub's address. an address, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-obs_peers",
+          "key": "obs_peers",
+          "path": "/settings/limits",
+          "text": "obs_peers obs peers obs_peers other factories' page addresses for the all factories page. addresses, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "set-otel_endpoint",
+          "key": "otel_endpoint",
+          "path": "/settings/limits",
+          "text": "otel_endpoint otel endpoint otel_endpoint where finished tasks are sent as traces. an address, so the value is never shown here. owner only limits"
+        },
+        {
+          "anchor": "prj-h",
+          "key": "",
+          "path": "/settings/projects",
+          "text": "  projects a plain run picks from turn a registered project on or off (config projects). projects a plain run picks from projects"
+        },
+        {
+          "anchor": "agent-boss",
+          "key": "",
+          "path": "/settings/agents",
+          "text": "  boss session, model, effort, concurrency and role prompt. boss agents"
+        },
+        {
+          "anchor": "agent-boss",
+          "key": "boss_model",
+          "path": "/settings/agents",
+          "text": "boss_model boss model boss model the boss's next session (a start, or a resume after a stop) uses it. a running boss keeps its model until it is stopped and started. boss agents"
+        },
+        {
+          "anchor": "agent-boss",
+          "key": "boss_effort",
+          "path": "/settings/agents",
+          "text": "boss_effort boss effort boss effort the boss's next session uses it. a running boss keeps its effort until it is stopped and started. boss agents"
+        },
+        {
+          "anchor": "agent-planner",
+          "key": "",
+          "path": "/settings/agents",
+          "text": "  planner session, model, effort, concurrency and role prompt. planner agents"
+        },
+        {
+          "anchor": "agent-planner",
+          "key": "planner_model",
+          "path": "/settings/agents",
+          "text": "planner_model planner model planner model the planner's next session (a start or a revive) uses it. a running planner keeps its model until it restarts. planner agents"
+        },
+        {
+          "anchor": "agent-planner",
+          "key": "planner_effort",
+          "path": "/settings/agents",
+          "text": "planner_effort planner effort planner effort the planner's next session uses it. a running planner keeps its effort until it restarts. planner agents"
+        },
+        {
+          "anchor": "agent-task",
+          "key": "",
+          "path": "/settings/agents",
+          "text": "  worker session, model, effort, concurrency and role prompt. worker agents"
+        },
+        {
+          "anchor": "agent-task",
+          "key": "model",
+          "path": "/settings/agents",
+          "text": "model model worker and judge model every new task session and judge session that is not risky uses it. running sessions keep their model. worker agents"
+        },
+        {
+          "anchor": "agent-task",
+          "key": "risk_model",
+          "path": "/settings/agents",
+          "text": "risk_model risk model model for risky work new task and judge sessions on a sensitive path, and judges of t3 tasks, use it (risk_model_tier all: t3 task sessions too). running sessions keep their model. worker agents"
+        },
+        {
+          "anchor": "agent-task",
+          "key": "effort",
+          "path": "/settings/agents",
+          "text": "effort effort worker and judge effort every new task and judge session runs at this effort. running sessions keep theirs. worker agents"
+        },
+        {
+          "anchor": "agent-task-judge",
+          "key": "",
+          "path": "/settings/agents",
+          "text": "  judge session, model, effort, concurrency and role prompt. judge agents"
+        },
+        {
+          "anchor": "models-h",
+          "key": "",
+          "path": "/settings/models",
+          "text": "  models the model catalog with prices, read-only. models models"
+        },
+        {
+          "anchor": "rv-rounds",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  rounds before a task fails  rounds before a task fails review bot"
+        },
+        {
+          "anchor": "rv-rounds",
+          "key": "gate_max_blocks",
+          "path": "/settings/review",
+          "text": "gate_max_blocks gate max blocks gate blocks per round then the task fails for the owner. rounds before a task fails review bot"
+        },
+        {
+          "anchor": "rv-rounds",
+          "key": "judge_rounds_max",
+          "path": "/settings/review",
+          "text": "judge_rounds_max judge rounds max judge rejections then the task fails. rounds before a task fails review bot"
+        },
+        {
+          "anchor": "rv-rounds",
+          "key": "ci_rounds_max",
+          "path": "/settings/review",
+          "text": "ci_rounds_max ci rounds max red ci rounds sent back to the session this often, then the task fails. rounds before a task fails review bot"
+        },
+        {
+          "anchor": "rv-judge",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  judge the judge's model and the risk model. judge review bot"
+        },
+        {
+          "anchor": "rv-merge",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  merging  merging review bot"
+        },
+        {
+          "anchor": "rv-merge",
+          "key": "t3_auto_merge",
+          "path": "/settings/review",
+          "text": "t3_auto_merge t3 auto merge merge t3 on a judge merge merge t3 tasks on a judge merge. merging review bot"
+        },
+        {
+          "anchor": "rv-merge",
+          "key": "auto_revert",
+          "path": "/settings/review",
+          "text": "auto_revert auto revert revert a merge that turns main red revert a merge that turns main red. merging review bot"
+        },
+        {
+          "anchor": "rv-tiers",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  who merges each tier  who merges each tier review bot"
+        },
+        {
+          "anchor": "rv-rules",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  tier rules  tier rules review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "",
+          "path": "/settings/review",
+          "text": "  ci and merge timing  ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "gate_wait_s",
+          "path": "/settings/review",
+          "text": "gate_wait_s gate wait s wait for a test slot legacy setting: the current runner does not read it. changing it has no effect. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "local_ci_timeout_s",
+          "path": "/settings/review",
+          "text": "local_ci_timeout_s local ci timeout s local gate timeout used when a project sets no gate timeout of its own. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "ci_poll_s",
+          "path": "/settings/review",
+          "text": "ci_poll_s ci poll s read ci at most every a gated run reads its pr's checks at most this often. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "ci_timeout_s",
+          "path": "/settings/review",
+          "text": "ci_timeout_s ci timeout s ci pending alert after checks still pending after this send you one alert; the run stays. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "ci_queue_max_min",
+          "path": "/settings/review",
+          "text": "ci_queue_max_min ci queue max min longest ci queue the pr flow controller's limit for a pr queued for ci. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "merge_train",
+          "path": "/settings/review",
+          "text": "merge_train merge train merge train length prs that share no file merge one after another without a fresh ci run each. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "merge_refresh_max",
+          "path": "/settings/review",
+          "text": "merge_refresh_max merge refresh max base refreshes per run successful refreshes onto a moved main per run, then a clean head merges behind main. ci and merge timing review bot"
+        },
+        {
+          "anchor": "rv-timing",
+          "key": "stale_pr_min",
+          "path": "/settings/review",
+          "text": "stale_pr_min stale pr min pr counts as stale after the pr flow controller's age for a pr with no progress. ci and merge timing review bot"
+        },
+        {
+          "anchor": "cap-h",
+          "key": "",
+          "path": "/settings/machines",
+          "text": "  capacity  capacity machines"
+        },
+        {
+          "anchor": "cap-h",
+          "key": "max_concurrent",
+          "path": "/settings/machines",
+          "text": "max_concurrent max concurrent sessions at one time working and judging runs, over all machines together. there is no cap per machine yet. raising it adds cost. capacity machines"
+        },
+        {
+          "anchor": "cap-h",
+          "key": "mem_floor_mb",
+          "path": "/settings/machines",
+          "text": "mem_floor_mb mem floor mb memory floor, this machine no new run starts while this machine has less memory available. capacity machines"
+        },
+        {
+          "anchor": "cap-h",
+          "key": "machine_mem_floor_mb",
+          "path": "/settings/machines",
+          "text": "machine_mem_floor_mb machine mem floor mb memory floor, session machines a machine in the placement list needs this much memory available to take a new task session. capacity machines"
+        },
+        {
+          "anchor": "",
+          "key": "",
+          "path": "/settings/machines",
+          "text": "  machines each machine's mode, label (the herdr app's name) and whether it takes task sessions (session_machines). machines machines"
+        },
+        {
+          "anchor": "add-h",
+          "key": "",
+          "path": "/settings/machines",
+          "text": "  add a machine the hivemill machine add checklist. add a machine machines"
+        },
+        {
+          "anchor": "sk-h",
+          "key": "",
+          "path": "/settings/skills",
+          "text": "  third-party skills registered skills, their pins and install commands. third-party skills skills \u0026 plugins"
+        },
+        {
+          "anchor": "rp-h",
+          "key": "",
+          "path": "/settings/skills",
+          "text": "  role plugins  role plugins skills \u0026 plugins"
+        },
+        {
+          "anchor": "kp-h",
+          "key": "",
+          "path": "/settings/skills",
+          "text": "  kit plugins  kit plugins skills \u0026 plugins"
+        },
+        {
+          "anchor": "mr-h",
+          "key": "",
+          "path": "/settings/mcp",
+          "text": "  effective session configuration loaded mcp servers and role connector settings. effective session configuration connectors / mcp"
+        },
+        {
+          "anchor": "ms-h",
+          "key": "",
+          "path": "/settings/mcp",
+          "text": "  declared servers (inactive) declared mcp servers are not loaded into sessions. declared servers (inactive) connectors / mcp"
+        },
+        {
+          "anchor": "g-modes",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  permission mode per role  permission mode per role guardrails"
+        },
+        {
+          "anchor": "g-add",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  add a deny rule add a deny rule for every role; rules only tighten here. add a deny rule guardrails"
+        },
+        {
+          "anchor": "g-deny",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  deny rules  deny rules guardrails"
+        },
+        {
+          "anchor": "g-allow",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  allow rules  allow rules guardrails"
+        },
+        {
+          "anchor": "g-guard",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  worker guard protected trees, privilege words, push pin, public text, fail closed. worker guard guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "",
+          "path": "/settings/guardrails",
+          "text": "  usage stops  usage stops guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "max_five_hour_pct",
+          "path": "/settings/guardrails",
+          "text": "max_five_hour_pct max five hour pct stop at 5-hour usage no new run while plan usage in the 5-hour window is at or over this. usage stops guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "max_seven_day_pct",
+          "path": "/settings/guardrails",
+          "text": "max_seven_day_pct max seven day pct stop at 7-day usage no new run while plan usage in the 7-day window is at or over this. usage stops guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "max_day_pct",
+          "path": "/settings/guardrails",
+          "text": "max_day_pct max day pct daily usage cap no new run once the weekly plan usage has risen this many percentage points since the day began (day_start_hour). off: no daily cap. whole points from 1 to 100. usage stops guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "usage_max_age_s",
+          "path": "/settings/guardrails",
+          "text": "usage_max_age_s usage max age s oldest usage reading trusted an older reading counts as unknown and holds new runs. the reading is refreshed only while an interactive claude session renders its status line, so a low value holds dispatch more often. whole seconds from 300 to 3600. usage stops guardrails"
+        },
+        {
+          "anchor": "g-stops",
+          "key": "usage_require_5h",
+          "path": "/settings/guardrails",
+          "text": "usage_require_5h usage require 5h require the 5-hour reading on: a reading with no 5-hour field counts as unknown and holds new runs. usage stops guardrails"
+        },
+        {
+          "anchor": "",
+          "key": "",
+          "path": "/settings/keys",
+          "text": "  api keys \u0026 secrets the secrets the factory uses, by name: github token, alert_cmd, ntfy topic, app store connect; add or replace a secret. api keys \u0026 secrets api keys \u0026 secrets"
+        },
+        {
+          "anchor": "n-ch",
+          "key": "",
+          "path": "/settings/notifications",
+          "text": "  channels alert_cmd and the ntfy topic. channels notifications"
+        },
+        {
+          "anchor": "n-ev",
+          "key": "",
+          "path": "/settings/notifications",
+          "text": "  events that alert  events that alert notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "",
+          "path": "/settings/notifications",
+          "text": "  how often  how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "alert_every_s",
+          "path": "/settings/notifications",
+          "text": "alert_every_s alert every s dead-man alert, at most every health --alert sends at most one dead-man alert per this many seconds. how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "blocker_alert_s",
+          "path": "/settings/notifications",
+          "text": "blocker_alert_s blocker alert s nothing could start for one owner alert names the blocking tasks after this long with no task startable. how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "ask_alert_h",
+          "path": "/settings/notifications",
+          "text": "ask_alert_h ask alert h open questions older than owner questions older than this go out together in one alert. how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "idle_alert_min",
+          "path": "/settings/notifications",
+          "text": "idle_alert_min idle alert min idle with an active goal for no dispatch for this long while a goal is active; 0 uses the hours below. how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "idle_alert_h",
+          "path": "/settings/notifications",
+          "text": "idle_alert_h idle alert h idle, in hours used when the minutes above are 0. how often notifications"
+        },
+        {
+          "anchor": "n-int",
+          "key": "ci_timeout_s",
+          "path": "/settings/notifications",
+          "text": "ci_timeout_s ci timeout s ci checks still pending after one owner alert per run; the run stays. how often notifications"
+        },
+        {
+          "anchor": "n-int2",
+          "key": "",
+          "path": "/settings/notifications",
+          "text": "  integrations  integrations notifications"
+        },
+        {
+          "anchor": "aud-h",
+          "key": "",
+          "path": "/settings/audit",
+          "text": "  changes made from this page every console change: who, what, old and new. changes made from this page audit"
+        },
+        {
+          "anchor": "set-fork_boss_alerts",
+          "key": "fork_boss_alerts",
+          "path": "/settings/fork",
+          "text": "fork_boss_alerts fork boss alerts boss alerts on (the default): you get an alert when the boss cannot be woken, and when boss work stays unanswered. boss fork"
+        },
+        {
+          "anchor": "set-fork_wake_alert_s",
+          "key": "fork_wake_alert_s",
+          "path": "/settings/fork",
+          "text": "fork_wake_alert_s fork wake alert s undeliverable wake alert after (seconds) how long the boss wake may stay undeliverable (busy, a dialog, a half-typed line) before an alert. a missing boss terminal alerts at once. boss fork"
+        },
+        {
+          "anchor": "set-fork_stale_work_alert_s",
+          "key": "fork_stale_work_alert_s",
+          "path": "/settings/fork",
+          "text": "fork_stale_work_alert_s fork stale work alert s unanswered boss work alert after (seconds) how long a boss item may stay open without the boss seeing it before an alert; three deliveries without an answer alert at once. boss fork"
+        },
+        {
+          "anchor": "set-fork_require_estimate",
+          "key": "fork_require_estimate",
+          "path": "/settings/fork",
+          "text": "fork_require_estimate fork require estimate work needs an estimated taskosaur task on: no task starts until it or its goal is linked to a taskosaur task with a size and a complexity. off removes the rule: tasks start with no taskosaur task at all. price limits fork"
+        },
+        {
+          "anchor": "set-fork_code_review",
+          "key": "fork_code_review",
+          "path": "/settings/fork",
+          "text": "fork_code_review fork code review code review step on: the gate refuses a finish until the session ran /code-review in that round, as upstream does. off (the default): no /code-review is needed; the session still writes findings.json, and the gate's other checks, ci and the judge still decide. off loosens the gate on purpose. gates fork"
+        },
+        {
+          "anchor": "set-fork_pool",
+          "key": "fork_pool",
+          "path": "/settings/fork",
+          "text": "fork_pool fork pool reuse task clones on: an ended, clean task clone is reset and kept for the next task of its project, with its ignored build folders (installed dependencies). off (the default): ended clones are removed, as upstream does. workspaces fork"
+        },
+        {
+          "anchor": "set-fork_pool_max",
+          "key": "fork_pool_max",
+          "path": "/settings/fork",
+          "text": "fork_pool_max fork pool max pooled clones per project how many free clones the pool keeps for one project; a clone beyond it is removed. workspaces fork"
+        },
+        {
+          "anchor": "set-fork_postinit_files",
+          "key": "fork_postinit_files",
+          "path": "/settings/fork",
+          "text": "fork_postinit_files fork postinit files post-init files copied from the project checkout into each new or reused task clone, comma separated, and only when git ignores the file there. paths inside the checkout; empty turns the step off. workspaces fork"
+        },
+        {
+          "anchor": "set-fork_price_xs",
+          "key": "fork_price_xs",
+          "path": "/settings/fork",
+          "text": "fork_price_xs fork price xs price of size xs (usd) the cost limit of a run whose taskosaur story or task has size xs. a story counts every session of its goal. reaching it holds the run and asks you. a change applies to runs started after it. price limits fork"
+        },
+        {
+          "anchor": "set-fork_price_s",
+          "key": "fork_price_s",
+          "path": "/settings/fork",
+          "text": "fork_price_s fork price s price of size s (usd) the cost limit of a run whose taskosaur story or task has size s. a story counts every session of its goal. reaching it holds the run and asks you. a change applies to runs started after it. price limits fork"
+        },
+        {
+          "anchor": "set-fork_price_m",
+          "key": "fork_price_m",
+          "path": "/settings/fork",
+          "text": "fork_price_m fork price m price of size m (usd) the cost limit of a run whose taskosaur story or task has size m. a story counts every session of its goal. reaching it holds the run and asks you. a change applies to runs started after it. price limits fork"
+        },
+        {
+          "anchor": "set-fork_price_l",
+          "key": "fork_price_l",
+          "path": "/settings/fork",
+          "text": "fork_price_l fork price l price of size l (usd) the cost limit of a run whose taskosaur story or task has size l. a story counts every session of its goal. reaching it holds the run and asks you. a change applies to runs started after it. price limits fork"
+        },
+        {
+          "anchor": "set-fork_price_xl",
+          "key": "fork_price_xl",
+          "path": "/settings/fork",
+          "text": "fork_price_xl fork price xl price of size xl (usd) the cost limit of a run whose taskosaur story or task has size xl. a story counts every session of its goal. reaching it holds the run and asks you. a change applies to runs started after it. price limits fork"
+        },
+        {
+          "anchor": "set-tsr_web_url",
+          "key": "tsr_web_url",
+          "path": "/settings/fork",
+          "text": "tsr_web_url tsr web url taskosaur web address where a taskosaur key opens: this address, then /tasks/ and the key. empty: keys are plain text. console and links fork"
+        },
+        {
+          "anchor": "set-fork_sidebar_width",
+          "key": "fork_sidebar_width",
+          "path": "/settings/fork",
+          "text": "fork_sidebar_width fork sidebar width sidebar width (pixels) the width of the console's left sidebar; dragging its right edge saves it here. console and links fork"
+        },
+        {
+          "anchor": "set-fork_theme",
+          "key": "fork_theme",
+          "path": "/settings/fork",
+          "text": "fork_theme fork theme theme the console's colours, for every browser that opens it. console and links fork"
+        },
+        {
+          "anchor": "set-console_sign_in",
+          "key": "console_sign_in",
+          "path": "/settings/fork",
+          "text": "console_sign_in console sign in sign-in off (the default): anyone who reaches the console can change everything, with no sign-in. on: the console is read-only until you open a link from `hivemill console login` on the factory's machine. console and links fork"
+        },
+        {
+          "anchor": "set-fork_tsr_project",
+          "key": "fork_tsr_project",
+          "path": "/settings/fork",
+          "text": "fork_tsr_project fork tsr project project the boss plans in the taskosaur project slug of the epic below; empty: any. a create in another project is refused. taskosaur fork"
+        },
+        {
+          "anchor": "set-fork_tsr_epic",
+          "key": "fork_tsr_epic",
+          "path": "/settings/fork",
+          "text": "fork_tsr_epic fork tsr epic epic the boss plans under the taskosaur epic key the boss may create stories and tasks under (the epic, or a story directly under it). empty: the boss creates nothing. taskosaur fork"
+        },
+        {
+          "anchor": "set-workflow_engine",
+          "key": "workflow_engine",
+          "path": "/settings/fork",
+          "text": "workflow_engine workflow engine story-run engine on: the hivemill-workflow timer runs taskosaur stories child by child. off: its tick does nothing. workflow engine fork"
+        },
+        {
+          "anchor": "set-workflow_ci",
+          "key": "workflow_ci",
+          "path": "/settings/fork",
+          "text": "workflow_ci workflow ci how a story finishes github: a pull request through the gate, ci, judge and merge. local: the project's tests here, then a direct landing. none: a direct landing without tests. workflow engine fork"
+        },
+        {
+          "anchor": "set-workflow_reviewer_session",
+          "key": "workflow_reviewer_session",
+          "path": "/settings/fork",
+          "text": "workflow_reviewer_session workflow reviewer session child reviewer session fresh: a new reviewer for every child and round. keep: the last reviewer is resumed. workflow engine fork"
+        }
+      ],
+      "links": {
+        "agents": "/settings/agents",
+        "skills": "/settings/skills",
+        "tasks": "/tasks",
+        "usage": "/limits"
+      },
+      "mcp": [],
+      "models": [],
+      "search_action": "/settings/search",
+      "tab_label": "Connectors / MCP",
+      "tabs": [
+        {
+          "current": false,
+          "href": "/settings/limits",
+          "id": "limits",
+          "label": "Limits"
+        },
+        {
+          "current": false,
+          "href": "/settings/projects",
+          "id": "projects",
+          "label": "Projects"
+        },
+        {
+          "current": false,
+          "href": "/settings/agents",
+          "id": "agents",
+          "label": "Agents"
+        },
+        {
+          "current": false,
+          "href": "/settings/models",
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "current": false,
+          "href": "/settings/review",
+          "id": "review",
+          "label": "Review bot"
+        },
+        {
+          "current": false,
+          "href": "/settings/machines",
+          "id": "machines",
+          "label": "Machines"
+        },
+        {
+          "current": false,
+          "href": "/settings/skills",
+          "id": "skills",
+          "label": "Skills \u0026 plugins"
+        },
+        {
+          "current": true,
+          "href": "/settings/mcp",
+          "id": "mcp",
+          "label": "Connectors / MCP"
+        },
+        {
+          "current": false,
+          "href": "/settings/guardrails",
+          "id": "guardrails",
+          "label": "Guardrails"
+        },
+        {
+          "current": false,
+          "href": "/settings/keys",
+          "id": "keys",
+          "label": "API keys \u0026 secrets"
+        },
+        {
+          "current": false,
+          "href": "/settings/notifications",
+          "id": "notifications",
+          "label": "Notifications"
+        },
+        {
+          "current": false,
+          "href": "/settings/audit",
+          "id": "audit",
+          "label": "Audit"
+        },
+        {
+          "current": false,
+          "href": "/settings/fork",
+          "id": "fork",
+          "label": "Fork"
+        },
+        {
+          "current": false,
+          "href": "/settings/files",
+          "id": "files",
+          "label": "Files"
+        },
+        {
+          "current": false,
+          "href": "/settings/builtin",
+          "id": "builtin",
+          "label": "Built-in"
+        },
+        {
+          "current": false,
+          "href": "/settings/users",
+          "id": "users",
+          "label": "Users"
+        }
+      ]
+    },
+    "shell": {
+      "home": "/",
+      "reload": "/settings/mcp?refresh=1",
+      "scope_label": "This factory",
+      "usage_note": "",
+      "waits": ""
+    },
+    "tsr": {}
+  },
+  "kind": "settings",
+  "nav": {
+    "alerts": {
+      "open": 0,
+      "worst": ""
+    },
+    "groups": [
+      {
+        "items": [
+          {
+            "href": "/",
+            "key": "home",
+            "label": "Overview"
+          },
+          {
+            "href": "/goals",
+            "key": "goals",
+            "label": "Goals"
+          },
+          {
+            "href": "/tasks",
+            "key": "tasks",
+            "label": "Tasks"
+          },
+          {
+            "href": "/board",
+            "key": "board",
+            "label": "Board"
+          }
+        ],
+        "name": "Work"
+      },
+      {
+        "items": [
+          {
+            "href": "/flow",
+            "key": "flow",
+            "label": "Flow"
+          },
+          {
+            "href": "/quality",
+            "key": "quality",
+            "label": "Quality"
+          },
+          {
+            "href": "/spend",
+            "key": "spend",
+            "label": "Spend \u0026 tokens"
+          },
+          {
+            "href": "/changelog",
+            "key": "changelog",
+            "label": "Changelog"
+          }
+        ],
+        "name": "Insights"
+      },
+      {
+        "items": [
+          {
+            "href": "/machines",
+            "key": "machines",
+            "label": "Machines"
+          },
+          {
+            "current": true,
+            "href": "/settings/limits",
+            "key": "settings",
+            "label": "Settings"
+          }
+        ],
+        "name": "System"
+      }
+    ],
+    "primary": [
+      {
+        "Current": "",
+        "Href": "/",
+        "Icon": "home",
+        "Label": "Home"
+      },
+      {
+        "Current": "",
+        "Href": "/tasks",
+        "Icon": "tasks",
+        "Label": "Work"
+      },
+      {
+        "Current": "",
+        "Href": "/flow",
+        "Icon": "flow",
+        "Label": "Insights"
+      },
+      {
+        "Current": "page",
+        "Href": "/settings/limits",
+        "Icon": "limits",
+        "Label": "Settings"
+      }
+    ],
+    "rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-02T12:00:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 0,
+      "Open": 0,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 0,
+          "Waits": false
+        }
+      ],
+      "Running": 0,
+      "Waits": false
+    },
+    "section": null,
+    "theme": "gray",
+    "width": 240
+  },
+  "now": "2026-01-10T12:00:00Z",
+  "open": false,
+  "page": {
+    "AsOf": "2026-01-10T12:00:00Z",
+    "AsksLocal": false,
+    "BoardPg": null,
+    "ChangesPg": null,
+    "Console": {
+      "Agents": null,
+      "Builtin": null,
+      "CSRF": "csrf-fixture",
+      "Changes": null,
+      "Confirm": null,
+      "Errs": null,
+      "Ext": null,
+      "Files": null,
+      "Fork": null,
+      "Groups": null,
+      "LoginErr": "",
+      "MCP": {
+        "Roles": [
+          {
+            "Connectors": "off",
+            "Err": "",
+            "Role": "task",
+            "Src": {
+              "Title": "The copy built into this hivemill binary",
+              "Word": "built-in"
+            },
+            "Template": "roles/hivemill/task.json.in"
+          },
+          {
+            "Connectors": "off",
+            "Err": "",
+            "Role": "task-judge",
+            "Src": {
+              "Title": "The copy built into this hivemill binary",
+              "Word": "built-in"
+            },
+            "Template": "roles/hivemill/task-judge.json.in"
+          },
+          {
+            "Connectors": "off",
+            "Err": "",
+            "Role": "planner",
+            "Src": {
+              "Title": "The copy built into this hivemill binary",
+              "Word": "built-in"
+            },
+            "Template": "roles/hivemill/planner.json.in"
+          },
+          {
+            "Connectors": "off",
+            "Err": "",
+            "Role": "boss",
+            "Src": {
+              "Title": "The copy built into this hivemill binary",
+              "Word": "built-in"
+            },
+            "Template": "roles/hivemill/boss.json.in"
+          }
+        ],
+        "Servers": null,
+        "Strict": "--strict-mcp-config --mcp-config {\"mcpServers\":{}}"
+      },
+      "Machines": null,
+      "Models": null,
+      "Navigation": {},
+      "Projects": null,
+      "Review": null,
+      "Saved": "",
+      "Search": null,
+      "Signed": true,
+      "Skills": null,
+      "SysConfirm": null,
+      "Tab": "mcp",
+      "Users": null
+    },
+    "Crumbs": [
+      {
+        "Href": "/",
+        "Label": "now"
+      }
+    ],
+    "Days": 30,
+    "Decisions": null,
+    "Events": null,
+    "F": {},
+    "FlowPg": null,
+    "Foreign": false,
+    "Goal": "",
+    "GoalPg": null,
+    "GoalTitle": "",
+    "Goals": null,
+    "GoalsPg": null,
+    "Harnesses": null,
+    "HasHub": false,
+    "Head": null,
+    "HomePg": null,
+    "HubOnly": false,
+    "HubPg": null,
+    "HubURL": "",
+    "Investigation": null,
+    "Kind": "settings",
+    "Label": "",
+    "LimitsPg": null,
+    "LoadErr": "",
+    "MachPg": null,
+    "Machines": null,
+    "Me": "box-a",
+    "NotFound": "",
+    "Now": "2026-01-10 12:00 UTC",
+    "NowPg": null,
+    "OriginView": null,
+    "PFilter": "",
+    "Panel": null,
+    "Portfolio": null,
+    "Project": "",
+    "Projects": [
+      "www"
+    ],
+    "QualityPg": null,
+    "Rail": {
+      "AllMachines": 0,
+      "Cap": 2,
+      "Hub": false,
+      "KnownProjects": [],
+      "Left": "",
+      "Machines": [
+        {
+          "coordinator": true,
+          "cpus": 4,
+          "disk_used_pct": 10,
+          "down": false,
+          "free_slots": 2,
+          "label": "box-a",
+          "last_seen": "2026-01-02T12:00:00Z",
+          "load_1m": 0.5,
+          "mem_available_mb": 8192,
+          "name": "box-a",
+          "running": 0,
+          "swap_used_mb": 0
+        }
+      ],
+      "Needs": 0,
+      "Open": 0,
+      "Peers": null,
+      "Projects": [
+        {
+          "Name": "www",
+          "Open": 0,
+          "Waits": false
+        }
+      ],
+      "Running": 0,
+      "Waits": false
+    },
+    "Range": {},
+    "RangeErr": "",
+    "Run": null,
+    "Section": "settings",
+    "Sel": {},
+    "Session": null,
+    "Sessions": null,
+    "Sources": null,
+    "SpendPg": null,
+    "Tab": "",
+    "Task": null,
+    "TaskTitle": "",
+    "Tasks": null,
+    "TasksPg": null,
+    "TermsNote": "",
+    "Theme": "",
+    "Title": "Settings: connectors",
+    "Transcript": null,
+    "UsageRead": {
+      "age_sec": 0,
+      "failed": false,
+      "incomplete": false,
+      "refreshing": false
+    },
+    "Waiting": 0
+  },
+  "path": "/settings/mcp",
+  "signed": true,
+  "title": "Settings: connectors",
+  "tz_offset_min": 0
+}
