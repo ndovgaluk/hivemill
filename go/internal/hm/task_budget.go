@@ -94,7 +94,7 @@ func (r *Runner) TaskBudgetOf(task string) *TaskBudget {
 // taskLimit is the cost limit that applies to task, and the task's own budget when that is where it comes from. ok is
 // false when task_budget_usd is off.
 func (r *Runner) taskLimit(task string) (limit float64, own *TaskBudget, ok bool) {
-	limit, ok = cfgFloat(r.Store, "task_budget_usd")
+	limit, ok = r.forkTaskLimitBase(task) // seam S102: the price of the task's Taskosaur size (fork_price.go)
 	if !ok {
 		return 0, nil, false
 	}
@@ -192,6 +192,7 @@ func (r *Runner) SetTaskBudget(task string, usd float64) error {
 	}
 	_ = r.Log.Emit("task.budget", nil, Event{TaskID: task, Data: data})
 	r.ownerAlert("hivemill-task-budget", text)
+	r.forkPriceResume(task) // seam S105: a run held at its price continues (fork_price.go)
 	return nil
 }
 

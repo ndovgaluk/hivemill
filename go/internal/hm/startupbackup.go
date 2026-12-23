@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-const startupBackupAge = 5 * time.Minute
-
 // startupBackup protects the pre-pass database on every restart, independently
 // of backup_interval. A recent, readable snapshot avoids a restart-loop copy.
 // A backup failure is visible to the owner but must not stop the daemon.
@@ -20,7 +18,7 @@ func (r *Runner) startupBackup(now time.Time) {
 			p := paths[i]
 			stamp := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(p), "factory-"), ".db")
 			at, err := time.Parse("20060102T150405Z", stamp)
-			if err != nil || at.After(now) || now.Sub(at) > startupBackupAge {
+			if err != nil || at.After(now) || now.Sub(at) > r.biStartupBackupAge() { // seam S249 (HM-176)
 				continue
 			}
 			st, err := os.Lstat(p)

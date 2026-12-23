@@ -3,6 +3,7 @@ package hm
 import (
 	"encoding/json"
 	"errors"
+	"factory/go/internal/guard"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,7 +40,7 @@ func TestGuardExportIsWrittenForAStandaloneHome(t *testing.T) {
 		t.Fatal(err)
 	}
 	if doc.Version != 1 || doc.GeneratedAt != "2026-11-25T08:00:00+00:00" || doc.Config["public_text_repos"] != "zz-test/www" ||
-		doc.Config["test_sandbox"] != "0" || len(doc.Config) != 5 || doc.AgentGoals["claude-coder-t-0001-a7"] != "G-001" ||
+		doc.Config["test_sandbox"] != "0" || len(doc.Config) != 7 || doc.Config[guard.ExportMaxAgeKey] != "900" || doc.Config[guard.BossInboxMaxKey] != "8000" || doc.AgentGoals["claude-coder-t-0001-a7"] != "G-001" ||
 		doc.Worktrees["T-0001"] != "/wt/G-001-T-0001" {
 		t.Errorf("export: %s", b)
 	}

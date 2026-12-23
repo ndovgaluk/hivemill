@@ -26,7 +26,6 @@ const (
 
 	flowStageCI = "ci" // Merge's hint: the merge waits on checks (ci_queued or ci_running)
 
-	rerunTries = 5 // `gh run rerun` of a cancelled run, before the real result is read again
 )
 
 // FlowState is the run's current flow state (Run.Flow; nil: no PR in flight).
@@ -374,7 +373,7 @@ func (r *Runner) rerunPending(run *Run) {
 			if rr.Tries == nil {
 				rr.Tries = map[string]int{}
 			}
-			if rr.Tries[id]++; rr.Tries[id] >= rerunTries { // give this run up: its real result is read again
+			if rr.Tries[id]++; rr.Tries[id] >= r.biRerunTries() { // seam S238 (HM-176): give this run up: its real result is read again
 				rr.Masked = slices.DeleteFunc(rr.Masked, func(l string) bool { return actionsRun(map[string]any{"detailsUrl": l}) == id })
 				continue
 			}

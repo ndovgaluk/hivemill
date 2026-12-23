@@ -114,14 +114,14 @@ func (s *obsServer) notifyPage(entered, errs map[string]string) *notifyPage {
 	case n.AlertCmd:
 		n.Delivery = "Every alert is written to logs/alerts.log, then alert_cmd runs with the title and text."
 	case GOOS == "darwin":
-		n.Delivery = "Every alert is written to logs/alerts.log and shown as a notification on this Mac. Set alert_cmd in the boss chat to send it elsewhere."
+		n.Delivery = "Every alert is written to logs/alerts.log and shown as a notification on this Mac. Set alert_cmd on Limits (Owner only) to send it elsewhere."
 	default:
-		n.Delivery = "Every alert is only written to logs/alerts.log. Set alert_cmd in the boss chat to have it sent to you."
+		n.Delivery = "Every alert is only written to logs/alerts.log. Set alert_cmd on Limits (Owner only) to have it sent to you."
 	}
 	for _, d := range notifyKeys {
-		help := fmt.Sprintf("%s Whole numbers from %d to %d; only lowers here, raise it in the boss chat.", d.help, max(d.min, 1), notifyMax(d.unit))
+		help := fmt.Sprintf("%s Whole numbers from %d to %d.", d.help, max(d.min, 1), notifyMax(d.unit))
 		if d.key == "idle_alert_min" {
-			help = fmt.Sprintf("%s Whole numbers from 1 to %d; only lowers here. Switching to the hours (0) or raising it is done in the boss chat.", d.help, notifyMax(d.unit))
+			help = fmt.Sprintf("%s Whole numbers from 0 to %d; 0 switches to the hours.", d.help, notifyMax(d.unit))
 		}
 		r := notifyRow{Key: d.key, Name: d.name, Help: help, Unit: d.unit, Value: strings.TrimSpace(s.r.Store.Cfg(d.key)),
 			Source: s.settingsSource(d.key), Err: errs[d.key]}

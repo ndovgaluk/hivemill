@@ -56,7 +56,7 @@ func forkIsPage(path string) bool {
 			return false
 		}
 	}
-	return slices.Contains(obsRoutes(), path)
+	return slices.Contains(obsRoutes(), path) || path == forkSettingsPath || path == forkFilesPath || path == forkBuiltinPath || path == forkUsersPath
 }
 
 type forkPageKey struct{}
@@ -64,14 +64,17 @@ type forkPageKey struct{}
 // forkPageAuth is what the envelope says about the reader, worked out where the console's directory is known.
 type forkPageAuth struct {
 	signed bool
+	open   bool // HM-168: console_sign_in off, nothing to sign in to
 	csrf   string
-	nav    func(*obsPage) *forkNavLists // the sidebar lists (fork_nav.go); nil on the hub
+	nav    func(*obsPage) forkPageExtras // the sidebar lists and Taskosaur links (fork_nav.go); nil on the hub
+	post   bool                          // a console POST that asked for JSON (fork_post_json.go)
+	user   *forkEnvUser                  // HM-179: the signed-in user (sign-in on)
 }
 
 // forkPageRequest turns a twin request into the page request it mirrors, marked for forkPageJSON. Any other request
 // is returned as it is. nil: the answer is written (not a page). dir is the console's directory, "" for a hub (no
 // console: never signed). nav builds the sidebar lists (nil: none).
-func forkPageRequest(w http.ResponseWriter, req *http.Request, dir string, now time.Time, nav func(*obsPage) *forkNavLists) (http.ResponseWriter, *http.Request) {
+func forkPageRequest(w http.ResponseWriter, req *http.Request, dir string, now time.Time, nav func(*obsPage) forkPageExtras) (http.ResponseWriter, *http.Request) {
 	rest, twin := strings.CutPrefix(req.URL.Path, forkPagePrefix)
 	if !twin || (rest != "" && !strings.HasPrefix(rest, forkPathRoot)) {
 		// A settings page read at its own address with Accept: application/json answers the same envelope: the
@@ -89,12 +92,14 @@ func forkPageRequest(w http.ResponseWriter, req *http.Request, dir string, now t
 	if dir != "" {
 		// The session cookie is sent to /settings and /act only, so a fetch of a twin usually carries just the form
 		// cookie; both prove an open session, and the form token is the csrf a page's forms carry either way.
-		if sess := sessionOf(req); validSession(dir, sess, now) {
+		if sess := forkSession(dir, req, now); sess != "" {
 			auth = forkPageAuth{signed: true, csrf: csrfToken(sess)}
-		} else if tok := formTokenOf(req); validForm(dir, tok, now) {
+		} else if tok := forkFormToken(dir, req, now); tok != "" {
 			auth = forkPageAuth{signed: true, csrf: tok}
 		}
 	}
+	auth.open = dir != "" && forkOpen(dir)
+	auth.user = forkUserOf(dir, req, now)
 	auth.nav = nav
 	out := req.Clone(context.WithValue(req.Context(), forkPageKey{}, auth))
 	out.URL.Path, out.URL.RawPath = rest, ""
@@ -157,10 +162,15 @@ func (f *forkPageWriter) Write(b []byte) (int, error) {
 }
 
 type forkPageNav struct {
-	Primary []obsNavItem  `json:"primary"`
-	Section []obsNavItem  `json:"section"`
-	Rail    *obsRail      `json:"rail"`
-	Lists   *forkNavLists `json:"lists,omitempty"` // the fork's sidebar lists (fork_nav.go)
+	Primary []obsNavItem   `json:"primary"`
+	Section []obsNavItem   `json:"section"`
+	Rail    *obsRail       `json:"rail"`
+	Lists   *forkNavLists  `json:"lists,omitempty"`  // the fork's sidebar lists (fork_nav.go)
+	Alerts  *forkNavAlerts `json:"alerts,omitempty"` // open owner alerts (fork_alerts_view.go)
+	// the sidebar's groups, width and theme (fork_nav_groups.go, fork_settings_console.go)
+	Groups []forkNavSection `json:"groups,omitempty"`
+	Width  int              `json:"width,omitempty"`
+	Theme  string           `json:"theme,omitempty"`
 }
 
 type forkPageEnvelope struct {
@@ -172,7 +182,9 @@ type forkPageEnvelope struct {
 	Now         string         `json:"now"`
 	TZOffsetMin int            `json:"tz_offset_min"`
 	Signed      bool           `json:"signed"`
+	Open        bool           `json:"open"`
 	CSRF        string         `json:"csrf,omitempty"`
+	User        *forkEnvUser   `json:"user,omitempty"` // HM-179
 	Page        *obsPage       `json:"page"`
 	Derived     map[string]any `json:"derived"`
 	Nav         forkPageNav    `json:"nav"`
@@ -191,10 +203,32 @@ func forkPageJSON(w http.ResponseWriter, req *http.Request, p *obsPage, code int
 	}
 	_, off := p.AsOf.Local().Zone()
 	env := forkPageEnvelope{API: ForkPageAPI, Kind: p.Kind, Path: req.URL.Path, Title: p.Title, Crumbs: p.Crumbs,
-		Now: p.AsOf.Format(time.RFC3339), TZOffsetMin: off / 60, Signed: auth.signed, CSRF: auth.csrf, Page: p,
-		Derived: forkDerived(p), Nav: forkPageNav{Primary: p.PrimaryNav(), Section: p.SectionNav(), Rail: p.Rail}}
+		Now: p.AsOf.Format(time.RFC3339), TZOffsetMin: off / 60, Signed: auth.signed, Open: auth.open, CSRF: auth.csrf, User: auth.user, Page: p,
+		Derived: forkDerived(p), Nav: forkPageNav{Primary: p.PrimaryNav(), Section: p.SectionNav(), Rail: p.Rail, Groups: forkNavGroups(p)}}
+	env.Derived[forkDerivedTsr], env.Derived[forkDerivedControl] = forkTsrView{}, forkControlView{Holds: map[string]forkHoldView{}}
 	if auth.nav != nil {
-		env.Nav.Lists = auth.nav(p)
+		x := auth.nav(p)
+		env.Nav.Lists, env.Derived[forkDerivedTsr], env.Derived[forkDerivedControl] = x.Lists, x.Tsr, x.Control
+		if x.Gate != nil {
+			env.Derived[forkDerivedGate] = x.Gate
+		}
+		if x.Pool != nil {
+			env.Derived[forkDerivedPool] = x.Pool
+		}
+		if x.Story != nil {
+			env.Derived[forkDerivedStoryRun] = x.Story
+		}
+		if x.Price != nil {
+			env.Derived[forkDerivedPrice] = x.Price
+		}
+		env.Nav.Alerts, env.Nav.Width, env.Nav.Theme = x.Alerts, x.Width, x.Theme
+		if x.Home != nil {
+			env.Derived[forkDerivedAlerts], env.Derived[forkDerivedBoss] = x.Home.Alerts, x.Home.Boss
+		}
+	}
+	if auth.post {
+		forkPostPageJSON(w, req, p, code, env)
+		return true
 	}
 	forkJSON(w, req, code, env)
 	return true

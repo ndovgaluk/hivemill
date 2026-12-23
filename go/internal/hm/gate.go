@@ -43,9 +43,8 @@ type Rerun struct {
 	took    time.Duration
 }
 
-// baseRunBudget caps the sum of the time limits of the proofs run again on the base commit, so that pass cannot push a
-// gate with slow or hanging proofs past the Stop hook's timeout.
-var baseRunBudget = 8 * time.Minute
+// gate_base_budget_s (fork_settings_builtin.go) caps the sum of the time limits of the proofs run again on the base
+// commit, so that pass cannot push a gate with slow or hanging proofs past the Stop hook's timeout.
 
 // baseSlack and twice its head run time is what a proof gets on the base commit: one that hangs there is cut.
 var baseSlack = time.Minute
@@ -427,17 +426,17 @@ func (r *Runner) runProofsAtHead(at place, run *Run, crit []Criterion, logdir, h
 		}
 		var rc int
 		var text string
-		limit := proofTimeout
+		limit := r.biProofTimeout() // seam S130 (HM-174)
 		x.Log = filepath.Join(logdir, fmt.Sprintf("proof-%d.log", c.ID))
 		x.Receipt = c.receipt(head)
 		began := time.Now()
 		if len(limits) > 0 && limits[0][c.ID] > 0 {
 			// The baseline checkout exists on this place, not on a proof fallback
 			// machine. Enforce the deadline in the native transport even without timeout(1).
-			limit = min(proofTimeout, limits[0][c.ID])
+			limit = min(r.biProofTimeout(), limits[0][c.ID])
 			rc, text = r.boundedProofAt(at, run, dir, limit, argv...)
 		} else if run.cloned() {
-			rc, text = at.sh(dir, proofTimeout, cleanEnv(), argv...)
+			rc, text = at.sh(dir, limit, cleanEnv(), argv...)
 			r.logProof(run, x, at.machine, rc, began)
 		} else {
 			rc, text, limit = proofs.sh(x, dir, argv)
@@ -511,6 +510,7 @@ func dropBaseCheckout(at place, task *Run, deadline time.Time) {
 // a sibling checkout for this. A proof that timed out, never ran or is over baseRunBudget is not run on the base.
 func (r *Runner) specDefects(at place, run *Run, crit []Criterion, reruns []Rerun, mb, logdir string) map[int]string {
 	out := map[int]string{}
+	baseRunBudget := r.biGateBaseBudget() // seam S131 (HM-174)
 	deadline := time.Now().Add(baseRunBudget)
 	cleanup := min(30*time.Second, baseRunBudget/4)
 	failed := map[int]Rerun{}
@@ -633,7 +633,7 @@ func (r *Runner) affectedAt(p place, run *Run, bin, wt, base string) (bool, stri
 	if p.machine == "" {
 		env = r.markEnv(run, env) // the gate's test servers carry the run's marker, so the reap finds them
 	}
-	rc, text := p.sh(wt, 30*time.Minute, env, self, "affected", "--root", wt, "--base", "origin/"+base, "--run")
+	rc, text := p.sh(wt, r.biGateAffected(), env, self, "affected", "--root", wt, "--base", "origin/"+base, "--run", "--budget", strconv.Itoa(r.biAffectedBudget())) // seam S134 (HM-174)
 	tail := lastLines(text, 8)
 	if rc != 0 {
 		return false, fmt.Sprintf("Go validation incomplete or failed (exit %d):\n%s", rc, tail)
@@ -883,7 +883,7 @@ func (r *Runner) Gate(run *Run) *GateRecord {
 	if checks, src, err := r.requiredChecksAt(at, run); err != nil {
 		add("required", false, err.Error())
 	} else if len(checks) > 0 {
-		deadline := started.Add(gateHookTimeout - baseRunBudget - 5*time.Minute)
+		deadline := started.Add(r.biGateHookTimeout() - r.biGateBaseBudget() - 5*time.Minute) // seam S132 (HM-174)
 		rec.Required = r.runRequiredChecks(at, run, checks, rec.Head, logdir, deadline, dirty == "", priorRequired(run, logdir))
 		if probs := requiredProblems(checks, rec.Required, rec.Head); len(probs) > 0 {
 			add("required", false, strings.Join(probs, "; "))
@@ -902,6 +902,7 @@ func (r *Runner) Gate(run *Run) *GateRecord {
 			"the file with \"head\": the output of `git rev-parse HEAD`", fhead, rec.Head))
 	}
 	switch {
+	case r.forkReviewSkip(rec): // seam S68: the /code-review step is optional (fork_gate_review.go)
 	case r.ReviewRan(run):
 		rec.Checks["review"] = "/code-review ran in this round"
 	case sameCode && r.reviewedBefore(run, fhead):
@@ -918,7 +919,7 @@ func (r *Runner) Gate(run *Run) *GateRecord {
 	if len(ev) == 0 {
 		rec.Reruns = r.runProofsAtHead(at, run, crit, logdir, rec.Head)
 		onto := mb
-		if time.Since(started) > gateHookTimeout-baseRunBudget-2*time.Minute {
+		if time.Since(started) > r.biGateHookTimeout()-r.biGateBaseBudget()-2*time.Minute { // seam S133 (HM-174)
 			onto = "" // too late for a base pass: the Stop hook must still get the block
 		}
 		defects := r.specDefects(at, run, crit, rec.Reruns, onto, logdir)
@@ -1026,8 +1027,7 @@ func (r *Runner) answerGuardStop(run *Run, h HookInput, out io.Writer) (bool, er
 	return true, nil
 }
 
-// gateHookTimeout is the timeout of the gate hook in assets/task.json.in: Claude Code ends the hook after it.
-const gateHookTimeout = 1800 * time.Second
+// gate_hook_timeout_s (fork_settings_builtin.go) is the timeout of the gate hook, rendered into assets/task.json.in.
 
 // noPRProblem starts the gate problem of a run whose PR the gate did not find.
 const noPRProblem = "pr: no open PR for "
@@ -1287,6 +1287,7 @@ func (r *Runner) blockGate(run *Run, rec *GateRecord, sid string, out io.Writer)
 		limit = hold // the session is held there, so that is the count it is told
 	}
 	reason := fmt.Sprintf("Factory gate (%d/%d): fix these, then stop again:\n- %s", run.GateBlocks, limit, strings.Join(rec.Problems, "\n- "))
+	reason += r.forkReviewNoteFor(reason) // seam S71: no /code-review while it is off (fork_gate_review.go)
 	return json.NewEncoder(out).Encode(map[string]string{"decision": "block", "reason": reason + r.writeStatus(run, rec.PRURL, rec.Problems)})
 }
 

@@ -100,8 +100,8 @@ func TestConsoleLoginLinkSingleUseAndExpiry(t *testing.T) {
 			t.Errorf("cookie %+v: want HttpOnly, SameSite=Strict, 12 h, not Secure over http", ck)
 		}
 	}
-	if len(paths) != 2 || !paths["/settings"] || !paths["/act"] {
-		t.Errorf("cookie paths %v, want /settings and /act only", paths)
+	if len(paths) != 1 || !paths[forkRootPath] { // seam S289 (HM-179): the session cookie reaches every path
+		t.Errorf("cookie paths %v, want / only", paths)
 	}
 	if w := c.do("GET", "/settings/login?t="+url.QueryEscape(tok), nil, "", nil); w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "used or expired") {
 		t.Errorf("second use: %d, want 403 used or expired", w.Code)

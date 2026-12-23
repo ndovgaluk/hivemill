@@ -79,6 +79,9 @@ func plannerRunner(t *testing.T, actor string) (*Runner, *SQLite, *fakeHC) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
+	if err := s.SetCfg(forkSignInKey, forkOn); err != nil { // upstream's signed-in console (see testRunner)
+		t.Fatal(err)
+	}
 	// Tests that move the clock by hours check other wake rules, so open rows are not redelivered under them.
 	// TestPlannerWorkRedelivers puts the default back.
 	if err := s.SetCfg("planner_ack_s", "86400"); err != nil {

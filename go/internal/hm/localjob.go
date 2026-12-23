@@ -770,12 +770,6 @@ func (r *Runner) CIQueue(now time.Time) []string {
 	return out
 }
 
-// localCIFallbackJobs is the slot count of a machine that auto could not read.
-const localCIFallbackJobs = 1
-
-// localCISizeTTL is how long one reading of a machine's cpus and free memory stays in use.
-const localCISizeTTL = time.Minute
-
 type machineSize struct {
 	at        time.Time
 	cpus, kib int
@@ -842,24 +836,23 @@ func (r *Runner) localCIJobs(machine string) int {
 	machineSizeMu.Lock()
 	c, ok := machineSizeCache[key]
 	machineSizeMu.Unlock()
-	if ttl := localCISizeTTL; !ok || time.Since(c.at) >= map[bool]time.Duration{false: ttl, true: 15 * time.Second}[c.failed] {
+	if ttl := r.biLocalCISizeTTL(); !ok || time.Since(c.at) >= map[bool]time.Duration{false: ttl, true: 15 * time.Second}[c.failed] { // seam S242 (HM-176)
 		cpus, kib, err := readMachineSize(r, machine)
 		c = machineSize{at: time.Now(), cpus: cpus, kib: kib, failed: err != nil}
 		if err != nil {
-			r.printf("local CI slots on %q: %v; using %d\n", machine, err, localCIFallbackJobs)
+			r.printf("local CI slots on %q: %v; using %d\n", machine, err, r.biLocalCIFallback()) // seam S240 (HM-176)
 		}
 		machineSizeMu.Lock()
 		machineSizeCache[key] = c
 		machineSizeMu.Unlock()
 	}
 	if c.failed {
-		return localCIFallbackJobs
+		return r.biLocalCIFallback() // seam S241 (HM-176)
 	}
 	return autoJobSlots(c.cpus, c.kib, perCPU, perGB, maxJobs)
 }
 
-// ciAgedAfter is the age of a job's Order past which it goes ahead of the younger ones, so they cannot starve it.
-const ciAgedAfter = 20 * time.Minute
+// local_ci_aged_min (fork_settings_builtin.go) is the age of a job's Order past which it goes ahead of younger ones.
 
 // sortQueuedCIJobs orders queued jobs: the active refresh-slot owner, merging runs, then aged jobs (Order, the time its gate passed or it was judged,
 // else queued, more than ciAgedAfter ago), oldest first, whatever their rank and dependents; then by rank (judged before gated), then the job that unblocks more
@@ -880,7 +873,7 @@ func (r *Runner) sortQueuedCIJobs(queued []*ciJob) {
 		}
 	}
 	unblocks := r.todoDependents()
-	cutoff := time.Now().Add(-ciAgedAfter) // one reading, so a job cannot age in the middle of the sort
+	cutoff := time.Now().Add(-r.biCIAged()) // seam S159 (HM-174) // one reading, so a job cannot age in the middle of the sort
 	slices.SortStableFunc(queued, func(a, b *ciJob) int {
 		if refreshing[a] != refreshing[b] {
 			if refreshing[a] {
@@ -1268,8 +1261,7 @@ func (r *Runner) retryGateInfra(run *Run, j *ciJob) string {
 
 const ciWaiter = "localci-wait-"
 
-// ciMachineGrace is how long a waiting gate bears an unreachable machine before it gives up.
-var ciMachineGrace = 3 * time.Minute
+// local_ci_machine_grace_s (fork_settings_builtin.go): how long a waiting gate bears an unreachable machine.
 
 func (r *Runner) ciWaited(task string) bool {
 	l := r.lock(ciWaiter+task, false)
@@ -1299,7 +1291,7 @@ func (r *Runner) waitLocalCI(run *Run, head, cmd string, limit time.Duration, lo
 			return false, "", err
 		case lost.IsZero():
 			lost = time.Now()
-		case time.Since(lost) >= ciMachineGrace:
+		case time.Since(lost) >= r.biCIMachineGrace(): // seam S160 (HM-174)
 			return false, "", err
 		}
 		time.Sleep(r.Poll)

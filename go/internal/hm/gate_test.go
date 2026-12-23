@@ -111,10 +111,13 @@ func TestGateSpecDefect(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(baseCheckout(wt), "state"), []byte("left over\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	old := baseRunBudget
-	baseRunBudget = 0
+	if err := s.SetCfg(biGateBaseBudgetS, "0"); err != nil { // HM-174: a config key now
+		t.Fatal(err)
+	}
 	rec = r.Gate(run)
-	baseRunBudget = old
+	if err := s.UnsetCfg(biGateBaseBudgetS); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := os.Stat(baseCheckout(wt)); !os.IsNotExist(err) {
 		t.Errorf("a left over base checkout is removed: %v", err)
 	}

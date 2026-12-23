@@ -108,7 +108,7 @@ func forkChartOf(bars []chartBar, c chartSpec, what string) *forkChart {
 	for i, b := range bars {
 		days[i] = b.Day
 	}
-	skip := max(0, min(first, len(bars)-chartMinDays))
+	skip := max(0, min(first, len(bars)-biUI(biUIChartMinDays)))
 	bars, sums, peak = bars[skip:], sums[skip:], peak-skip
 	n := len(bars)
 	step := tickStep(sums[peak], c.Whole)

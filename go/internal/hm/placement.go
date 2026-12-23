@@ -221,7 +221,7 @@ func (r *Runner) PickMachine() Placement {
 			}
 			c.load = load
 		}
-		spare = spare || c.load.known() && !c.load.overloaded()
+		spare = spare || c.load.known() && !c.load.overloaded(r.biOverloadPerCPU()) // seam S170 (HM-174)
 		cands = append(cands, c)
 	}
 	if len(cands) == 0 {
@@ -230,8 +230,8 @@ func (r *Runner) PickMachine() Placement {
 	active := r.activeByMachine(core)
 	best, found := 0, false
 	for _, c := range cands {
-		if spare && c.load.overloaded() {
-			pl.Skipped = append(pl.Skipped, fmt.Sprintf("%s: load %.1f > %.1f x %d CPUs", c.name, c.load.Avg, overloadPerCPU, c.load.CPUs))
+		if spare && c.load.overloaded(r.biOverloadPerCPU()) { // seam S171 (HM-174)
+			pl.Skipped = append(pl.Skipped, fmt.Sprintf("%s: load %.1f > %.1f x %d CPUs", c.name, c.load.Avg, r.biOverloadPerCPU(), c.load.CPUs))
 			continue
 		}
 		if n := active[c.key]; !found || n < best {
@@ -458,7 +458,6 @@ exit $rc`
 
 // machineReapLimit bounds one remote reap, and for a new attempt also its wait for a reap in flight: hc exec would end
 // it after 60 s unasked, and RealTools after 90 s.
-const machineReapLimit = 80 * time.Second
 
 // machineExt: <task>.groups.machine says that a session machine still has to be reaped for the task. launchTask writes
 // it, so reapEnded finds a run whose reap never ran or died with its process.
@@ -480,13 +479,13 @@ func (r *Runner) reapOnMachine(run *Run, why string) bool {
 	attempt, start := why == reapNewAttempt, time.Now()
 	unlock, locked := lockReap(r.procDir(), run.Task+machineExt)
 	for ; !locked; unlock, locked = lockReap(r.procDir(), run.Task+machineExt) {
-		if !attempt || time.Since(start) > reapWaitMax {
+		if !attempt || time.Since(start) > biOverride(reapWaitMax, r.Store, biReapWaitS, time.Second) { // seam S256 (HM-176)
 			return false
 		}
 		time.Sleep(reapPoll)
 	}
 	_ = touchGroups(pending)
-	limit := machineReapLimit - time.Since(start)                  // a new attempt holds the dispatch lock
+	limit := r.biMachineReap() - time.Since(start)                 // seam S257 (HM-176): a new attempt holds the dispatch lock
 	grace := min(max(0, cfgInt(r.Store, "proc_reap_grace_s")), 30) // leaves room for the scans in machineReapLimit
 	script := fmt.Sprintf("wt=%s var=%s task=%s round=%d grace=%d\n", shlex.Quote(path.Clean(run.Worktree)), runMarkerVar,
 		shlex.Quote(run.Task), run.Round, grace) + machineReapScript

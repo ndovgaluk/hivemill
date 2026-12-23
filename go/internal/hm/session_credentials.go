@@ -14,9 +14,6 @@ import (
 	"factory/go/internal/workercred"
 )
 
-// credentialCheckSkip is how long a pick passes over a machine whose worker credential check failed.
-const credentialCheckSkip = 10 * time.Minute
-
 // noCwd is the exit of a remote session-check that could not enter the session's directory.
 const noCwd = 97
 
@@ -61,7 +58,7 @@ func (r *Runner) credentialChecked(machine string, rc int, output string) error 
 // failedCredentialCheck is the first line of machine's session-check failure of the last credentialCheckSkip ("": none).
 func (r *Runner) failedCredentialCheck(machine string) string {
 	var f credentialFailure
-	if json.Unmarshal([]byte(r.Store.Meta(credentialCheckKey(machine))), &f) != nil || time.Since(f.At) >= credentialCheckSkip {
+	if json.Unmarshal([]byte(r.Store.Meta(credentialCheckKey(machine))), &f) != nil || time.Since(f.At) >= r.biCredentialSkip() { // seam S250 (HM-176)
 		return ""
 	}
 	return f.Line
@@ -73,7 +70,7 @@ func claudeAuthKey(machine string) string { return "claude_auth:" + machine }
 
 func (r *Runner) failedClaudeAuth(machine string) string {
 	var f credentialFailure
-	if json.Unmarshal([]byte(r.Store.Meta(claudeAuthKey(machine))), &f) != nil || time.Since(f.At) >= credentialCheckSkip {
+	if json.Unmarshal([]byte(r.Store.Meta(claudeAuthKey(machine))), &f) != nil || time.Since(f.At) >= r.biCredentialSkip() { // seam S251 (HM-176)
 		return ""
 	}
 	return fmt.Sprintf("%s: Claude login unavailable (%s)", machineLabel(machine), f.Line)

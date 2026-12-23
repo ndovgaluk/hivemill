@@ -106,5 +106,6 @@ func (r *Runner) endSessions(run *Run) float64 {
 			r.printf("%s: final task spend unchanged: %v\n", run.Task, err)
 		}
 	}
+	r.forkPriceWriteBack(run.Task) // seam S107: the real price written to the linked Taskosaur task (fork_price_writeback.go)
 	return total
 }

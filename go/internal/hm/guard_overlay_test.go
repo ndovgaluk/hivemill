@@ -99,7 +99,7 @@ func TestGuardOverlayDenyInEveryRole(t *testing.T) {
 		t.Error("the clone-machine render lost the guard shim or the overlay rule")
 	}
 	// the stable channel's render carries the rule too
-	st, err := renderSettings(e, "task", "/opt/hm/stable/hivemill")
+	st, err := renderSettings(e, "task", "/opt/hm/stable/hivemill", 0)
 	if err != nil {
 		t.Fatal(err)
 	}

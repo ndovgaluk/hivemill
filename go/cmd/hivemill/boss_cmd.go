@@ -191,6 +191,9 @@ func bossBudgetHint(r *hm.Runner, args []string) string {
 // bossOwnerOnly names the owner-only command a boss runs ("" = none): resume, release promote, requeue of a cancelled
 // task, gate retry of a task, a project's gate command or required checks and the owner-reserved config keys. The boss runs them only with the owner's words.
 func bossOwnerOnly(r *hm.Runner, args []string) string {
+	if need := forkBossOwnerOnly(args); need != "" { // seam S57: goal pause|resume|stop (fork_goal_cmd.go)
+		return need
+	}
 	switch args[0] {
 	case "resume":
 		return "resume"
@@ -253,6 +256,8 @@ var (
 func ownerWordsFit(args []string, words string) string {
 	ok := true
 	switch args[0] {
+	case forkGoalCmd0: // seam S58: the words name the goal and the control (fork_goal_cmd.go)
+		ok = forkGoalWordsFit(args, words)
 	case "resume":
 		ok = resumeWordsRe.MatchString(words)
 	case "release":

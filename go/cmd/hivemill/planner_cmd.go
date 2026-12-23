@@ -19,6 +19,9 @@ import (
 // factory tasks upstream, owner-queue decisions and the existing queue/config controls.
 // Dispatch, direct merge and owner-reserved config remain unavailable.
 func plannerMay(args []string) bool {
+	if forkGoalControl(args) { // seam S56: the goal controls are never the planner's (fork_goal_cmd.go)
+		return false
+	}
 	sub := ""
 	if len(args) > 1 {
 		sub = args[1]

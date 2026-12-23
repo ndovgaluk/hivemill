@@ -188,6 +188,8 @@ func cmdProject(r *hm.Runner, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case len(args) >= 1 && args[0] == "profile":
 		return cmdProfile(r, args[1:], stdout, stderr)
+	case len(args) >= 1 && args[0] == forkCIGateCmd: // seam S76: the merge gate per project (fork_ci_gate_cmd.go)
+		return forkProjectCIGateCmd(r, args[1:], stdout, stderr)
 	case len(args) >= 2 && args[0] == "gate":
 		fs := newFlags("project gate", stderr)
 		var gates multi
@@ -311,7 +313,7 @@ func cmdProject(r *hm.Runner, args []string, stdout, stderr io.Writer) int {
 func cmdGoal(r *hm.Runner, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	usage := "usage: hivemill goal new --project ID --title TEXT [--intent TEXT] [--criteria TEXT|--criteria-file F] [--priority N] | " +
 		"goal list [--status S] | goal tokens G-001 | goal show G-001 | goal edit G-001 --token-limit N | goal close G-001 [--cancel] [--force] | goal status G-001 active|blocked|done|cancelled | " +
-		"goal approve G-001 --tasks T-1,T-2 --words 'OWNER WORDS' (the owner's standing approval of a T3 chain)"
+		"goal approve G-001 --tasks T-1,T-2 --words 'OWNER WORDS' (the owner's standing approval of a T3 chain)" + forkGoalUsage
 	s := sqliteOf(r, stderr)
 	if s == nil {
 		return 1
@@ -321,6 +323,8 @@ func cmdGoal(r *hm.Runner, args []string, stdin io.Reader, stdout, stderr io.Wri
 		return 2
 	}
 	switch args[0] {
+	case forkGoalPause, forkGoalResume, forkGoalStop, forkGoalReset: // seam S55: the fork's goal controls (fork_goal_cmd.go)
+		return forkGoalCmd(r, args, stdout, stderr)
 	case "new":
 		fs := newFlags("goal new", stderr)
 		project := fs.String("project", "", "project id")
@@ -328,7 +332,7 @@ func cmdGoal(r *hm.Runner, args []string, stdin io.Reader, stdout, stderr io.Wri
 		intent := fs.String("intent", "", "why")
 		crit := fs.String("criteria", "", "success criteria (cmd: proofs run on main after its last task merges)")
 		critFile := fs.String("criteria-file", "", "read the success criteria from a file (- = stdin)")
-		prio := fs.Int("priority", 2, "goal priority (lower dispatches first)")
+		prio := fs.Int("priority", hm.BuiltinInt(s, hm.BIDefaultGoalPriority), "goal priority (lower dispatches first)") // seam S277 (HM-176)
 		if fs.Parse(args[1:]) != nil || fs.NArg() > 0 || *project == "" || strings.TrimSpace(*title) == "" {
 			fmt.Fprintln(stderr, usage)
 			return 2
@@ -341,6 +345,7 @@ func cmdGoal(r *hm.Runner, args []string, stdin io.Reader, stdout, stderr io.Wri
 		if err != nil {
 			return fail(stderr, err)
 		}
+		_ = s.ForkNoteGoalCreated(id, r.Env.Actor) // seam S101: who made the goal, for the boss's tsr link (fork_estimate.go)
 		fmt.Fprintf(stdout, "%s active in %s\n", id, *project)
 	case "list":
 		fs := newFlags("goal list", stderr)
@@ -853,7 +858,7 @@ func cmdTask(r *hm.Runner, args []string, stdin io.Reader, stdout, stderr io.Wri
 		specFile := fs.String("spec-file", "", "read the spec from a file (- = stdin)")
 		acc := fs.String("acceptance", "", "numbered acceptance criteria, each naming its proof")
 		accFile := fs.String("acceptance-file", "", "read the acceptance criteria from a file (- = stdin)")
-		prio := fs.Int("priority", 1, "task priority (lower dispatches first)")
+		prio := fs.Int("priority", hm.BuiltinInt(s, hm.BIDefaultTaskPriority), "task priority (lower dispatches first)") // seam S278 (HM-176)
 		depends := fs.String("depends", "", "comma-separated task and goal ids that must be done first")
 		fresh := fs.Bool("fresh-branch", false, "with --refile-of: start on a fresh branch from the base; the old branch stays a read-only source")
 		refileOf := fs.String("refile-of", "", "the cancelled or failed task this one files again: its dependents move to the new id")

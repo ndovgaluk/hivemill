@@ -26,13 +26,14 @@ const (
 	FilesKey     = "files"
 	ScriptName   = "app.js"
 	StyleName    = "app.css"
+	FlowName     = "flow.js" // HM-119: the flow debugger, loaded only on the flow page
 	SourceDir    = "src"
 	TestDir      = "__tests__" // tests do not change the bundle
 	TestMark     = ".test."
 )
 
 // BundleFiles are the build outputs the manifest vouches for.
-var BundleFiles = []string{ScriptName, StyleName}
+var BundleFiles = []string{ScriptName, StyleName, FlowName}
 
 // ConfigFiles are the project files outside src that shape the bundle.
 var ConfigFiles = []string{"package.json", "package-lock.json", "vite.config.ts", "tsconfig.json"}

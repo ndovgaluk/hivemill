@@ -81,20 +81,17 @@ func parseUsage(b []byte, now time.Time) (u Usage, dated bool) {
 	return u, ts != nil
 }
 
-// remoteSkewS is how far ahead of now a remote reading's updated_at may be (clock skew between machines).
-const remoteSkewS = 60
-
 // usageReadings keeps the older samples too. A fresher timestamp can contain
 // a lower percentage for the same provider window. Local wins timestamp ties.
 func (r *Runner) usageReadings(now time.Time) []Usage {
 	local, dated := localUsage(r.Env.UserHome, now)
-	if dated && local.AgeS < 0 && local.AgeS >= -remoteSkewS {
+	if dated && local.AgeS < 0 && local.AgeS >= -r.biRemoteSkew() { // seam S259 (HM-176)
 		local.AgeS = 0
 	}
 	var readings []Usage
 	for _, b := range r.remoteUsageFiles() {
 		u, dated := parseUsage(b, now)
-		if !dated || u.AgeS < -remoteSkewS {
+		if !dated || u.AgeS < -r.biRemoteSkew() { // seam S260 (HM-176)
 			continue
 		}
 		u.AgeS = max(u.AgeS, 0)
@@ -338,6 +335,9 @@ type taskSpend struct {
 func judgeSession(role string) bool { return role == "judge" || role == "reviewer" || role == "review" }
 
 func (r *Runner) taskSpendOf(task string) taskSpend {
+	if sp, ok := r.forkStorySpend(task); ok { // seam S103: a story counts every session of its goal (fork_price.go)
+		return sp
+	}
 	sess, err := r.Store.Sessions(task)
 	if err != nil {
 		return taskSpend{err: err}
@@ -407,6 +407,9 @@ func (r *Runner) overBudget(run *Run) bool {
 	}
 	if run.State == Working {
 		why = stopReason(why, r.pushRunBranch(run))
+	}
+	if r.forkPriceHold(run, sp.Coding, limit) { // seam S104: held and asked at the price of its size (fork_price.go)
+		return true
 	}
 	// one automatic extension when the work is saved in an open PR (budget_extend.go); the retry follows the step
 	extended, noExt := r.autoExtension(run, limit)

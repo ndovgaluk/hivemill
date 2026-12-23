@@ -6,7 +6,10 @@
 // operations in the same order as Python, so they agree to the last bit.
 package tokens
 
-import "math"
+import (
+	"math"
+	"sync/atomic"
+)
 
 // PriceRow is USD per million tokens for one model.
 type PriceRow struct{ Input, Output, CacheRead, CacheWrite5m, CacheWrite1h float64 }
@@ -34,15 +37,13 @@ type Usage struct{ Input, Output, CacheRead, CacheWrite5m, CacheWrite1h int64 }
 // Cost is prices.cost: estimated USD for u, ok=false (Python None) for a model without a price. speed "fast" applies
 // FastMultiplier. The sum is left to right in the Python FIELDS order, then mult*sum/1e6, as in Python.
 func Cost(model string, u Usage, speed string) (float64, bool) {
-	p, ok := Prices[model]
+	p, ok := PriceOf(model) // seam S176 (HM-174)
 	if !ok {
 		return 0, false
 	}
 	mult := 1.0
 	if speed == "fast" {
-		if m, has := FastMultiplier[model]; has {
-			mult = m
-		}
+		mult = FastOf(model)
 	}
 	s := pySum(p.Input*float64(u.Input), p.Output*float64(u.Output), p.CacheRead*float64(u.CacheRead),
 		p.CacheWrite5m*float64(u.CacheWrite5m), p.CacheWrite1h*float64(u.CacheWrite1h))
@@ -66,4 +67,49 @@ func pySum(xs ...float64) float64 {
 		f += c
 	}
 	return f
+}
+
+// priceSet is the owner's price table (config model_prices and fast_price_multiplier, HM-174).
+type priceSet struct {
+	rows map[string]PriceRow
+	fast float64
+}
+
+var override atomic.Pointer[priceSet]
+
+// SetPrices replaces the price table with the owner's (rows nil: the built-in table) and the fast multiplier of the
+// models in FastMultiplier. The runner sets it from config; every Cost after it uses it.
+// shortcut: one table per process, not per Store; a test that sets it must not run in parallel with other cost tests.
+func SetPrices(rows map[string]PriceRow, fast float64) {
+	override.Store(&priceSet{rows: rows, fast: fast})
+}
+
+// PriceOf is model's price row: the owner's table if set, else Prices.
+func PriceOf(model string) (PriceRow, bool) {
+	if o := override.Load(); o != nil && o.rows != nil {
+		p, ok := o.rows[model]
+		return p, ok
+	}
+	p, ok := Prices[model]
+	return p, ok
+}
+
+// PriceTable is the price table in use.
+func PriceTable() map[string]PriceRow {
+	if o := override.Load(); o != nil && o.rows != nil {
+		return o.rows
+	}
+	return Prices
+}
+
+// FastOf is model's speed=fast multiplier: 1 for a model without a fast mode.
+func FastOf(model string) float64 {
+	m, has := FastMultiplier[model]
+	if !has {
+		return 1
+	}
+	if o := override.Load(); o != nil && o.fast > 0 {
+		return o.fast
+	}
+	return m
 }

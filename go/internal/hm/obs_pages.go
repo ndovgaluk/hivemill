@@ -799,9 +799,6 @@ func (o *Obs) BuildNow(days int, project, me string, asks map[string]int, ok boo
 	return p
 }
 
-// obsStaleAfter is the age past which a machine's newest event or pulled time is shown as "stale" on Now.
-const obsStaleAfter = 30 * time.Minute
-
 // obsFreshness is the age of ts at now, and whether it is older than obsStaleAfter; "" for a missing time.
 func obsFreshness(ts string, now time.Time) (string, bool) {
 	t := parseTS(ts)
@@ -812,7 +809,7 @@ func obsFreshness(ts string, now time.Time) (string, bool) {
 	if age < 0 {
 		age = 0
 	}
-	return dur(int64(age.Seconds())), age > obsStaleAfter
+	return dur(int64(age.Seconds())), age > biUIDur(biObsStaleMin, time.Minute) // seam S194 (HM-175)
 }
 
 // proofTime fills each machine's gate proofs since from: data.machine of gate.proof_run, "local" being the writer.

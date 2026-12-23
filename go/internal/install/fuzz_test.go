@@ -56,8 +56,8 @@ func FuzzDecodeOrdered(f *testing.F) {
 			t.Fatalf("a decoded document cannot be encoded: %v", err)
 		}
 		_, _, _ = barLayout(v, true)
-		_, _, _ = dashboardConfig(v, &Args{})
-		_, _, _ = dashboardConfig(v, &Args{Factories: []string{"A=http://x"}})
+		_, _, _ = dashboardConfig(v, &Args{}, "http://127.0.0.1:7461")
+		_, _, _ = dashboardConfig(v, &Args{Factories: []string{"A=http://x"}}, "http://127.0.0.1:7461")
 	})
 }
 

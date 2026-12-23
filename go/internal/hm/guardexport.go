@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"factory/go/internal/guard"
 	"time"
 )
 
@@ -59,6 +61,8 @@ func (s *SQLite) GuardExportDoc(now time.Time) (map[string]any, error) {
 		}
 		cfg[k] = v
 	}
+	cfg[guard.ExportMaxAgeKey] = s.Cfg(guard.ExportMaxAgeKey) // seam S221 (HM-175): the console's Built-in setting
+	cfg[guard.BossInboxMaxKey] = s.Cfg(guard.BossInboxMaxKey) // seam S276 (HM-176)
 	pairs := func(q string) (map[string]string, error) {
 		rows, err := s.db.Query(q)
 		if err != nil {

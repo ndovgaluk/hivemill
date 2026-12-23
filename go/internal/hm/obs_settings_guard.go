@@ -262,7 +262,7 @@ func guardGrouped(rules map[string][2][]string, list int, added map[string]bool)
 // guardPage builds the page. entered and errs re-show a failed form.
 func (s *obsServer) guardPage(entered, errs map[string]string) *guardPage {
 	home := s.r.Env.Home
-	g := &guardPage{HaltPct: usageHaltPct, OverlayPath: "state/hivemill/console/guard-deny.json", Entered: entered["rule"], RuleErr: errs["rule"]}
+	g := &guardPage{HaltPct: int(s.r.biUsageHaltPct()) /* seam S216 (HM-175) */, OverlayPath: "state/hivemill/console/guard-deny.json", Entered: entered["rule"], RuleErr: errs["rule"]}
 	overlay, err := readGuardOverlay(home)
 	if err != nil {
 		g.OverlayErr = "The overlay file is damaged, so every session launch is refused until it is fixed or deleted on the factory's machine."
@@ -283,7 +283,7 @@ func (s *obsServer) guardPage(entered, errs map[string]string) *guardPage {
 		if m := rules[r[0]+"#mode"]; len(m[0]) > 0 {
 			dm = m[0][0]
 		}
-		g.Roles = append(g.Roles, guardRole{Role: r[0], Name: r[1], Mode: SessionPermissionMode, DefaultMode: dm})
+		g.Roles = append(g.Roles, guardRole{Role: r[0], Name: r[1], Mode: s.r.biPermissionMode() /* seam S163 (HM-174) */, DefaultMode: dm})
 	}
 	g.Deny, g.DenyN = guardGrouped(rules, 1, added)
 	g.Allow, g.AllowN = guardGrouped(rules, 0, nil)
@@ -334,12 +334,11 @@ func (s *obsServer) guardPage(entered, errs map[string]string) *guardPage {
 // guardUsageText is the name, help and unit of each guardUsageKeys row.
 var guardUsageText = map[string][3]string{
 	"max_day_pct": {"Daily usage cap", "No new run once the weekly plan usage has risen this many percentage points since the day began " +
-		"(day_start_hour). Off: no daily cap. Whole points from 1 to 100; set or lower it here, clear or raise it in the boss chat.", "%"},
+		"(day_start_hour). Off: no daily cap. Whole points from 1 to 100.", "%"},
 	"usage_max_age_s": {"Oldest usage reading trusted", "An older reading counts as unknown and holds new runs. The reading is refreshed " +
 		"only while an interactive Claude session renders its status line, so a low value holds dispatch more often. " +
-		fmt.Sprintf("Whole seconds from %d to %d; only lowers here.", guardAgeMin, guardAgeMax), "s"},
-	"usage_require_5h": {"Require the 5-hour reading", "On: a reading with no 5-hour field counts as unknown and holds new runs. " +
-		"Only turns on here; turning it off is the owner's decision in the boss chat.", ""},
+		fmt.Sprintf("Whole seconds from %d to %d.", guardAgeMin, guardAgeMax), "s"},
+	"usage_require_5h": {"Require the 5-hour reading", "On: a reading with no 5-hour field counts as unknown and holds new runs.", ""},
 }
 
 // limitDefFor is the Limits page's name and help of a key, or an empty def.
@@ -375,14 +374,14 @@ func (s *obsServer) guardExportSummary() ([]guardKV, string, string) {
 	}
 	state, line := "ok", ""
 	at, err := time.Parse(time.RFC3339, ex.GeneratedAt)
-	age := s.now().Sub(at)
+	age, maxAge := s.now().Sub(at), BuiltinDur(s.r.Store, BIGuardExportMaxAgeS, time.Second) // seam S222 (HM-175)
 	switch {
 	case err != nil:
 		state, line = "bad", "The guard export has no valid time: the guard treats it as stale and blocks what needs it."
-	case age > guard.GuardExportMaxAge:
-		state, line = "bad", fmt.Sprintf("Stale: written %s ago, over the %s the guard accepts. It blocks pushes and goal reads until the export is fresh.", ageText(age), ageText(guard.GuardExportMaxAge))
+	case age > maxAge:
+		state, line = "bad", fmt.Sprintf("Stale: written %s ago, over the %s the guard accepts. It blocks pushes and goal reads until the export is fresh.", ageText(age), ageText(maxAge))
 	default:
-		line = fmt.Sprintf("Fresh: written %s ago. The guard accepts up to %s and fails closed after that.", ageText(age), ageText(guard.GuardExportMaxAge))
+		line = fmt.Sprintf("Fresh: written %s ago. The guard accepts up to %s and fails closed after that.", ageText(age), ageText(maxAge))
 	}
 	kv := []guardKV{{K: "Version", V: strconv.Itoa(ex.Version)}}
 	sb := ex.Config["test_sandbox"]

@@ -18,7 +18,7 @@ func TestOwnerWaitingCountAgrees(t *testing.T) {
 	}
 	held(run) // one held run with its own question: one item
 	r.fileHeldAsk(s, run, "judge HOLD")
-	const alone, asks = 3, maxNeeds + 5
+	alone, asks := 3, maxNeeds+5
 	for i := range alone { // held runs with no question
 		x := *run
 		x.Task = fmt.Sprintf("T-90%02d", i)
@@ -33,7 +33,7 @@ func TestOwnerWaitingCountAgrees(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	const want = 1 + alone + asks
+	want := 1 + alone + asks
 
 	h, err := r.ObsHandler()
 	if err != nil {
@@ -60,7 +60,7 @@ func TestOwnerWaitingCountAgrees(t *testing.T) {
 	has("board", shellSection(t, board, `<p class="summary">`, "</p>"), waitsLine(want)+".")
 
 	// Under a project the board and Home count that project's items, and the header still counts all of them.
-	const app = asks - maxNeeds
+	app := asks - maxNeeds
 	scoped := homeGet(c, "/?project=app").Body.String()
 	has("Home ?project=app", scoped, fmt.Sprintf(`<h2 id="inbox-h">Needs you</h2><span class="n">%d</span>`, app))
 	if n := strings.Count(scoped, `<div class="iact">`); n != app {

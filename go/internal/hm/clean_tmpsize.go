@@ -20,9 +20,8 @@ import (
 // the largest sessions in it, and a disk at or over disk_trim_pct sheds them by size, largest first.
 
 const (
-	tmpSizeSessions = 10               // sessions listed in the report
-	tmpSizeChildren = 3                // largest child paths listed per session
-	tmpSizeRecent   = 30 * time.Minute // a session written to more recently is never trimmed by size
+	tmpSizeSessions = 10 // sessions listed in the report
+	tmpSizeChildren = 3  // largest child paths listed per session
 )
 
 // TmpSession is one session directory of the Claude session temp folder, with its largest children.
@@ -200,8 +199,8 @@ func (r *Runner) cleanTmpSizeTrim(ctx context.Context, spec MachineSpec, rep *Cl
 				continue
 			}
 			// holds a repo, was written lately, or cannot be read
-			if info, err := os.Lstat(c.path); err != nil || !info.IsDir() || tmpTreeProtected(ctx, c.path, now.Add(-tmpSizeRecent)) ||
-				now.Sub(c.size.Newest) < tmpSizeRecent {
+			if info, err := os.Lstat(c.path); err != nil || !info.IsDir() || tmpTreeProtected(ctx, c.path, now.Add(-r.biTmpSizeRecent())) || // seam S236 (HM-176)
+				now.Sub(c.size.Newest) < r.biTmpSizeRecent() { // seam S237 (HM-176)
 				rep.Kept = append(rep.Kept, CleanItem{Kind: cleanTmp, Path: c.path, Reason: "disk over disk_trim_pct: holds a git repo, was written lately or cannot be read"})
 				continue
 			}

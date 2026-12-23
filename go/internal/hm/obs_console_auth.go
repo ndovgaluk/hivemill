@@ -33,15 +33,17 @@ const (
 )
 
 // consolePaths are the paths the session cookie is scoped to: the read-only pages never receive it.
-var consolePaths = []string{"/settings", "/act"}
+var consolePaths = []string{"/"} // seam S280 (HM-179): with users, every path needs the session
 
 // ErrConsoleLogin is a link token that is unknown, used or expired.
 var ErrConsoleLogin = errors.New("this sign-in link is used or expired")
 
 type consoleToken struct {
-	Hash    string    `json:"hash"` // sha256 of the token, hex
-	Expires time.Time `json:"expires"`
-	Form    string    `json:"form,omitempty"` // a session's: sha256 of its form token, hex (validForm)
+	Hash     string    `json:"hash"` // sha256 of the token, hex
+	Expires  time.Time `json:"expires"`
+	Form     string    `json:"form,omitempty"`     // a session's: sha256 of its form token, hex (validForm)
+	User     string    `json:"user,omitempty"`     // seam S281 (HM-179): the signed-in user; empty for a link session
+	Remember bool      `json:"remember,omitempty"` // seam S281 (HM-179): "Keep me signed in"
 }
 
 type consoleState struct {
@@ -173,6 +175,9 @@ func consumeLogin(dir, tok string, now time.Time) (string, error) {
 
 // validSession reports whether raw is an open session.
 func validSession(dir, raw string, now time.Time) bool {
+	if raw == forkOpenSession { // seam S-HM165: the open console (fork_settings_set.go)
+		return forkOpen(dir)
+	}
 	if raw == "" {
 		return false
 	}
@@ -191,6 +196,9 @@ func validSession(dir, raw string, now time.Time) bool {
 // validForm reports whether tok is the form token of an open session: how a page outside /settings and /act, which
 // never sees the session, knows the reader is signed in.
 func validForm(dir, tok string, now time.Time) bool {
+	if tok == csrfToken(forkOpenSession) { // seam S-HM165
+		return forkOpen(dir)
+	}
 	if len(tok) != 64 {
 		return false
 	}

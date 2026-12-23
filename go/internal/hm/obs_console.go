@@ -38,11 +38,11 @@ var consoleFactoryFlags = map[string]string{"judge_ci_gate": "pr", "red_main_fre
 
 // consoleOwnerWhy says, for each Owner only row, what the key does and why the page does not change it.
 var consoleOwnerWhy = map[string]string{
-	"max_day_pct":       "Daily usage cap. Set or lower it on Guardrails; raising or clearing it stays in the boss chat.",
-	"day_start_hour":    "The hour the usage day starts. It moves the daily cap's window, so it stays in the boss chat.",
-	"usage_require_5h":  "Hold new runs without a 5-hour reading. Turn it on on Guardrails; turning it off stays in the boss chat.",
-	"t3_auto_merge":     "Merge T3 tasks on a judge MERGE. Turn it off on Review bot; turning it on stays in the boss chat.",
-	"auto_revert":       "Revert a merge that turns main red. A merge rule, so it stays in the boss chat.",
+	"max_day_pct":       "Daily usage cap: the share of the daily allowance after which no new run starts. off: no daily cap.",
+	"day_start_hour":    "The hour the usage day starts. It moves the daily cap's window.",
+	"usage_require_5h":  "Hold new runs without a 5-hour reading.",
+	"t3_auto_merge":     "Merge T3 tasks on a judge MERGE.",
+	"auto_revert":       "Revert a merge that turns main red.",
 	"alert_cmd":         "The command owner alerts run. A command, so the value is never shown here.",
 	"backup_target":     "Where backups are copied. An address, so the value is never shown here.",
 	"backup_dir":        "Where backups are written. A path, so the value is never shown here.",
@@ -291,6 +291,11 @@ type consoleView struct {
 	SysConfirm *sysConfirm        // the confirm step of a placement change on /settings/machines
 	Ext        *settingsExt       // guardrails, keys, notifications (obs_settings_more.go)
 	Search     *setSearch         // /settings/search (obs_settings_search.go)
+	Fork       *forkSettingsPage  // /settings/fork (fork_settings.go)
+	Files      *forkFilesPage     // /settings/files (fork_settings_files.go), seam S-HM173
+	Builtin    *forkBuiltinPage   // /settings/builtin (fork_settings_builtin_page.go), seam S-HM174
+	Users      *forkUsersPage     // /settings/users (fork_auth_users.go), seam S295 (HM-181)
+	Me         *forkEnvUser       `json:"-"` // seam S295 (HM-181): the signed-in console user, nil when open
 }
 
 // Tabs are the console's own screens.
@@ -316,7 +321,7 @@ func clientIP(req *http.Request) string {
 
 // consoleAudit writes one console.change event. A secret key logs its name only.
 func (s *obsServer) consoleAudit(req *http.Request, what, old, val string) {
-	d := map[string]any{"by": consoleBy, "what": what, "ip": clientIP(req)}
+	d := map[string]any{"by": s.forkActor(req), "what": what, "ip": clientIP(req)} // seam S285 (HM-179)
 	if !consoleSecret(what) {
 		d["old"], d["new"] = old, val
 	}
@@ -358,6 +363,7 @@ func (s *obsServer) consoleShell(w http.ResponseWriter, req *http.Request, title
 func (s *obsServer) console(w http.ResponseWriter, req *http.Request) {
 	path := req.URL.Path
 	if req.Method == http.MethodPost {
+		w, req = forkPostRequest(w, req, s.consoleDir(), s.now(), s.forkNav)
 		req.Body = http.MaxBytesReader(w, req.Body, 64<<10)
 		if !sameOrigin(req) {
 			http.Error(w, "cross-origin request refused", http.StatusForbidden)
@@ -371,8 +377,8 @@ func (s *obsServer) console(w http.ResponseWriter, req *http.Request) {
 			s.setTheme(w, req)
 			return
 		}
-		sess := sessionOf(req)
-		if !validSession(s.consoleDir(), sess, s.now()) {
+		sess := forkSession(s.consoleDir(), req, s.now()) // seam S-HM165
+		if sess == "" {
 			http.Error(w, "sign in first: run `hivemill console login` on the factory's machine", http.StatusUnauthorized)
 			return
 		}
@@ -381,6 +387,12 @@ func (s *obsServer) console(w http.ResponseWriter, req *http.Request) {
 			return
 		}
 		if s.settingsMorePost(w, req, sess) {
+			return
+		}
+		if s.forkSettingsPost(w, req, sess) {
+			return
+		}
+		if s.forkControlPost(w, req, sess) { // seam S67: /act/fork/* stop controls (fork_control_post.go)
 			return
 		}
 		switch path {
@@ -401,7 +413,7 @@ func (s *obsServer) console(w http.ResponseWriter, req *http.Request) {
 		case "/settings/logout":
 			endSession(s.consoleDir(), sess)
 			setSessionCookies(w, req, "", -1)
-			settingsRedirect(w, req, "/settings/limits")
+			settingsRedirect(w, req, forkLogoutTo(s.consoleDir(), "/settings/limits")) // seam S284 (HM-179)
 		default:
 			if strings.HasPrefix(path, "/act/") {
 				http.Error(w, "no such action", http.StatusNotFound)
@@ -425,12 +437,15 @@ func (s *obsServer) console(w http.ResponseWriter, req *http.Request) {
 		s.login(w, req)
 		return
 	}
-	sess := sessionOf(req)
-	cv := &consoleView{Signed: validSession(s.consoleDir(), sess, s.now())}
+	sess := forkSession(s.consoleDir(), req, s.now())           // seam S-HM165
+	cv := &consoleView{Signed: sess != "", Me: s.forkMeOf(req)} // seam S296 (HM-181)
 	if cv.Signed {
 		cv.CSRF = csrfToken(sess)
 	}
 	if s.settingsMoreGet(w, req, cv) {
+		return
+	}
+	if s.forkSettingsGet(w, req, cv) {
 		return
 	}
 	switch path {
@@ -493,7 +508,7 @@ func (s *obsServer) login(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	setSessionCookies(w, req, sess, int(consoleSessionTTL/time.Second))
-	_ = s.r.Log.Emit("console.login", nil, Event{Data: map[string]any{"by": consoleBy, "ip": clientIP(req)}})
+	_ = s.r.Log.Emit("console.login", nil, Event{Data: map[string]any{"by": forkLinkUser, "ip": clientIP(req)}}) // seam S286 (HM-179)
 	http.Redirect(w, req, "/settings/limits", http.StatusSeeOther)
 }
 
@@ -558,6 +573,18 @@ func (s *obsServer) consoleGroups(entered map[string]string, errs map[string]str
 		}
 		out = append(out, grp)
 	}
+	shown := map[string]bool{} // seam S-HM167: the keys no page shows get a group (fork_settings_set.go)
+	for _, g := range out {
+		for _, r := range g.Rows {
+			shown[r.Key] = true
+		}
+	}
+	for _, k := range consoleOwnerKeys {
+		shown[k] = true
+	}
+	if g, ok := s.forkOtherGroup(shown); ok {
+		out = append(out, g)
+	}
 	own := consoleGroup{ID: "owner", Name: "Owner only", Reserved: true}
 	for _, k := range consoleOwnerKeys {
 		_, factory := FactoryKeys[k]
@@ -573,6 +600,12 @@ func (s *obsServer) consoleGroups(entered map[string]string, errs map[string]str
 			raw = strings.TrimSpace(s.r.Store.Cfg(k))
 		}
 		row := consoleRow{Key: k, Name: k, Why: consoleOwnerWhy[k], Reserved: true, Secret: consoleSecret(k)}
+		if !row.Secret { // seam S-HM167: the value for the row's own control; a secret's never leaves the server
+			row.Value = raw
+		}
+		if st, ok := s.r.Store.(interface{ CfgStored(string) (string, bool) }); ok && !factory && !flag {
+			_, row.Changed = st.CfgStored(k) // a stored value: Reset to default applies (HM-166)
+		}
 		row.EditorLink, row.EditorLabel = consoleEditor(k)
 		switch {
 		case row.Secret && raw == "":

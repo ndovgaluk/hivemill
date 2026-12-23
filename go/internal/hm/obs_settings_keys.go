@@ -17,7 +17,7 @@ import (
 // secretReaders names, by secret name, the runtime feature that reads a console secret through SecretGet. It is empty:
 // no runner code calls SecretGet yet (secretstore.go), so a secret saved on this page has no effect. A feature that
 // starts reading one adds its name here, and the page then says which secret it reads.
-var secretReaders = map[string]string{}
+var secretReaders = map[string]string{forkReaderSecret: forkReaderUse} // seam S293 (HM-180)
 
 // noSecretReader is what the page says while nothing reads a stored secret.
 const noSecretReader = "nothing reads it yet: saving it has no effect"
@@ -211,6 +211,6 @@ func (s *obsServer) postKeys(w http.ResponseWriter, req *http.Request, sess stri
 
 // secretAudit writes console.change for a secret: its name and what happened, never a value.
 func (s *obsServer) secretAudit(req *http.Request, name, action string) {
-	_ = s.r.Log.Emit("console.change", nil, Event{Data: map[string]any{"by": consoleBy, "what": "secret " + name,
+	_ = s.r.Log.Emit("console.change", nil, Event{Data: map[string]any{"by": s.forkActor(req), "what": "secret " + name, // seam S287 (HM-179)
 		"action": action, "ip": clientIP(req)}})
 }

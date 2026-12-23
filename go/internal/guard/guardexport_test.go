@@ -67,6 +67,24 @@ func TestGuardExportFailsClosed(t *testing.T) {
 	if err := checkRole("factory goal show G-005", "coder"); !IsClosed(err) {
 		t.Errorf("just outside the limit: %v, want a closed refusal", err)
 	}
+	// HM-175: the export's guard_export_max_age_s moves the limit, within [2m, 1h]; anything else keeps 15m
+	for _, c := range []struct {
+		val    string
+		age    time.Duration
+		closed bool
+	}{
+		{"1800", 20 * time.Minute, false},                // widened: 20m old passes
+		{"1800", 31 * time.Minute, true},                 // and 31m is refused
+		{"300", 6 * time.Minute, true},                   // narrowed
+		{"99999", GuardExportMaxAge + time.Minute, true}, // above the ceiling: the default holds
+		{"30", GuardExportMaxAge - time.Minute, false},   // below the floor: the default holds
+		{"soon", GuardExportMaxAge + time.Minute, true},  // not a number: the default holds
+	} {
+		writeExport(t, home, exportDoc{Age: c.age, Config: map[string]string{ExportMaxAgeKey: c.val}})
+		if err := checkRole("factory goal show G-005", "coder"); IsClosed(err) != c.closed {
+			t.Errorf("max age %q, export %s old: closed=%v (%v), want %v", c.val, c.age, IsClosed(err), err, c.closed)
+		}
+	}
 	// no DB file: the hook's "no DB" branch, no export needed
 	t.Setenv("FACTORY_HOME", t.TempDir())
 	if err := checkRole("factory goal show G-005", "coder"); IsClosed(err) || IsDelegate(err) {

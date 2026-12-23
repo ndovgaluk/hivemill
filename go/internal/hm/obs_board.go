@@ -63,8 +63,6 @@ type Board struct {
 	publishedAt time.Time // forced-reload throttling starts after the build completes
 }
 
-const boardCards = 30
-
 // mergeCause turns the runner's merge-hold text into a short cause; bad: it will not clear by waiting alone.
 func mergeCause(hold string) (string, bool) {
 	h := strings.ToLower(hold)
@@ -284,7 +282,7 @@ func (s *obsServer) buildBoard(o *Obs, project string) *Board {
 			} else {
 				sort.SliceStable(g.Cards, func(i, j int) bool { return g.Cards[i].AgeSec > g.Cards[j].AgeSec })
 			}
-			if len(g.Cards) > boardCards {
+			if boardCards := biUI(biUIBoardCards); len(g.Cards) > boardCards { // seam S201 (HM-175)
 				g.Cards = g.Cards[:boardCards]
 			}
 			col.Count += g.Count

@@ -86,7 +86,7 @@ func TestDocsCommandsAndRolesExist(t *testing.T) {
 			return err
 		}
 		if d.IsDir() {
-			if rel, _ := filepath.Rel(docs, path); rel == "releases" || rel == "adr" {
+			if rel, _ := filepath.Rel(docs, path); rel == "releases" || rel == "adr" || forkDocsSkip(rel) {
 				return filepath.SkipDir
 			}
 			return nil

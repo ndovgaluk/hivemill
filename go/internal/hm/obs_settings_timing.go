@@ -31,14 +31,7 @@ func (r consoleNumberRule) check(old, value string) error {
 }
 
 func (r consoleNumberRule) help() string {
-	text := fmt.Sprintf(" Whole numbers from %d to %d.", r.Min, r.Max)
-	switch r.Direction {
-	case "up":
-		text += " Only increases here; lower it in the boss chat."
-	case "down":
-		text += " Only decreases here; raise it in the boss chat."
-	}
-	return text
+	return fmt.Sprintf(" Whole numbers from %d to %d.", r.Min, r.Max) // HM-167: every value can be set either way
 }
 
 // reviewTimingRules are the effective settings the Review timing form may change.

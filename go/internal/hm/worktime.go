@@ -13,8 +13,7 @@ import (
 
 // A run is bounded in wall time too: a session that waits forever costs almost nothing, so no budget ever stops it.
 
-// workGrace is the time between run_max_working_min (the one resume) and the deadline, counted from the round start.
-const workGrace = 30 * time.Minute
+// run_work_grace_min (fork_settings_builtin.go) is the time between run_max_working_min (the one resume) and the deadline.
 
 // workDeadline is when a run in working fails as timed out: the round start plus run_max_working_min plus workGrace,
 // or workGrace after the end of the last worker outage past the limit (a disconnected worker's outage does not count).
@@ -26,6 +25,7 @@ func (r *Runner) workDeadline(run *Run) (start time.Time, limit int, deadline ti
 	if limit <= 0 || err != nil || strings.EqualFold(strings.TrimSpace(r.Store.Cfg("run_max_working_min")), "off") {
 		return start, limit, time.Time{}, false
 	}
+	workGrace := r.biWorkGrace() // seam S127 (HM-174)
 	deadline = start.Add(time.Duration(limit)*time.Minute + workGrace)
 	if back, err := time.Parse(time.RFC3339, run.LongOutage); err == nil && back.Add(workGrace).After(deadline) {
 		deadline = back.Add(workGrace)
@@ -48,7 +48,7 @@ func (r *Runner) workingExpired(run *Run, now time.Time) bool {
 		return false
 	}
 	// the session's gate is running on its head: it ends within gateHookTimeout, and its result decides the round
-	if started, err := time.Parse(time.RFC3339, run.HookStarted); err == nil && now.Sub(started) < gateHookTimeout {
+	if started, err := time.Parse(time.RFC3339, run.HookStarted); err == nil && now.Sub(started) < r.biGateHookTimeout() { // seam S128 (HM-174)
 		return false
 	}
 	// a recorded PR merged or closed by hand is reconcile's to settle (finished, or failed "closed by hand"), not a

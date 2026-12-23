@@ -58,6 +58,9 @@ func (r *Runner) bossOn() bool { return strings.TrimSpace(r.Store.Meta("boss")) 
 // BossStart starts the boss session unless it runs: `claude --resume` of meta boss_sid when there is one, with no
 // kickoff prompt (the owner types first). It clears a lost or trust-prompt back-off of the daemon's BossKeep.
 func (r *Runner) BossStart() error {
+	if err := r.forkHaltedErr(); err != nil { // seam S64: refused while the factory is halted (fork_halt.go)
+		return err
+	}
 	if _, _, err := r.bossModel(); err != nil {
 		return err
 	}
@@ -185,7 +188,7 @@ func (r *Runner) BossKeep(now time.Time) (tried bool) {
 	if alive(list, true, BossName) {
 		return
 	}
-	recent := recentStamps(r.Store.Meta("boss_resumes"), now)
+	recent := recentStamps(r.Store.Meta("boss_resumes"), now, r.biResumeWindow()) // seam S155 (HM-174)
 	if max := cfgInt(r.Store, "resume_max"); len(recent) >= max {
 		_ = r.Store.SetMeta("boss_lost", now.Format(time.RFC3339))
 		what := fmt.Sprintf("boss chat lost after %d opens in 24h", len(recent))
@@ -272,7 +275,7 @@ func (r *Runner) launchBoss(resume string) error {
 		fmt.Fprintf(os.Stderr, "hivemill: trust %s: %v (the trust dialog may show)\n", cwd, err)
 	}
 	sid, err := r.StartSession(nil, Launch{Role: BossName, Name: BossName, Cwd: cwd, Model: model, Effort: effort,
-		PromptFile: filepath.Join(r.Env.Home, "roles", "hivemill", "boss.md"), Resume: resume, SessRole: BossName, Task: BossName})
+		PromptFile: forkBossPrompt(filepath.Join(r.Env.Home, "roles", "hivemill", "boss.md")), Resume: resume, SessRole: BossName, Task: BossName}) // seam S98: story-run steps (fork_judge_prompt.go)
 	if sid != "" {
 		_ = r.Store.SetMeta("boss_sid", sid)
 	}
@@ -568,15 +571,13 @@ func (r *Runner) Brief(now time.Time) []string {
 	return out
 }
 
-const briefMax = 1500
-
 // BriefText joins lines under briefMax chars; what does not fit is counted. A first line over the cap is cut short,
 // so the text always shows at least one line.
 func BriefText(lines []string) string {
 	n := briefFit(lines)
 	shown := slices.Clone(lines[:n])
-	if n > 0 && len(shown[0]) > briefLine {
-		k := briefLine
+	if n > 0 && len(shown[0]) > briefLine() {
+		k := briefLine()
 		for k > 0 && !utf8.RuneStart(shown[0][k]) {
 			k--
 		}
@@ -590,16 +591,16 @@ func BriefText(lines []string) string {
 }
 
 // briefLine is the most of one line BriefText prints.
-const briefLine = briefMax - 80
+func briefLine() int { return biUI(biBossBriefMax) - 80 } // seam S273 (HM-176)
 
 // briefFit is how many of lines, from the first, BriefText prints: always the first, cut short when it is too long.
 func briefFit(lines []string) int {
 	size := 0
 	for i, l := range lines {
-		if i > 0 && size+len(l)+1 > briefMax-40 {
+		if i > 0 && size+len(l)+1 > biUI(biBossBriefMax)-40 { // seam S267 (HM-176)
 			return i
 		}
-		size += min(len(l), briefLine+3) + 1
+		size += min(len(l), briefLine()+3) + 1
 	}
 	return len(lines)
 }

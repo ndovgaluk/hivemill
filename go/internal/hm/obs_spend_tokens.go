@@ -16,13 +16,6 @@ import (
 // this file adds what is read beside the event logs: the usage reading, the halt files and waste.json. Only numbers
 // and times are taken from those files, never their raw text.
 
-// usageHaltPct is the weekly usage at which the usage halt stops the whole factory: drain, the runner stopped and
-// every session ended, until the weekly reset. The halt itself runs outside hivemill and watches weekly usage only.
-const usageHaltPct = 95
-
-// usageNearPts is how far under the "no new tasks" stop a meter turns from OK to "near the stop".
-const usageNearPts = 10
-
 // SpendTick is one threshold drawn over a meter.
 type SpendTick struct {
 	Pct   float64 `json:"pct"`
@@ -117,7 +110,7 @@ func usageMeter(name string, pct *float64, stop, full float64, reset time.Time, 
 		m.Ticks = append(m.Ticks, SpendTick{Pct: full, Label: "full stop", Stop: true})
 		m.High = math.Min(stop, full)
 	}
-	m.Low = math.Max(0, m.High-usageNearPts)
+	m.Low = math.Max(0, m.High-float64(biUI(biUIUsageNearPts))) // seam S193 (HM-175)
 	if !reset.IsZero() && reset.After(now) {
 		m.Reset = localWhen(reset)
 	}
@@ -144,7 +137,7 @@ func (r *Runner) spendLimits(o *Obs, project string) *SpendLimits {
 	now := o.Now
 	readings := r.usageReadings(now)
 	u := readings[len(readings)-1]
-	l := &SpendLimits{HaltPct: usageHaltPct}
+	l := &SpendLimits{HaltPct: r.biUsageHaltPct()} // seam S192 (HM-175)
 	var ov haltOverride
 	if readJSONFile(filepath.Join(r.Env.UserHome, ".config", "hivemill", "halt-override.json"), &ov) && ov.Pct > 0 &&
 		float64(now.Unix()) < ov.Until {

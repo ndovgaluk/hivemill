@@ -7,9 +7,6 @@ import (
 
 // The Board page (/board): the answer of /api/obs/v1/board as columns of cards. Design: docs/design/obs-ui.md.
 
-// boardShown is how many cards of one cause a column shows before "and N more".
-const boardShown = 5
-
 var boardEmpty = map[string]string{
 	"queued":  "Nothing waits to start.",
 	"working": "No session is building.",
@@ -85,6 +82,7 @@ func doneLine(d BoardDone) string {
 
 // cardParts splits a group's cards into the ones shown and the ones behind "and N more". One card is never hidden alone.
 func cardParts(g BoardGroup) [][]BoardCard {
+	boardShown := biUI(biUIBoardShown) // seam S202 (HM-175)
 	n := min(len(g.Cards), boardShown)
 	if g.Count == boardShown+1 && len(g.Cards) == g.Count {
 		n = g.Count

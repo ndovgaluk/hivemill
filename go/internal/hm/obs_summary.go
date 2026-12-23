@@ -177,10 +177,8 @@ func (s *Summary) scope(project string) summaryScope {
 }
 
 const (
-	maxNeeds    = 60
 	needTextMax = 400 // a row's text is cut to this
 	summaryTTL  = 10 * time.Second
-	failedSince = 24 * time.Hour
 )
 
 // needOrder is the order of the kinds in the list.
@@ -475,7 +473,7 @@ func (s *obsServer) buildSummary(o *Obs, srcs []ObsSource) *Summary {
 			continue
 		}
 		at := parseTS(t.Terminal)
-		if at.IsZero() || o.Now.Sub(at) > failedSince || (t.Origin == me && refiled[t.Task]) {
+		if at.IsZero() || o.Now.Sub(at) > biUIDur(biUIFailedWindowH, time.Hour) /* seam S218 (HM-175) */ || (t.Origin == me && refiled[t.Task]) {
 			continue
 		}
 		add(Need{Kind: "failed", Task: t.Task, Key: t.Key, Title: title(t), Project: t.Project, Since: t.Terminal,
@@ -553,7 +551,7 @@ func (s *obsServer) buildSummary(o *Obs, srcs []ObsSource) *Summary {
 		}
 		m.MemLow = m.MemMB != nil && *m.MemMB < floor
 		m.DiskHigh = m.DiskPct != nil && *m.DiskPct > cfgInt(r.Store, "disk_trim_pct")
-		m.LoadHigh = m.Load1 != nil && Load{*m.Load1, m.CPUs}.overloaded()
+		m.LoadHigh = m.Load1 != nil && Load{*m.Load1, m.CPUs}.overloaded(r.biOverloadPerCPU()) // seam S169 (HM-174)
 		out.Machines = append(out.Machines, m)
 		if c.Down {
 			add(Need{Kind: "system", Text: "machine " + m.Label + " is down", Href: "/machines"})
@@ -573,7 +571,7 @@ func (s *obsServer) buildSummary(o *Obs, srcs []ObsSource) *Summary {
 		}
 	}
 	out.NeedsCount = ownerWaiting(out.acts, "")
-	if len(needs) > maxNeeds {
+	if maxNeeds := biUI(biUINeedsMax); len(needs) > maxNeeds { // seam S209 (HM-175)
 		needs = needs[:maxNeeds]
 	}
 	if needs != nil {

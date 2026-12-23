@@ -5,6 +5,7 @@ go 1.27
 toolchain go1.27.3
 
 require (
+	github.com/coder/websocket v1.8.17
 	golang.org/x/sys v0.49.0
 	modernc.org/sqlite v1.62.0
 )

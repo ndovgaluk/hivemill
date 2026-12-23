@@ -8,7 +8,8 @@ import (
 // BoundedProof is the remote proof executor. Its local process group owns
 // the command lifetime even if the SSH client disappears.
 func BoundedProof(limit time.Duration, argv []string) (int, string) {
-	if limit <= 0 || limit > proofTimeout || len(argv) == 0 {
+	if limit <= 0 || limit > biProofTimeoutMax || // seam S129 (HM-174)
+		len(argv) == 0 {
 		return 2, "invalid bounded proof arguments\n"
 	}
 	dir, err := os.Getwd()

@@ -13,12 +13,10 @@ import (
 // is closed with the reason. The branch is always kept.
 
 const (
-	prLock      = "prs"            // taken to adopt or close a PR
-	prDropGrace = 30 * time.Minute // how long a failed run waits for a re-file before its PR is closed
-	prSweepCap  = 10               // PRs looked at in one pass: the gh rate limit is shared
-	prClosedKey = "pr_closed:"     // + URL: when the runner closed this PR, so a run that continues it may reopen it
-	prTriedKey  = "pr_tried:"      // + task: when closing its PR last failed; the next try waits prDropGrace
-	prSweptKey  = "pr_swept:"      // + task: the Dispatched of the run whose PR is settled
+	prLock      = "prs"        // taken to adopt or close a PR
+	prClosedKey = "pr_closed:" // + URL: when the runner closed this PR, so a run that continues it may reopen it
+	prTriedKey  = "pr_tried:"  // + task: when closing its PR last failed; the next try waits prDropGrace
+	prSweptKey  = "pr_swept:"  // + task: the Dispatched of the run whose PR is settled
 )
 
 var factoryBranch = regexp.MustCompile(`^factory/(t-[0-9]+)$`)
@@ -462,6 +460,7 @@ type prSweep struct {
 	runs      map[string]*Run
 	status    map[string]string
 	refiledBy map[string][]string
+	dropBase  time.Duration        // pr_drop_grace_min (HM-174), read once per sweep
 	specGrace time.Duration        // spec_defect_grace: how long a spec-defect failure keeps its PR; 0 = prDropGrace
 	openAsk   map[string]int64     // task: its oldest open ask, which keeps the PR of its failed run open (a deliberate hold)
 	askClosed map[string]time.Time // task: when its last answered or withdrawn ask closed; the drop grace counts from then
@@ -490,7 +489,7 @@ func (r *Runner) readSweep() (*prSweep, error) {
 	if err != nil {
 		return nil, err
 	}
-	w := &prSweep{runs: map[string]*Run{}, status: map[string]string{}, refiledBy: map[string][]string{},
+	w := &prSweep{dropBase: r.biPRDropGrace(), runs: map[string]*Run{}, status: map[string]string{}, refiledBy: map[string][]string{},
 		specGrace: specDefectGrace(r.Store), openAsk: map[string]int64{}, askClosed: map[string]time.Time{},
 		prAsk: map[string]askHold{}, prClosed: map[string]time.Time{}, prHeldTo: map[string]time.Time{}, taskPR: map[string]string{}}
 	if err := s.sweepAsks(w); err != nil {
@@ -547,9 +546,9 @@ func specDefectGrace(s Store) time.Duration {
 // spec-defect failure (never less than prDropGrace), else prDropGrace.
 func (w *prSweep) dropGrace(run *Run) time.Duration {
 	if w.specGrace > 0 && specDefectFail(run) {
-		return max(w.specGrace, prDropGrace)
+		return max(w.specGrace, w.dropBase)
 	}
-	return prDropGrace
+	return w.dropBase // seam S168 (HM-174)
 }
 
 // sweepAsks reads, in one query, each task's oldest open ask and when its last closed ask closed. The close times
@@ -725,13 +724,13 @@ func (r *Runner) sweepPRs() {
 		ids = append(ids, id)
 	}
 	slices.SortFunc(ids, func(a, b string) int { return taskNum(b) - taskNum(a) }) // new ones first: an old failure starves nothing
-	left := prSweepCap
+	left := r.biPRSweepMax()                                                       // seam S149 (HM-174)
 	for _, id := range ids {
 		run := w.runs[id]
 		if run.Eval || run.RepairPending || run.State == Merged || Active(run.State) || r.Store.Meta(prSweptKey+id) == run.Dispatched || r.reservedWork(id) != "" {
 			continue
 		}
-		if tried, err := time.Parse(time.RFC3339, r.Store.Meta(prTriedKey+id)); err == nil && time.Since(tried) < prDropGrace {
+		if tried, err := time.Parse(time.RFC3339, r.Store.Meta(prTriedKey+id)); err == nil && time.Since(tried) < r.biPRDropGrace() { // seam S150 (HM-174)
 			continue
 		}
 		// a failed auto-revert is the owner's to finish: the base may be broken until its PR merges
@@ -759,8 +758,8 @@ func (r *Runner) sweepPRs() {
 					since = " after the last ask holding this PR closed"
 				}
 				why = fmt.Sprintf("the run of %s failed and no re-file took it over within %d minutes%s.\n\nReason: %s", id,
-					int(prDropGrace.Minutes()), since, truncate(firstLine(run.FailReason), 300))
-				if g := w.dropGrace(run); g != prDropGrace {
+					int(r.biPRDropGrace().Minutes()), since, truncate(firstLine(run.FailReason), 300))
+				if g := w.dropGrace(run); g != r.biPRDropGrace() {
 					why = fmt.Sprintf("the run of %s failed on a spec defect and no retry or re-file took it over within %d hours%s.\n\nReason: %s",
 						id, int(g.Hours()), since, truncate(firstLine(run.FailReason), 300))
 				}

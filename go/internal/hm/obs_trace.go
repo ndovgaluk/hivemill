@@ -95,6 +95,9 @@ func traceSummary(e Event) (string, bool) {
 		}
 		return head + ": " + detail, true
 	}
+	if s, ok := forkTraceSummary(e); ok { // seam S77: the fork's events in the trace (fork_project_gate.go)
+		return s, true
+	}
 	switch e.Event {
 	case "task.dispatched":
 		return "dispatched", true

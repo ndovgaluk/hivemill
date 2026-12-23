@@ -149,6 +149,9 @@ func (r *Runner) retryTask(id, note string, requeue bool) (string, error) {
 
 // retryTaskH is retryTask; skipHeadroom lets the retry of an automatic budget extension past retry_min_headroom_pct.
 func (r *Runner) retryTaskH(id, note string, requeue, skipHeadroom bool) (string, error) {
+	if err := r.forkHaltedErr(); err != nil { // seam S65: refused while the factory is halted (fork_halt.go)
+		return "", err
+	}
 	l := r.lock(id, false)
 	if l == nil {
 		return "", fmt.Errorf("%w: %s is busy", ErrRefused, id)

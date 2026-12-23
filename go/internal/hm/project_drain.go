@@ -32,6 +32,9 @@ func (r *Runner) ProjectDraining(project string) bool {
 
 // SetProjectDrain turns drain mode of one project on or off.
 func (r *Runner) SetProjectDrain(project string, on bool) error {
+	if err := r.forkHaltedErr(); err != nil && !on { // seam S62: drain stays on while the factory is halted (fork_halt.go)
+		return err
+	}
 	if err := r.checkProject(project); err != nil {
 		return err
 	}

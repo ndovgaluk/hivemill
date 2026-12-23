@@ -318,3 +318,31 @@ func mustReadFile(t *testing.T, p string) string {
 	}
 	return string(b)
 }
+
+// HM-175 row 64: with no --factory and no factories yet, the one factory written is this box's dashboard address
+// (obs_listen and obs_port), not the default port.
+func TestHerdrAppDefaultFactoryFollowsObsPort(t *testing.T) {
+	const port = "9100"
+	f, _ := herdrFixture(t, mainLayout)
+	var b strings.Builder
+	fh := NewCtx(f, &Args{}, &b, false).fh
+	mustMkdir(t, filepath.Join(fh, "db"))
+	mustWrite(t, filepath.Join(fh, "db", "factory.db"), "fixture")
+	f.rules = func(a []string) (int, string, bool) {
+		if len(a) >= 5 && a[len(a)-2] == "config" {
+			if a[len(a)-1] == "obs_port" {
+				return 0, port + "\n", true
+			}
+			return 0, "0.0.0.0\n", true
+		}
+		return 0, "", false
+	}
+	rc, out, _ := runMain(t, f, "--yes", "--herdr-app", "--no-switch")
+	want := "http://" + Loopback + ":" + port
+	if rc != 0 || !strings.Contains(out, "(1 factory: "+want+";") {
+		t.Fatalf("rc=%d, want the factory %s\n%s", rc, want, out)
+	}
+	if got := mustReadFile(t, filepath.Join(f.HomeDir, ".config", "hivemill", "dashboard.json")); !strings.Contains(got, `"url": "`+want+`"`) {
+		t.Errorf("dashboard.json:\n%s\nwant the url %s", got, want)
+	}
+}

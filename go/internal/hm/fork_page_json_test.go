@@ -271,7 +271,7 @@ func TestForkSessionCookieReachesAct(t *testing.T) {
 	for _, ck := range w.Result().Cookies() {
 		paths[ck.Name] = append(paths[ck.Name], ck.Path)
 	}
-	if got := strings.Join(paths[consoleCookie], " "); got != forkSettings+" /act" {
+	if got := strings.Join(paths[consoleCookie], " "); got != forkPathRoot { // HM-179: one cookie on /
 		t.Errorf("session cookie paths %q", got)
 	}
 	if got := strings.Join(paths[consoleFormCookie], " "); got != forkPathRoot {

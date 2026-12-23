@@ -45,23 +45,11 @@ const (
 	cleanMaestro     = "maestro"
 	// cleanDeps (clean_pressure.go): gitignored build directories of idle tasks under disk pressure
 
-	goCacheIdle = 7 * 24 * time.Hour
 	// goCacheTrimKeep: the age trim never removes a build cache entry used more recently. Go refreshes the mtime of an
 	// entry it uses at most once an hour, so a running build only misses entries it has not used for a day.
-	goCacheTrimKeep = 24 * time.Hour
-	atticKeep       = 60 * 24 * time.Hour
-	tmpIdle         = 3 * time.Hour
-	tmpPressIdle    = 2 * time.Hour       // on a temp filesystem under pressure
-	tmpScratchIdle  = 24 * time.Hour      // hivemill-* dirs and session scratch dirs
-	unknownWtIdle   = 14 * 24 * time.Hour // an entry of worktrees/ that is no task worktree
-	tmpWarnPct      = 90
-	userCacheIdle   = 7 * 24 * time.Hour
-	maestroKeep     = 7 * 24 * time.Hour
-	diskWarnPct     = 85
-	diskUsageMeta   = "disk_usage"         // what the last clean saw, for `hivemill health`
-	cleanStartMeta  = "clean_daemon_start" // unix seconds the daemon's clean loop started, for the never-cleaned alert
-	cleanRunMeta    = "clean_runs"         // per machine: when its clean last succeeded and its last error, for `hivemill health`
-	cleanStaleN     = 3                    // intervals without a successful clean before health alerts
+	diskUsageMeta  = "disk_usage"         // what the last clean saw, for `hivemill health`
+	cleanStartMeta = "clean_daemon_start" // unix seconds the daemon's clean loop started, for the never-cleaned alert
+	cleanRunMeta   = "clean_runs"         // per machine: when its clean last succeeded and its last error, for `hivemill health`
 	// the spec for a session machine is one command argument (128 KiB at most), so its lists are bounded
 	specTasks = 2000
 	specAttic = 200
@@ -357,6 +345,9 @@ func (r *Runner) cleanWorktreeDirs(ctx context.Context, rep *CleanReport, now ti
 // cleanUnknownEntry reports one entry of worktrees/ that is no task worktree; busy gives the paths processes use.
 func (r *Runner) cleanUnknownEntry(ctx context.Context, root *fsx.Root, dir string, e fs.DirEntry, busy func() ([]string, string), rep *CleanReport, now time.Time) {
 	path := filepath.Join(dir, e.Name())
+	if r.forkPoolEntry(e.Name(), path, rep) { // seam S80: pool-* clones are the fork's pool (fork_pool.go)
+		return
+	}
 	if strings.HasPrefix(e.Name(), "release-") { // release worktrees and checks of the runner: git registers them
 		rep.Kept = append(rep.Kept, CleanItem{Kind: cleanWorktrees, Path: path, Reason: "release worktree of the runner"})
 		return
@@ -366,7 +357,7 @@ func (r *Runner) cleanUnknownEntry(ctx context.Context, root *fsx.Root, dir stri
 		rep.Kept = append(rep.Kept, CleanItem{Kind: cleanWorktrees, Path: path, Reason: "unknown entry of worktrees/, not a file or directory"})
 		return
 	}
-	if now.Sub(fi.ModTime()) < unknownWtIdle && e.Type().IsRegular() {
+	if now.Sub(fi.ModTime()) < r.biUnknownWtIdle() && e.Type().IsRegular() { // seam S185 (HM-175)
 		rep.Kept = append(rep.Kept, CleanItem{Kind: cleanWorktrees, Path: path,
 			Reason: fmt.Sprintf("unknown entry of worktrees/ (%d MB, %d days old), kept: newer than 14 days", fi.Size()>>20, int(now.Sub(fi.ModTime())/(24*time.Hour)))})
 		return
@@ -385,7 +376,7 @@ func (r *Runner) cleanUnknownEntry(ctx context.Context, root *fsx.Root, dir stri
 	keep := func(why string) {
 		rep.Kept = append(rep.Kept, CleanItem{Kind: cleanWorktrees, Path: path, Reason: desc + ", kept: " + why})
 	}
-	if age < unknownWtIdle {
+	if age < r.biUnknownWtIdle() { // seam S186 (HM-175)
 		keep("newer than 14 days")
 		return
 	}
@@ -538,7 +529,7 @@ func (r *Runner) cleanWorktree(root *fsx.Root, wt, goal, id string, rep *CleanRe
 				keep("task is " + status + ", last activity unknown: " + err.Error())
 				return
 			}
-			if now.Sub(idle) < earlyRecent {
+			if now.Sub(idle) < r.biEarlyRecent() { // seam S235 (HM-176)
 				keep("written in the last 30 minutes")
 				return
 			}
@@ -635,6 +626,9 @@ func (r *Runner) cleanWorktree(root *fsx.Root, wt, goal, id string, rep *CleanRe
 		unsaved = stale
 	case unsaved != "":
 		item.Kind, item.Reason = cleanAttic, "saved to the attic first: "+unsaved
+	}
+	if stale == "" && unsaved == "" && !linked && r.forkPoolRelease(t, wt, mergedHead, rep) { // seam S79: the fork's clone pool (fork_pool.go)
+		return
 	}
 	if rep.DryRun {
 		rep.Removed = append(rep.Removed, item)
@@ -1389,7 +1383,7 @@ func goCacheTrim(ctx context.Context, dir string, size, target int64, now time.T
 	ents := goCacheEntries(dir)
 	slices.SortFunc(ents, func(a, b goCacheEntry) int { return a.mod.Compare(b.mod) })
 	for _, e := range ents {
-		if size-freed <= target || now.Sub(e.mod) < goCacheTrimKeep {
+		if size-freed <= target || now.Sub(e.mod) < biUIDur(biGoCacheTrimKeepH, time.Hour) { // seam S228 (HM-176)
 			break
 		}
 		if ctx.Err() != nil {
@@ -1397,7 +1391,7 @@ func goCacheTrim(ctx context.Context, dir string, size, target int64, now time.T
 		}
 		if !dry {
 			// a build may have used the entry since the listing
-			if fi, statErr := os.Lstat(e.path); statErr != nil || now.Sub(fi.ModTime()) < goCacheTrimKeep {
+			if fi, statErr := os.Lstat(e.path); statErr != nil || now.Sub(fi.ModTime()) < biUIDur(biGoCacheTrimKeepH, time.Hour) { // seam S229 (HM-176)
 				continue
 			}
 			if rmErr := os.Remove(e.path); rmErr != nil {
@@ -1432,7 +1426,7 @@ func (r *Runner) cleanGoCaches(ctx context.Context, spec MachineSpec, gate func(
 		if !ok || ctx.Err() != nil {
 			continue
 		}
-		idle := full && now.Sub(used) >= goCacheIdle
+		idle := full && now.Sub(used) >= r.biGoCacheIdle() // seam S184 (HM-175)
 		var before int64
 		over := false
 		if spec.GoCacheMaxGB > 0 {
@@ -1440,8 +1434,8 @@ func (r *Runner) cleanGoCaches(ctx context.Context, spec MachineSpec, gate func(
 			over = before > limit
 		}
 		if !idle && over {
-			freed, err := goCacheTrim(ctx, dir, before, limit*8/10, now, rep.DryRun)
-			if err != nil { // one entry that cannot go keeps the rest of the clean a success
+			freed, err := goCacheTrim(ctx, dir, before, limit*int64(r.biGoCacheTrimPct())/100, now, rep.DryRun) // seam S230 (HM-176)
+			if err != nil {                                                                                     // one entry that cannot go keeps the rest of the clean a success
 				rep.Kept = append(rep.Kept, CleanItem{Kind: cleanGoCache, Path: dir, Reason: "an entry cannot be removed: " +
 					err.Error()})
 			}
@@ -1837,7 +1831,8 @@ func (r *Runner) expireAttic(rep *CleanReport, now time.Time) {
 	}
 	for _, e := range ents {
 		fi, err := e.Info()
-		if err != nil || !(fi.Mode().IsRegular() || fi.IsDir() && strings.HasPrefix(e.Name(), "unknown-")) || now.Sub(fi.ModTime()) < atticKeep || r.atticOpen(e.Name()) {
+		if err != nil || !(fi.Mode().IsRegular() || fi.IsDir() && strings.HasPrefix(e.Name(), "unknown-")) || now.Sub(fi.ModTime()) < r.biAtticKeep() || // seam S151 (HM-174)
+			r.atticOpen(e.Name()) {
 			continue
 		}
 		path := filepath.Join(r.atticDir(), e.Name())
@@ -2147,17 +2142,17 @@ func (r *Runner) cleanTmpLeftovers(ctx context.Context, rep *CleanReport, now ti
 		return ""
 	}
 	for _, dir := range r.tmpRoots() {
-		removeStale(ctx, rep, cleanTmp, now, dir, tmpIdle, busy, func(name string) bool {
+		removeStale(ctx, rep, cleanTmp, now, dir, r.biTmpIdle() /* seam S213 (HM-175) */, busy, func(name string) bool {
 			return slices.ContainsFunc(tmpPatterns, func(p string) bool { ok, _ := filepath.Match(p, name); return ok })
 		})
 	}
-	r.cleanTmpScratch(ctx, r.tmpRoots(), tmpScratchIdle, busy, nil, rep, now)
+	r.cleanTmpScratch(ctx, r.tmpRoots(), r.biTmpScratchIdle(), busy, nil, rep, now) // seam S225 (HM-175)
 	// the containers themselves stay: sessions point TMPDIR and GOTMPDIR into them
 	keep := []string{"tmp", "go", "build", "go-build", "mod"}
 	other := func(name string) bool { return !slices.Contains(keep, name) }
 	cache := filepath.Join(r.Env.UserHome, ".cache")
 	for _, dir := range []string{"hivemill", "hivemill/tmp", "hivemill/go", "hivemill/go/tmp", "factory-gate"} {
-		removeStale(ctx, rep, cleanTmp, now, filepath.Join(cache, dir), userCacheIdle, busy, other)
+		removeStale(ctx, rep, cleanTmp, now, filepath.Join(cache, dir), r.biUserCacheIdle(), busy, other) // seam S226 (HM-176)
 	}
 }
 
@@ -2187,7 +2182,7 @@ func (r *Runner) cleanTmpPressure(ctx context.Context, pct int, rep *CleanReport
 			}
 		}
 		from := len(rep.Removed)
-		removeStale(ctx, rep, cleanTmp, now, dir, tmpPressIdle, func(path string) string {
+		removeStale(ctx, rep, cleanTmp, now, dir, r.biTmpPressIdle() /* seam S214 (HM-175) */, func(path string) string {
 			if inside(paths, path) {
 				return "a process uses it"
 			}
@@ -2197,7 +2192,7 @@ func (r *Runner) cleanTmpPressure(ctx context.Context, pct int, rep *CleanReport
 				!listed[filepath.Join(dir, name)] &&
 				!slices.ContainsFunc(tmpKeep, func(p string) bool { return strings.HasPrefix(name, p) })
 		})
-		r.cleanTmpScratch(ctx, []string{dir}, tmpPressIdle, func(path string) string {
+		r.cleanTmpScratch(ctx, []string{dir}, r.biTmpPressIdle() /* seam S215 (HM-175) */, func(path string) string {
 			if inside(paths, path) {
 				return "a process uses it"
 			}
@@ -2376,7 +2371,7 @@ func (r *Runner) cleanMaestroOutput(ctx context.Context, rep *CleanReport, now t
 			rep.Kept = append(rep.Kept, CleanItem{Kind: cleanMaestro, Path: dir, Reason: "reached through a link"})
 			continue
 		}
-		removeStale(ctx, rep, cleanMaestro, now, dir, maestroKeep,
+		removeStale(ctx, rep, cleanMaestro, now, dir, r.biMaestroKeep(), /* seam S227 (HM-176) */
 			func(string) string { return "" }, func(string) bool { return true })
 	}
 }
@@ -2786,7 +2781,7 @@ func (c *CleanReport) printUsage(w io.Writer) {
 
 func (r *Runner) fullDisk(path string) bool {
 	total, free, err := r.diskUse(path)
-	return err == nil && total > 0 && usedPct(total, free) > diskWarnPct
+	return err == nil && total > 0 && usedPct(total, free) > r.biDiskWarnPct() // seam S189 (HM-175)
 }
 
 // LocalClean is `hivemill local clean`: it cleans this machine as the coordinator's spec says and opens no DB.
@@ -3050,6 +3045,7 @@ func (r *Runner) recordCleanRun(machine string, now time.Time, err error) {
 // with a first failed try counts from that try, one with no record at all from the daemon start (or from when clean was
 // switched on); none is checked while clean_every_min is off.
 func (r *Runner) cleanCheck(now time.Time) *OwnerAlert {
+	staleN := r.biCleanStaleN() // seam S275 (HM-176)
 	if v := strings.TrimSpace(r.Store.Cfg("clean_every_min")); v == "off" || v == "0" {
 		return nil
 	}
@@ -3076,7 +3072,7 @@ func (r *Runner) cleanCheck(now time.Time) *OwnerAlert {
 		if ref == 0 {
 			ref = c.Since
 		}
-		if ref == 0 || now.Sub(time.Unix(ref, 0)) <= cleanStaleN*every {
+		if ref == 0 || now.Sub(time.Unix(ref, 0)) <= time.Duration(staleN)*every { // seam S231 (HM-176)
 			continue
 		}
 		last := "never succeeded"
@@ -3087,7 +3083,7 @@ func (r *Runner) cleanCheck(now time.Time) *OwnerAlert {
 		lines = append(lines, fmt.Sprintf("  %s: %s; last error: %s", m, last, or(c.Err, "none recorded")))
 	}
 	// A machine with no entry at all never ran a clean: counted from the daemon start.
-	if start, err := strconv.ParseInt(r.Store.Meta(cleanStartMeta), 10, 64); err == nil && start > 0 && now.Sub(time.Unix(start, 0)) > cleanStaleN*every {
+	if start, err := strconv.ParseInt(r.Store.Meta(cleanStartMeta), 10, 64); err == nil && start > 0 && now.Sub(time.Unix(start, 0)) > time.Duration(staleN)*every { // seam S232 (HM-176)
 		for _, m := range known {
 			if _, ok := runs[m]; !ok && !slices.Contains(stale, m) {
 				stale = append(stale, m)
@@ -3098,8 +3094,8 @@ func (r *Runner) cleanCheck(now time.Time) *OwnerAlert {
 	if len(stale) == 0 {
 		return nil
 	}
-	return &OwnerAlert{Kind: "hivemill-clean", Ref: fmt.Sprintf("clean has not succeeded for %d intervals on %s", cleanStaleN, strings.Join(stale, ", ")),
-		Text: fmt.Sprintf("clean has not succeeded for %d x clean_every_min (%s):\n%s", cleanStaleN, every, strings.Join(lines, "\n"))}
+	return &OwnerAlert{Kind: "hivemill-clean", Ref: fmt.Sprintf("clean has not succeeded for %d intervals on %s", staleN, strings.Join(stale, ", ")),
+		Text: fmt.Sprintf("clean has not succeeded for %d x clean_every_min (%s):\n%s", staleN, every, strings.Join(lines, "\n"))}
 }
 
 // newest keeps the last specTasks entries.
@@ -3238,7 +3234,7 @@ func (r *Runner) diskCheck() *OwnerAlert {
 	}
 	var names, lines []string
 	for _, d := range u.Disks {
-		if d.UsedPct <= diskWarnPct {
+		if d.UsedPct <= r.biDiskWarnPct() { // seam S190 (HM-175)
 			continue
 		}
 		sizes := u.Sizes[d.Machine]
@@ -3265,6 +3261,7 @@ func (r *Runner) diskCheck() *OwnerAlert {
 	if len(names) == 0 {
 		return nil
 	}
+	diskWarnPct := r.biDiskWarnPct() // seam S191 (HM-175)
 	return &OwnerAlert{Kind: "hivemill-disk", Ref: fmt.Sprintf("disk above %d%% on %s", diskWarnPct, strings.Join(names, ", ")),
 		Text: fmt.Sprintf("disk above %d%% (see `hivemill clean --dry-run`):\n%s", diskWarnPct, strings.Join(lines, "\n"))}
 }
@@ -3291,6 +3288,7 @@ func (r *Runner) TmpUses() []TmpUse {
 func (r *Runner) tmpCheck() *OwnerAlert {
 	var names, lines []string
 	for _, u := range r.TmpUses() {
+		tmpWarnPct := r.biTmpWarnPct() // seam S187 (HM-175)
 		if u.UsedPct > tmpWarnPct {
 			names = append(names, u.Machine+" "+u.Path)
 			lines = append(lines, "  "+u.String())
@@ -3299,6 +3297,7 @@ func (r *Runner) tmpCheck() *OwnerAlert {
 	if len(names) == 0 {
 		return nil
 	}
+	tmpWarnPct := r.biTmpWarnPct() // seam S188 (HM-175)
 	return &OwnerAlert{Kind: "hivemill-tmp", Ref: fmt.Sprintf("temp above %d%% on %s", tmpWarnPct, strings.Join(names, ", ")),
 		Text: fmt.Sprintf("temp filesystem above %d%% (see `hivemill clean --dry-run`):\n%s", tmpWarnPct, strings.Join(lines, "\n"))}
 }

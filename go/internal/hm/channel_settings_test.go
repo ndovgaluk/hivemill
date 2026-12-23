@@ -33,7 +33,7 @@ func TestStableSettingsExecuteStableGuardAndStop(t *testing.T) {
 	if err := os.WriteFile(path, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	rendered, err := renderSettings(r.Env, "task", stable)
+	rendered, err := renderSettings(r.Env, "task", stable, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

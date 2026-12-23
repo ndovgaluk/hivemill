@@ -130,7 +130,7 @@ func (r *Runner) resumeSession(run *Run, name, text string) error {
 		kick = text
 	}
 	_, err := r.StartSession(run, Launch{Role: role, Name: name, Cwd: run.Worktree, Model: model, Effort: effort,
-		PromptFile: filepath.Join(r.Env.Home, "roles", "hivemill", prompt), Kickoff: kick, Env: env, Resume: sid,
+		PromptFile: forkJudgePrompt(filepath.Join(r.Env.Home, "roles", "hivemill", prompt)), Kickoff: kick, Env: env, Resume: sid, // seam S75: rework brief for a judge (fork_judge_prompt.go)
 		Machine: machine})
 	return err
 }
@@ -140,6 +140,9 @@ func (r *Runner) Draining() bool { return r.Store.Meta("drain") == "on" }
 
 // SetDrain turns drain mode on or off.
 func (r *Runner) SetDrain(on bool) error {
+	if err := r.forkHaltedErr(); err != nil && !on { // seam S61: drain stays on while the factory is halted (fork_halt.go)
+		return err
+	}
 	v := "off"
 	if on {
 		v = "on"
@@ -397,6 +400,7 @@ func (r *Runner) Daemon(ctx context.Context) (err error) {
 				r.printf("backup: %v\n", err)
 			}
 		}
+		r.forkBossAlerts(time.Now()) // seam S82: alerts on an undeliverable wake and unanswered boss work (fork_boss_alerts.go)
 		r.StandbyPass(bin, time.Now())
 		r.AutoUpdate(autoCtx, time.Now()) // a newer CI-green main commit: build and install it beside the passes (update_every_min)
 		sdNotify("WATCHDOG=1")
@@ -429,8 +433,7 @@ func (r *Runner) DaemonRunning() bool {
 	return false
 }
 
-// judgeStartMax bounds the passes on which the judge of a clone-mode run may fail to start in one round.
-const judgeStartMax = 10
+// judge_start_max (fork_settings_builtin.go) bounds the passes a clone-mode judge may fail to start in one round.
 
 // judgeStartFails counts the passes of this round on which the judge did not start. It is read from the run's history,
 // which is stored with the run.
@@ -458,7 +461,7 @@ func (r *Runner) startJudge(run *Run) {
 	if err == nil {
 		return
 	}
-	if !run.cloned() || run.judgeStartFails()+1 >= judgeStartMax {
+	if !run.cloned() || run.judgeStartFails()+1 >= r.biJudgeStartMax() { // seam S165 (HM-174)
 		r.fail(run, "the judge did not start: "+err.Error())
 		return
 	}

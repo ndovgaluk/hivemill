@@ -12,12 +12,10 @@ import (
 // Where a proof of the gate runs: the machine of the run, so the coordinator does not carry every run's test load. A
 // worker sees the clone at the same path (placement.go), so only the command moves.
 
-const proofTimeout = 15 * time.Minute
-
 // hc exec ends a command after 60 s unless told otherwise, and takes 600 s at most; hcCut is what it writes then.
 const (
-	workerTimeout = min(proofTimeout, 600*time.Second)
-	hcCut         = "[hc] timed out after"
+	hcMaxTimeout = 600 * time.Second
+	hcCut        = "[hc] timed out after"
 )
 
 // timeoutNote names the limit that applied to a proof that ended with exit 124.
@@ -176,6 +174,8 @@ type proofTry struct {
 
 // try runs argv on the machine in use. A timeout on a worker that still answers is a run.
 func (p *proofRunner) try(dir string, argv []string) proofTry {
+	proofTimeout := p.r.biProofTimeout()             // seam S139 (HM-174)
+	workerTimeout := min(proofTimeout, hcMaxTimeout) // seam S140 (HM-174)
 	if p.at == "" {
 		rc, text := p.r.Tools.Sh(dir, proofTimeout, p.r.markEnv(p.run, cleanEnv()), argv...)
 		return proofTry{rc: rc, text: text, limit: proofTimeout, ran: true}

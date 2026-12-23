@@ -52,6 +52,10 @@ func testRunner(t *testing.T, actor string) (*Runner, *SQLite) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
+	// the tests written for upstream's signed-in console keep sign-in on; the open console has its own tests
+	if err := s.SetCfg(forkSignInKey, forkOn); err != nil {
+		t.Fatal(err)
+	}
 	e := Env{Home: home, UserHome: t.TempDir(), Actor: actor}
 	tools := Tools{
 		Git: func(repo string, args ...string) (int, string, string) {

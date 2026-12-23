@@ -172,9 +172,11 @@ func (r *Runner) obsHandler(wide bool) (http.Handler, error) {
 		return nil, err
 	}
 	s := &obsServer{r: r, tmpl: t, now: time.Now, wide: wide}
+	forkRegisterOpen(s.consoleDir(), r.Store.Cfg) // seam S-HM165: the open console
 	// A bad obs_peers entry is not fatal: the factory's own pages must still come up.
 	if peers, err := ParsePeers(r.Store.Cfg("obs_peers")); err == nil && len(peers) > 0 {
 		s.hub = NewHub(peers)
+		s.hub.token, _ = r.Env.SecretGet(forkReaderSecret) // seam S292 (HM-180)
 	}
 	return s, nil
 }
@@ -235,6 +237,7 @@ func serveObsTracked(ctx context.Context, addr string, h http.Handler, ready fun
 		}
 	}
 	if s, ok := h.(*obsServer); ok {
+		go s.forkTsrFeedRun(ctx) // seam S86: Taskosaur's realtime feed while the server runs (fork_tsr_feed.go)
 		s.warmUsages()
 		go func() { _, _ = s.summary() }() // the first visitor usually finds it built
 	}
@@ -481,7 +484,7 @@ var obsFuncs = template.FuncMap{
 	"needWord":   needWord,
 	"waitsLine":  waitsLine,
 	"memGB":      memGB,
-	"boardShown": func() int { return boardShown },
+	"boardShown": func() int { return biUI(biUIBoardShown) }, // seam S203 (HM-175)
 	"doneLine":   doneLine,
 	"emptyCol":   func(id string) string { return boardEmpty[id] },
 	"causeName":  causeName,
@@ -607,7 +610,7 @@ func obsGuard(w http.ResponseWriter, req *http.Request, wide bool) bool {
 		http.Error(w, "read-only", http.StatusMethodNotAllowed)
 		return false
 	}
-	if req.Method == http.MethodPost && isConsolePath(req.URL.Path) {
+	if req.Method == http.MethodPost && (isConsolePath(req.URL.Path) || req.URL.Path == forkLoginPath) { // seam S283 (HM-179)
 		// the console (obs_console.go) checks the origin, the session and the form token itself
 	} else if req.Method != http.MethodGet && req.Method != http.MethodHead {
 		h.Set("Allow", "GET, HEAD")
@@ -728,10 +731,20 @@ func (s *obsServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if !obsGuard(w, req, s.wide) {
 		return
 	}
+	if !s.forkAuthGate(w, req) { // seam S282 (HM-179): sign-in with users when console_sign_in is on
+		return
+	}
+	forkApplyPrices(s.r.Store) // seam S124 (HM-174): the owner's price table
 	if w, req = forkPageRequest(w, req, s.consoleDir(), s.now(), s.forkNav); req == nil {
 		return
 	}
-	if forkShell(w, req, s.r.Store.Cfg(forkConsoleKey)) {
+	if forkShell(w, req) {
+		return
+	}
+	if s.forkFlowAPI(w, req) { // seam S83: the flow payload of a task (fork_flow.go)
+		return
+	}
+	if s.forkTsrAPI(w, req) { // seam S84: the live Taskosaur list of a goal (fork_tsr_live.go)
 		return
 	}
 	if serveObsAsset(w, req) {
@@ -793,7 +806,7 @@ func (s *obsServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	f := ObsFilter{Machine: q.Get("machine"), Harness: q.Get("harness")}
 	days, _ := strconv.Atoi(q.Get("days"))
 	if days <= 0 || days > 3650 {
-		days = 30
+		days = biUI(biUIDefaultDays) // seam S204 (HM-175)
 	}
 	rng, rangeErr := parseObsRange(q)
 	if rangePage(req.URL.Path) && rangeErr == nil && rng.Custom() {

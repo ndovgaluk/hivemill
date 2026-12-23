@@ -229,6 +229,7 @@ func (r *Runner) gatherMerge(run *Run) (MergeInput, *PR, error) {
 	}
 	_, mainHead, _ := r.Tools.Git(wt, "rev-parse", "origin/"+base)
 	in.MainRun, in.Train = r.trainState(run.Repo, base, strings.TrimSpace(mainHead), r.mainRun(slug, wt, base), in.Files)
+	in.MainRun = forkLocalMainRun(none, in.MainRun) // seam S72: local CI waits for no pending base run (fork_gate_mainrun.go)
 	rc, logs, _ := r.Tools.Git(wt, "log", "--format=%ae%x09%ce", "origin/"+base+".."+pr.HeadRefOid)
 	if rc != 0 {
 		return in, pr, fmt.Errorf("cannot read commit identities (git log exit %d)", rc)
@@ -445,7 +446,7 @@ func (r *Runner) Merge(run *Run) {
 	// a conflict alone is mechanical, not the owner's decision: the task session merges the base in (T-2416), up to
 	// conflictRoundsMax times; then the owner decides. An approved held run has no live session here: it is held again,
 	// and an answer resumes it through answerHeld, with its session, worktree and dispatch checks
-	conflict := d == (MergeDecision{"resume", conflictWhy}) && conflictOnly(limits) && conflictRounds(run) < conflictRoundsMax &&
+	conflict := d == (MergeDecision{"resume", conflictWhy}) && conflictOnly(limits) && conflictRounds(run) < r.biConflictRounds() && // seam S125 (HM-174)
 		run.HeldApproval == nil
 	// a red CI is the coder's to fix, not the owner's decision: when no other T3 limit stands in the way (none, or all
 	// approved), the task session gets the failing tail and the approval stays for the next head (T-2467)
@@ -769,8 +770,7 @@ var conflictLimit = Limit{Rule: "e", Why: "the PR is not mergeable (CONFLICTING)
 // the owner (T-2416). Every other limit, alone or next to the conflict, still holds the run for the owner.
 func conflictOnly(limits []Limit) bool { return len(limits) == 1 && limits[0] == conflictLimit }
 
-// conflictRoundsMax bounds the conflict rounds a run is sent back for before a T3 conflict holds for the owner.
-const conflictRoundsMax = 3
+// conflict_rounds_max (fork_settings_builtin.go) bounds the conflict rounds before a T3 conflict holds for the owner.
 
 // conflictRounds counts the rounds this run was sent back to merge its base in (the History lines of resume).
 func conflictRounds(run *Run) int {
@@ -1990,6 +1990,7 @@ func (r *Runner) finish(run *Run, pr *PR) {
 		r.printf("%s: %s\n", run.Task, run.MergeHold)
 		return
 	}
+	r.forkNoteMerge(run, pr, before.Car != nil) // seam S73: mark and verify a hand merge (fork_handmerge.go)
 	_ = r.recordMerged(run)
 	r.lessonsAfterMerge(run)
 	if !rejudging {
@@ -2306,7 +2307,7 @@ func (r *Runner) rerunCancelled(run *Run, checks []map[string]any) {
 	for _, id := range ciCancelledRuns(checks) {
 		key := "ci_rerun:" + id
 		if v := r.Store.Meta(key); v != "" {
-			if t, err := time.Parse(time.RFC3339, v); err == nil && time.Since(t) < 10*time.Minute {
+			if t, err := time.Parse(time.RFC3339, v); err == nil && time.Since(t) < r.biRerunGap() { // seam S239 (HM-176)
 				continue
 			}
 		}
@@ -2316,8 +2317,7 @@ func (r *Runner) rerunCancelled(run *Run, checks []map[string]any) {
 	}
 }
 
-// refreshSlotTTL bounds how long one run may hold its repo's refresh slot (a CI run plus margin).
-const refreshSlotTTL = 40 * time.Minute
+// refresh_slot_ttl_min (fork_settings_builtin.go) bounds how long one run may hold its repo's refresh slot.
 
 // refreshHolder makes refreshes serial per repo, a merge queue of one: the run that holds the slot may refresh, and so
 // may a run that takes a free slot. A slot is free when its holder is no longer active or held it longer than
@@ -2348,7 +2348,7 @@ func (r *Runner) refreshHolder(run *Run) string {
 // scheduling a CI job cannot acquire or renew the slot. Held, ended, missing and expired owners release it.
 func (r *Runner) refreshSlotOwner(repo string) *Run {
 	if f := strings.SplitN(r.Store.Meta("refresh_slot:"+strings.ToLower(repo)), " ", 2); len(f) == 2 {
-		if t, err := time.Parse(time.RFC3339, f[1]); err == nil && time.Since(t) < refreshSlotTTL {
+		if t, err := time.Parse(time.RFC3339, f[1]); err == nil && time.Since(t) < r.biRefreshSlot() { // seam S126 (HM-174)
 			if h, err := r.Store.Run(f[0]); err == nil && h != nil && Active(h.State) && strings.EqualFold(h.Repo, repo) {
 				return h
 			}

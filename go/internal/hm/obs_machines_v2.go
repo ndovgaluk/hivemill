@@ -122,9 +122,7 @@ type gateCache struct {
 }
 
 const (
-	agentsEndedWithin = 24 * time.Hour
-	agentsEndedMax    = 20
-	swapScaleMB       = 8192 // swap has no limit: its bar is drawn on this scale, or on the reading when it is larger
+	swapScaleMB = 8192 // swap has no limit: its bar is drawn on this scale, or on the reading when it is larger
 )
 
 func (s *obsServer) gateCaps() Caps {
@@ -374,7 +372,7 @@ func (s *obsServer) machineCard(i int, c MachineCard, slots int, labels map[stri
 	if c.Down && c.MemMB == nil && c.DiskPct == nil && c.Load1 == nil {
 		m.NoReading = "No readings: the machine is " + strings.ToLower(m.State) + "."
 	} else {
-		m.Meters = append(m.Meters, memMeter(c, st), swapMeter(c), diskMeter(c, st), loadMeter(c))
+		m.Meters = append(m.Meters, memMeter(c, st), swapMeter(c), diskMeter(c, st), loadMeter(c, s.r.biOverloadPerCPU())) // seam S172 (HM-174)
 	}
 	for _, x := range c.Running {
 		l := RunLink{Task: x.Task}
@@ -449,7 +447,7 @@ func diskMeter(c MachineCard, st Store) MeterRow {
 	return row
 }
 
-func loadMeter(c MachineCard) MeterRow {
+func loadMeter(c MachineCard, overloadPerCPU float64) MeterRow {
 	row := MeterRow{Label: "Load", Sub: fmt.Sprintf("1-minute average; over %.1f per CPU is overloaded", overloadPerCPU)}
 	if c.Load1 == nil || c.CPUs <= 0 {
 		row.Text = "no reading"
@@ -582,7 +580,7 @@ func (s *obsServer) agentsView(o *Obs, p *obsPage, ready []Task, gate SpawnGate,
 				}
 			}
 		}
-		if !live && (end.IsZero() || now.Sub(end) > agentsEndedWithin || ended >= agentsEndedMax) {
+		if !live && (end.IsZero() || now.Sub(end) > biUIDur(biUIAgentsEndedH, time.Hour) || ended >= biUI(biUIAgentsEndedMax)) /* seam S219 (HM-175) */ {
 			continue
 		}
 		row := AgentRow{Name: a.Name, Role: or(agentRoleWord[a.Role], a.Role), Model: or(a.Model, "-"), secs: -1}

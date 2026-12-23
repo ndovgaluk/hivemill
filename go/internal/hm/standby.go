@@ -144,7 +144,7 @@ func (r *Runner) StandbyPassed(from string, now time.Time) {
 }
 
 // standbyLimit is how long the daemon waits for a check, above the sum of its command timeouts (tests replace it).
-var standbyLimit = 30 * time.Minute
+var standbyLimit time.Duration = -1 // a test override; -1: the standby_check_timeout_min key // seam S247 (HM-176)
 
 // standbyResult is the outcome of a check that ran beside the pass loop.
 type standbyResult struct {
@@ -164,8 +164,8 @@ func (r *Runner) StandbyPass(bin string, now time.Time) {
 		ch := make(chan standbyResult, 1)
 		r.standby = ch
 		from := strings.TrimSpace(r.Store.Cfg("standby_from"))
-		limit := standbyLimit
-		go func() { // StandbyCheck does not use the store
+		limit := biOverride(standbyLimit, r.Store, biStandbyTimeoutMin, time.Minute) // seam S246 (HM-176)
+		go func() {                                                                  // StandbyCheck does not use the store
 			done := make(chan standbyResult, 1)
 			go func() {
 				msg, err := r.StandbyCheck(from, bin, now)

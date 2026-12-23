@@ -31,7 +31,6 @@ const (
 	buildCopAlert  = "buildcop"            // owner alert kind of an escalation
 	// buildCopGuardAge is how long a settled guard incident is remembered: the pass does not look for it, so no
 	// undetected key could release it.
-	buildCopGuardAge = 24 * time.Hour
 )
 
 // Incident kinds.
@@ -135,7 +134,7 @@ func (r *Runner) buildCop(mine func(string) bool) {
 
 func buildCopOld(e *buildCopEntry) bool {
 	at, err := time.Parse(time.RFC3339, e.At)
-	return err == nil && time.Since(at) > buildCopGuardAge
+	return err == nil && time.Since(at) > biUIDur(biBuildCopGuardH, time.Hour) // seam S258 (HM-176)
 }
 
 // Task states for an incident's task.

@@ -11,6 +11,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 // G-048 P2a: native Cursor and boss-inbox modes. Recorded Cursor contracts
@@ -303,6 +304,35 @@ func TestBossInboxShape(t *testing.T) {
 	} {
 		if code := BossInbox(strings.NewReader(""), &out, run); code != 0 || out.Len() != 0 {
 			t.Errorf("exit %d output %q, want silent 0", code, out.String())
+		}
+	}
+}
+
+// HM-176: the export's boss_inbox_max sets the cut, within its bounds; without an export the constant holds.
+func TestBossInboxLimitFromExport(t *testing.T) {
+	run := func() ([]byte, int, error) { return []byte(strings.Repeat("x", 9000)), 0, nil }
+	ctxLen := func() int {
+		var out bytes.Buffer
+		BossInbox(strings.NewReader(""), &out, run)
+		var body struct {
+			H struct {
+				Ctx string `json:"additionalContext"`
+			} `json:"hookSpecificOutput"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		return utf8.RuneCountInString(strings.TrimSuffix(body.H.Ctx, bossInboxTail))
+	}
+	home := dbHome(t)
+	t.Setenv("FACTORY_HOME", home)
+	for _, c := range []struct {
+		val  string
+		want int
+	}{{"600", 600}, {"99", bossInboxLimit}, {"", bossInboxLimit}} {
+		writeExport(t, home, exportDoc{Config: map[string]string{BossInboxMaxKey: c.val}})
+		if got := ctxLen(); got != c.want {
+			t.Errorf("boss_inbox_max %q: inbox cut at %d, want %d", c.val, got, c.want)
 		}
 	}
 }

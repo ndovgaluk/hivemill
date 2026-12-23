@@ -56,8 +56,7 @@ type BuildRecord struct {
 }
 
 const (
-	suBadKeep   = 20 // bad commits remembered
-	suMaxStarts = 3  // daemon starts of a pending build without a completed pass, then rollback
+	suBadKeep = 20 // bad commits remembered
 )
 
 var shaRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
@@ -723,7 +722,7 @@ func (r *Runner) UpdateHealth(o SelfUpdateOpts, now time.Time, start bool) (bool
 	}
 	// health --alert leaves a started build to its daemon (a slow first pass is no failure); a hung one still trips
 	// the dead-man health alert
-	if rec.Starts >= suMaxStarts {
+	if rec.Starts >= r.biUpdateMaxStarts() { // seam S158 (HM-174)
 		why = fmt.Sprintf("%d daemon starts without a completed pass", rec.Starts)
 	} else if at, err := time.Parse(time.RFC3339, since); err == nil {
 		if lim := time.Duration(r.suHealthMin()) * time.Minute; lim > 0 && now.Sub(at) >= lim {

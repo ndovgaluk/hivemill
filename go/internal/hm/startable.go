@@ -64,7 +64,7 @@ func (r *Runner) Queue(projects []string) (ready []Task, blocked []BlockedTask, 
 			skip(BlockedLint, "lint: no spec")
 			continue
 		}
-		if probs := DispatchProblems(t.Acceptance); !release && len(probs) > 0 {
+		if probs := r.forkDispatchProblems(t); !release && len(probs) > 0 { // seam S100: no work without an estimate (fork_estimate.go)
 			skip(BlockedLint, "lint: "+probs[0])
 			continue
 		}

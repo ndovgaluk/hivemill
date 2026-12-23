@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,30 @@ import (
 // until the daemon rewrites it or the runner operator runs `hivemill guard export` to write the runner's copy now; a
 // worker asks its planner or owner).
 const GuardExportMaxAge = 15 * time.Minute
+
+// ExportMaxAgeKey is the export's config key that can widen or narrow GuardExportMaxAge (HM-175, the console's
+// Built-in tab). A value outside [ExportMaxAgeMin, ExportMaxAgeCeil] or not a whole number of seconds keeps the
+// default: the file says how old it may be, so the ceiling bounds how long a dead daemon is trusted.
+const (
+	ExportMaxAgeKey  = "guard_export_max_age_s"
+	ExportMaxAgeMin  = 2 * time.Minute
+	ExportMaxAgeCeil = time.Hour
+)
+
+// maxAge is the export's own limit, or GuardExportMaxAge.
+func (e *guardExport) maxAge() time.Duration {
+	return time.Duration(e.cfgInt(ExportMaxAgeKey, int(GuardExportMaxAge/time.Second), int(ExportMaxAgeMin/time.Second),
+		int(ExportMaxAgeCeil/time.Second))) * time.Second
+}
+
+// cfgInt is the export's whole-number config value key within [lo, hi], or def.
+func (e *guardExport) cfgInt(key string, def, lo, hi int) int {
+	n, err := strconv.Atoi(e.Config[key])
+	if err != nil || n < lo || n > hi {
+		return def
+	}
+	return n
+}
 
 // guardExportVersion is the only layout this reader understands.
 const guardExportVersion = 1
@@ -151,9 +176,10 @@ func parseExport(path string, raw []byte) (*guardExport, error) {
 
 // checkExportAge refuses a parsed export whose generated_at is further than GuardExportMaxAge from now.
 func checkExportAge(path string, e *guardExport) error {
-	if age := guardNow().Sub(e.at); age > GuardExportMaxAge || age < -GuardExportMaxAge {
+	limit := e.maxAge() // seam S223 (HM-175)
+	if age := guardNow().Sub(e.at); age > limit || age < -limit {
 		return exportFail(fmt.Sprintf("the guard export %s is stale (generated_at %s, limit %s); %s",
-			path, e.GeneratedAt, GuardExportMaxAge, exportFix))
+			path, e.GeneratedAt, limit, exportFix))
 	}
 	return nil
 }

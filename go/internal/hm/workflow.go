@@ -11,12 +11,6 @@ import (
 	"factory/go/internal/shlex"
 )
 
-// A large task has at least this many acceptance criteria or scope paths, or is T3.
-const (
-	largeCriteria   = 4
-	largeScopePaths = 6
-)
-
 // scopePaths counts the paths a task's declared scope lists: the FILES: entries, or the alternatives of its allow-list
 // regexes, whichever names more (a spec often declares the same paths both ways).
 func scopePaths(t *Task) int {
@@ -90,14 +84,17 @@ func (r *Runner) workflowBusy(run *Run, t time.Time) bool {
 	return false
 }
 
-// LargeTask is the rule of task_workflows=large.
-func LargeTask(t *Task) bool {
-	return t.Tier == "T3" || len(Criteria(t.Acceptance)) >= largeCriteria || scopePaths(t) >= largeScopePaths
+// LargeTask is the rule of task_workflows=large with the default sizes.
+func LargeTask(t *Task) bool { return largeTaskFor(t, nil) }
+
+// largeTaskFor: T3, or at least task_workflow_large_criteria criteria or _paths scope paths (seam S156, HM-174).
+func largeTaskFor(t *Task, c Cfger) bool {
+	return t.Tier == "T3" || len(Criteria(t.Acceptance)) >= BuiltinInt(c, biLargeCriteria) || scopePaths(t) >= BuiltinInt(c, biLargePaths)
 }
 
 // workflowAgents is the agent cap of the workflow request a new run of t carries; 0 = no request (task_workflows).
 func workflowAgents(s Store, t *Task) int {
-	if mode := s.Cfg("task_workflows"); mode == "all" || mode == "large" && LargeTask(t) {
+	if mode := s.Cfg("task_workflows"); mode == "all" || mode == "large" && largeTaskFor(t, s) { // seam S157 (HM-174)
 		return max(cfgInt(s, "task_workflow_agents"), 1)
 	}
 	return 0

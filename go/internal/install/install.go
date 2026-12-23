@@ -786,6 +786,7 @@ func stepServices(c *Ctx) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	units = append(units, forkInstallUnits(c)...) // seam S99: the story-run engine's timer (fork_units.go)
 	if a.Linger {
 		rc, _, _ := c.do([]string{"loginctl", "enable-linger"}, "loginctl enable-linger", "", 600*time.Second, false)
 		if rc != 0 {
@@ -1103,6 +1104,9 @@ func Main(argv []string, host Host, out, errw io.Writer) int {
 // dashboardURL reports configuration, not readiness. An unreadable existing
 // database must not produce an invented endpoint. Wildcard binds use loopback
 // as the local browser destination; a specific address is preserved.
+// dashboardUnknown is dashboardURL's answer when the configured address cannot be read.
+const dashboardUnknown = "unknown"
+
 func dashboardURL(c *Ctx) string {
 	host, port := Loopback, DefaultPort
 	if c.args.ObsListen != "" {
@@ -1117,7 +1121,7 @@ func dashboardURL(c *Ctx) string {
 			rc, out := c.read([]string{"env", "FACTORY_HOME=" + c.fh, bin, "config", key}, 60*time.Second)
 			if rc != 0 {
 				c.note("dashboard address unavailable; inspect `hivemill config obs_listen` and `hivemill config obs_port`")
-				return "unknown"
+				return dashboardUnknown
 			}
 			value := strings.TrimSpace(out)
 			if key == "obs_listen" {
@@ -1125,7 +1129,7 @@ func dashboardURL(c *Ctx) string {
 			} else {
 				n, err := strconv.Atoi(value)
 				if err != nil || n < 1 || n > 65535 {
-					return "unknown"
+					return dashboardUnknown
 				}
 				port = n
 			}
@@ -1134,7 +1138,7 @@ func dashboardURL(c *Ctx) string {
 	if host != "localhost" {
 		ip := net.ParseIP(host)
 		if ip == nil {
-			return "unknown"
+			return dashboardUnknown
 		}
 		if ip.IsUnspecified() {
 			host = Loopback
@@ -1144,4 +1148,16 @@ func dashboardURL(c *Ctx) string {
 		}
 	}
 	return "http://" + net.JoinHostPort(host, strconv.Itoa(port)) + "/"
+}
+
+// PinnedTool is one tool version the installer and its tests are built against (HM-176: shown, not edited, on the
+// console's Built-in tab; it changes with an update).
+type PinnedTool struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+}
+
+// PinnedTools are the installer's pinned versions.
+func PinnedTools() []PinnedTool {
+	return []PinnedTool{{"herdr", herdrVersion}, {"gh", ghVersion}, {"herdr core (hc)", coreVersion}}
 }

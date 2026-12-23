@@ -24,8 +24,6 @@ import (
 const (
 	ChannelEdge   = "edge"
 	ChannelStable = "stable"
-	// promoteAfter is how long the edge build must have run clean before it may become the stable one.
-	promoteAfter = 24 * time.Hour
 	// stableMargin is the time of a stable project pass beside its longest gate_cmd (gate_timeout_s).
 	stableMargin = 30 * time.Minute
 	edgeMeta     = "edge_build"
@@ -148,8 +146,7 @@ func (r *Runner) DelegateAgent(agent string) string {
 	return ""
 }
 
-// stableFailAlert is the number of failed stable passes in a row after which the owner is told.
-const stableFailAlert = 3
+// stable_fail_alert (fork_settings_builtin.go) is the number of failed stable passes in a row after which the owner is told.
 
 // stablePasses starts a pass of every delegated project through the stable binary, each one beside the edge pass, so a
 // slow or broken stable pass holds back no other project. A project whose last stable pass still runs is left alone.
@@ -255,6 +252,7 @@ func (r *Runner) stableResult(project string, rc int) {
 	n, _ := strconv.Atoi(r.Store.Meta(key))
 	n++
 	_ = r.Store.SetMeta(key, strconv.Itoa(n))
+	stableFailAlert := r.biStableFailAlert() // seam S148 (HM-174)
 	if n < stableFailAlert || r.Store.Meta("stable_notified:"+project) == "yes" {
 		return
 	}
@@ -361,6 +359,7 @@ func (r *Runner) Promote(now time.Time) (string, error) {
 	if age := now.Sub(time.Unix(b.LastEnd, 0)); age > time.Duration(cfgInt(r.Store, "health_max_age_s"))*time.Second {
 		return "", fmt.Errorf("%w: the last good pass of the edge build ended %s ago; is the daemon running?", ErrRefused, age.Round(time.Second))
 	}
+	promoteAfter := r.biPromoteAfter() // seam S147 (HM-174)
 	if clean := time.Unix(b.LastEnd, 0).Sub(time.Unix(b.Since, 0)); clean < promoteAfter {
 		return "", fmt.Errorf("%w: the edge build has run clean for %s of %s", ErrRefused, clean.Round(time.Minute), promoteAfter)
 	}

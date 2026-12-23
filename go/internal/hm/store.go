@@ -229,7 +229,7 @@ func OpenSQLite(path string) (*SQLite, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(schema); err != nil {
+	if err := forkCreateTables(db, schema); err != nil { // seam S45: the fork's tables and columns (fork_tsr.go)
 		db.Close()
 		return nil, fmt.Errorf("cannot create the hm tables in %s: %w", path, err)
 	}
@@ -593,6 +593,9 @@ func (s *SQLite) SetCfg(key, value string) error {
 		return err
 	}
 	if err := checkBossWakeCfg(key, value); err != nil {
+		return err
+	}
+	if err := checkForkCfg(key, &value); err != nil {
 		return err
 	}
 	_, err := s.db.Exec(`INSERT INTO hm_config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, value)
@@ -1201,6 +1204,9 @@ func (s *SQLite) Goals(status string) ([]Goal, error) {
 
 // SetGoalStatus moves a goal to one of GoalStatuses.
 func (s *SQLite) SetGoalStatus(id, status string) error {
+	if err := s.forkGoalHeld(id, status); err != nil { // seam S54: a held goal is not set active (fork_holds.go)
+		return err
+	}
 	res, err := s.db.Exec(`UPDATE goals SET status=?, updated=? WHERE id=?`, status, s.now(), id)
 	if err != nil {
 		return err

@@ -110,7 +110,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 		"proofs touched --base REF [--root DIR] [--ios-dir DIR --xcode-workspace PATH|--xcode-project PATH --xcode-scheme NAME] | " +
 		"obs --preview | obs [--listen HOST] [--port N] [--json] | obs --hub [--peers URL,URL] | obs pull --from HOST:PATH [--as NAME] | obs sources | " +
 		"otel export [--since D] [--endpoint URL] [--pulled] [--dry-run] | " +
-		"waste [--since 24h] [--json] [--alert]"
+		"waste [--since 24h] [--json] [--alert]" + forkUsage
 	if len(args) > 0 && args[0] == "guard" && !isGuardExport(args) { // a hook: its arguments and stdin are the guard's, never a help request
 		return cmdGuard(args[1:], stdin, stdout, stderr)
 	}
@@ -150,7 +150,12 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 	case "proofs": // a project's gate command: no runner, any actor
 		return cmdProofs(args[1:], stdout, stderr)
 	case "console": // sign-in for the obs console (console_cmd.go), owner only
+		if len(args) > 1 && args[1] == forkConsoleUserWord { // seam S279 (HM-178)
+			return forkConsoleUser(args[2:], stdin, stdout, stderr)
+		}
 		return cmdConsole(args[1:], stdout, stderr)
+	case "tsr": // the owner's Taskosaur commands (fork_tsr_cmd.go), owner only
+		return forkTsrMain(args[1:], stdout, stderr)
 	case "obs": // a hub over the peers named on the command line: read-only, no runner, so no factory is needed here
 		for _, a := range args[1:] {
 			if a == "--preview" {
@@ -613,6 +618,8 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 		return cmdOtel(r, args[1:], stdout, stderr)
 	case "goal":
 		return cmdGoal(r, args[1:], stdin, stdout, stderr)
+	case forkHaltCmd0, forkStartCmd0: // seam S66: the owner's halt and start (fork_halt_cmd.go)
+		return forkHaltCmd(r, args, stdout, stderr)
 	case "project":
 		return cmdProject(r, args[1:], stdout, stderr)
 	case "config":

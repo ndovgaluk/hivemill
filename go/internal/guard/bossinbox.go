@@ -38,6 +38,13 @@ func ExecInbox() ([]byte, int, error) {
 	return out.Bytes(), 0, err
 }
 
+// BossInboxMaxKey is the export's config key of the inbox size (HM-176), bounded to [BossInboxMaxMin, BossInboxMaxCeil].
+const (
+	BossInboxMaxKey  = "boss_inbox_max"
+	BossInboxMaxMin  = 500
+	BossInboxMaxCeil = 100000
+)
+
 // BossInbox is `worker-guard --boss-inbox`. The result is always exit 0.
 func BossInbox(stdin io.Reader, stdout io.Writer, run InboxRunner) (code int) {
 	defer func() {
@@ -56,8 +63,12 @@ func BossInbox(stdin io.Reader, stdout io.Writer, run InboxRunner) (code int) {
 		return 0
 	}
 	body := bossInboxHeader + "\n" + out
-	if r := []rune(body); len(r) > bossInboxLimit {
-		body = string(r[:bossInboxLimit]) + bossInboxTail
+	limit := bossInboxLimit
+	if e, err := loadExport(); err == nil { // HM-176: the owner's boss_inbox_max; no export keeps the constant
+		limit = e.cfgInt(BossInboxMaxKey, bossInboxLimit, BossInboxMaxMin, BossInboxMaxCeil)
+	}
+	if r := []rune(body); len(r) > limit {
+		body = string(r[:limit]) + bossInboxTail
 	}
 	fmt.Fprintln(stdout, `{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": `+pyJSONString(body)+`}}`)
 	return 0

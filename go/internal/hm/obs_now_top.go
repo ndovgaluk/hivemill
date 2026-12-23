@@ -26,8 +26,7 @@ type NowTop struct {
 }
 
 const (
-	nowLookShown = 8
-	nowLookTop   = 3
+	nowLookTop = 3
 )
 
 // LookTop is the few look rows the first tab shows when little waits for the owner, so the page is not blank.
@@ -155,7 +154,7 @@ func nowTop(sum *Summary, project string) *NowTop {
 	}
 	t := &NowTop{Counts: c, Spent: spent, Project: project}
 	for _, n := range sum.waitingRows() { // cut after the project filter, so a narrowed page still lists its own
-		if n.Act && needInProject(n, project) && len(t.Acts) < maxNeeds {
+		if n.Act && needInProject(n, project) && len(t.Acts) < biUI(biUINeedsMax) { // seam S207 (HM-175)
 			t.Acts = append(t.Acts, n)
 		}
 	}
@@ -193,6 +192,7 @@ func nowTop(sum *Summary, project string) *NowTop {
 		}
 		t.More = max(0, all-len(t.Look))
 	}
+	nowLookShown := biUI(biUINowShown) // seam S208 (HM-175)
 	if len(t.Look) > nowLookShown {
 		t.More += len(t.Look) - nowLookShown
 		t.Look = t.Look[:nowLookShown]

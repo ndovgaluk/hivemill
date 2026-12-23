@@ -18,8 +18,6 @@ import (
 	"time"
 )
 
-const machineUpdateTries = 3
-
 // MachineFail is the failed pushes of one commit to one machine.
 type MachineFail struct {
 	Commit  string `json:"commit"`
@@ -71,7 +69,7 @@ func (r *Runner) updateMachines(state, bin, commit string, out io.Writer) {
 			continue
 		}
 		f := rec.MachineFails[m]
-		if f.Commit == commit && f.Count >= machineUpdateTries {
+		if f.Commit == commit && f.Count >= r.biMachineUpdateTries() { // seam S243 (HM-176)
 			continue
 		}
 		from := rec.Machines[m]
@@ -84,7 +82,7 @@ func (r *Runner) updateMachines(state, bin, commit string, out io.Writer) {
 				f = MachineFail{Commit: commit}
 			}
 			f.Count++
-			if f.Count >= machineUpdateTries && !f.Alerted {
+			if f.Count >= r.biMachineUpdateTries() && !f.Alerted { // seam S244 (HM-176)
 				f.Alerted = true
 				r.ownerAlert("hivemill-machine-update", fmt.Sprintf("machine %s stays on its old build: %d pushes of %s failed (%s)",
 					m, f.Count, short(commit), firstLine(err.Error())))

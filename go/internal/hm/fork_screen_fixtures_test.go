@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -113,9 +114,14 @@ func forkTaskRunner(t *testing.T) (*Runner, time.Time) {
 	return r, now
 }
 
-func forkScreenEnvelope(t *testing.T, h http.Handler, route string) []byte {
+func forkScreenEnvelope(t *testing.T, h http.Handler, route string, sess ...string) []byte {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, forkTwin(route), nil)
+	if len(sess) > 0 { // signed in: a settings page is read at its own address, where the session cookie is sent
+		req = httptest.NewRequest(http.MethodGet, route, nil)
+		req.Header.Set("Accept", forkJSONType)
+		req.AddCookie(&http.Cookie{Name: consoleCookie, Value: sess[0]})
+	}
 	req.Host = forkTestHost
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
@@ -129,6 +135,9 @@ func forkScreenEnvelope(t *testing.T, h http.Handler, route string) []byte {
 	b, err := json.MarshalIndent(forkFixtureStable(v, time.Now()), "", "  ")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(sess) > 0 { // the form token is drawn per session
+		b = bytes.ReplaceAll(b, []byte(csrfToken(sess[0])), []byte(forkFixtureCSRF))
 	}
 	return append(b, '\n')
 }
@@ -154,6 +163,7 @@ var (
 )
 
 const (
+	forkFixtureCSRF       = "csrf-fixture" // stands for the session's form token
 	forkFixtureHomeText   = "/home/user/trial"
 	forkFixtureRunnerText = "r-000000000000"
 )
@@ -196,7 +206,73 @@ func forkInsightsRunner(t *testing.T) (*Runner, time.Time) {
 	return r, time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)
 }
 
+// forkSettingsFixtures are every settings page signed in; forkSettingsOutFixtures the same pages signed out (read only,
+// the sign-in hint), from upstream's test runner with its project on and one secret stored.
+var forkSettingsFixtures = map[string]string{}
+
+var forkSettingsOutFixtures = map[string]string{}
+
+func init() {
+	for _, tab := range []string{"limits", "projects", "agents", "models", "review", "machines", "skills", "mcp", "search",
+		"audit", "guardrails", "keys", "notifications"} {
+		forkSettingsFixtures["settings-"+tab] = forkSetPath + tab
+		forkSettingsOutFixtures["settings-"+tab+"-out"] = forkSetPath + tab
+	}
+	forkSettingsFixtures["settings-search-q"] = "/settings/search?q=stuck"
+	forkSettingsFixtures["settings-fork"] = forkSettingsPath
+	forkSettingsOutFixtures["settings-fork-out"] = forkSettingsPath
+	forkSettingsFixtures["settings-files"] = forkFilesPath     // HM-173
+	forkSettingsFixtures["settings-builtin"] = forkBuiltinPath // HM-174
+}
+
+const (
+	forkFixtureAda   = "ada"
+	forkFixtureUsers = "settings-users"
+)
+
+// forkSettingsRunner is upstream's test runner with project www on and one secret set, at a fixed clock.
+func forkSettingsRunner(t *testing.T) (*Runner, time.Time) {
+	t.Helper()
+	r, _ := testRunner(t, "")
+	r.Log.Machine = "box-a" // not the host's own name: the fixtures are tracked files
+	now := time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)
+	if err := r.Store.SetCfg("projects", "www"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetSecret(r.Env, forkTestEnvName, forkTestEnvValue, now); err != nil {
+		t.Fatal(err)
+	}
+	// The keys page shows the secret file's mtime: pin it to the fixture clock so the envelope does not follow the wall clock.
+	p, err := fileStore{dir: SecretDir(r.Env.UserHome)}.path(forkTestEnvName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(p, now, now); err != nil {
+		t.Fatal(err)
+	}
+	return r, now
+}
+
 func TestForkScreenFixtures(t *testing.T) {
+	// Pages write some times in the machine's zone (localWhen, the envelope's tz offset): fix it so CI in UTC and a desk agree.
+	saved := time.Local
+	time.Local = time.UTC
+	t.Cleanup(func() { time.Local = saved })
+	t.Run("settings", func(t *testing.T) {
+		r, now := forkSettingsRunner(t)
+		forkCheckFixtures(t, r, now, forkSettingsOutFixtures, "")
+		forkCheckFixtures(t, r, now, forkSettingsFixtures, "", true)
+	})
+	t.Run("users", func(t *testing.T) { // HM-181: ada super admin, bob admin and disabled; signed in by the owner's link
+		r, now := forkSettingsRunner(t)
+		for _, u := range [][2]string{{forkFixtureAda, ForkRoleSuper}, {forkUsersBob, ForkRoleAdmin}} {
+			if err := ForkUserAdd(r.Env, u[0], u[1], forkUsersBobPass, now); err != nil {
+				t.Fatal(err)
+			}
+		}
+		_ = forkUsersUpdate(ConsoleDir(r.Env), func(us *[]forkUser) bool { (*us)[forkFindUser(*us, forkUsersBob)].Disabled = true; return true })
+		forkCheckFixtures(t, r, now, map[string]string{forkFixtureUsers: forkUsersPath}, "", true)
+	})
 	t.Run("work", func(t *testing.T) {
 		r, now := workRunner(t)
 		forkCheckFixtures(t, r, now, forkScreenFixtures, "")
@@ -220,12 +296,16 @@ func TestForkScreenFixtures(t *testing.T) {
 	})
 }
 
-func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string]string, peer string) {
+func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string]string, peer string, signed ...bool) {
 	hh, err := r.ObsHandler()
 	if err != nil {
 		t.Fatal(err)
 	}
 	hh.(*obsServer).now = func() time.Time { return now }
+	var sess []string
+	if len(signed) > 0 && signed[0] {
+		sess = append(sess, forkFixtureLogin(t, r, hh, now))
+	}
 	hh.(*obsServer).warmUsages() // the transcript read runs in the background: wait for it, or cost cells vary by run
 	waitUsageRefresh(t, hh.(*obsServer))
 	if hub := hh.(*obsServer).hub; hub != nil { // the hub page never waits for a peer: ask once, then wait for the answer
@@ -234,12 +314,12 @@ func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string
 		hub.wait()
 	}
 	for _, route := range routes { // a page may start its own background read (spend's polling estimate): start them all, then wait
-		forkScreenEnvelope(t, hh, route)
+		forkScreenEnvelope(t, hh, route, sess...)
 	}
 	waitPollingReads(t, hh.(*obsServer))
 	waitUsageRefresh(t, hh.(*obsServer))
 	for kind, route := range routes {
-		got := forkScreenEnvelope(t, hh, route)
+		got := forkScreenEnvelope(t, hh, route, sess...)
 		if peer != "" {
 			got = bytes.ReplaceAll(got, []byte(peer), []byte(forkPeerURL))
 		}
@@ -262,4 +342,24 @@ func forkCheckFixtures(t *testing.T, r *Runner, now time.Time, routes map[string
 			t.Errorf("%s: the server's envelope differs from %s: run with %s=1 and check the screen tests", route, path, forkFixtureUpdate)
 		}
 	}
+}
+
+// forkFixtureLogin signs in through a fresh one-time link at the fixture clock and returns the session cookie's value.
+func forkFixtureLogin(t *testing.T, r *Runner, h http.Handler, now time.Time) string {
+	t.Helper()
+	tok, err := ConsoleLogin(r.Env, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodGet, "/settings/login?t="+url.QueryEscape(tok), nil)
+	req.Host = forkTestHost
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	for _, ck := range w.Result().Cookies() {
+		if ck.Name == consoleCookie {
+			return ck.Value
+		}
+	}
+	t.Fatalf("fixture login: %d, no session cookie", w.Code)
+	return ""
 }

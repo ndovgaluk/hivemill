@@ -11,11 +11,6 @@ import (
 
 // CPU load of the session machines: placement and the proof fallback pass over a machine that is overloaded.
 
-const (
-	overloadPerCPU = 1.5              // a 1-minute load above this per CPU is overloaded
-	loadTTL        = 60 * time.Second // one reading of a machine's load holds this long
-)
-
 // Load is the 1-minute load average of a machine and its CPU count. CPUs 0 = unreadable.
 type Load struct {
 	Avg  float64
@@ -27,7 +22,7 @@ func (l Load) known() bool { return l.CPUs > 0 }
 func (l Load) perCPU() float64 { return l.Avg / float64(l.CPUs) }
 
 // overloaded is false for an unknown load: a machine is passed over only on a reading.
-func (l Load) overloaded() bool { return l.known() && l.perCPU() > overloadPerCPU }
+func (l Load) overloaded(perCPU float64) bool { return l.known() && l.perCPU() > perCPU } // seam S167 (HM-174)
 
 // parseLoad reads a load average text (/proc/loadavg, or the "{ 1.2 1.0 0.9 }" of macOS) and a CPU count.
 func parseLoad(avg string, cpus int) Load {
@@ -80,7 +75,7 @@ type loadReading struct {
 
 // cachedLoad is the reading of machine m that is in force: the one of the last loadTTL, else fresh, which then holds.
 func (r *Runner) cachedLoad(m string, fresh Load) Load {
-	if c, ok := r.loads[m]; ok && time.Since(c.at) < loadTTL {
+	if c, ok := r.loads[m]; ok && time.Since(c.at) < r.biLoadTTL() { // seam S261 (HM-176)
 		return c.load
 	}
 	if !fresh.known() {

@@ -26,9 +26,6 @@ import (
 // the JSON answer (/api/obs/v1/factories) waits, and it joins an ask already in flight instead of starting another.
 
 const (
-	hubTimeout  = 3 * time.Second  // one peer's answer
-	hubTTL      = 15 * time.Second // a peer is asked at most this often
-	hubStale    = 60 * time.Second // an answer older than this is marked stale
 	hubMaxBytes = 2 << 20
 )
 
@@ -63,7 +60,8 @@ type Hub struct {
 	now     func() time.Time
 	mu      sync.Mutex
 	state   map[string]*hubPeerState
-	quiet   bool // the rail starts no ask (tests); /all and the JSON answer still do
+	quiet   bool   // the rail starts no ask (tests); /all and the JSON answer still do
+	token   string // seam S291 (HM-180): obs_reader_token, sent to peers
 }
 
 // ParsePeers reads obs_peers: comma-separated http(s) URLs of other factories' obs servers, each a bare origin.
@@ -93,7 +91,7 @@ func NeedCut(text string) bool { return len(text) >= needTextMax }
 
 // NewHub is a hub over peers.
 func NewHub(peers []string) *Hub {
-	return &Hub{Peers: peers, now: time.Now, state: map[string]*hubPeerState{}, timeout: hubTimeout,
+	return &Hub{Peers: peers, now: time.Now, state: map[string]*hubPeerState{}, timeout: biUIDur(biHubTimeoutS, time.Second), /* seam S262 (HM-176) */
 		client: &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 
@@ -118,7 +116,7 @@ func (h *Hub) refresh(u string) <-chan struct{} {
 	if st.flight != nil {
 		return st.flight
 	}
-	if !st.triedAt.IsZero() && h.now().Sub(st.triedAt) < hubTTL {
+	if !st.triedAt.IsZero() && h.now().Sub(st.triedAt) < biUIDur(biHubTTLS, time.Second) { // seam S263 (HM-176)
 		return nil
 	}
 	done := make(chan struct{})
@@ -147,7 +145,7 @@ func (h *Hub) snapshot(u string) HubPeer {
 	if !st.okAt.IsZero() {
 		p.FetchedAt = st.okAt.UTC().Format(time.RFC3339)
 		p.AgeSec = int64(max(0, now.Sub(st.okAt).Seconds()))
-		p.Stale = p.Stale || now.Sub(st.okAt) > hubStale
+		p.Stale = p.Stale || now.Sub(st.okAt) > biUIDur(biHubStaleS, time.Second) // seam S264 (HM-176)
 	}
 	return p
 }
@@ -185,6 +183,7 @@ func (h *Hub) fetch(ctx context.Context, u string) (*Summary, error) {
 	if err != nil {
 		return nil, errors.New("bad address")
 	}
+	forkReaderAuth(req, h.token) // seam S290 (HM-180): the reader token for a peer with sign-in on
 	res, err := h.client.Do(req)
 	if err != nil {
 		var ne net.Error
@@ -414,7 +413,7 @@ func (s *hubServer) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	if w, req = forkPageRequest(w, req, "", s.hub.now(), nil); req == nil {
 		return
 	}
-	if forkShell(w, req, "") {
+	if forkShell(w, req) {
 		return
 	}
 	switch req.URL.Path {

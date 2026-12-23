@@ -51,7 +51,7 @@ func (r *Runner) followPushedHead(run *Run, list []Terminal) bool {
 	if pr.Mergeable == "CONFLICTING" || run.LocalCI.blocked(head) || !r.sessionIdle(run, list) {
 		return run.State != Working // backgroundBusy can hold the run
 	}
-	if started, err := time.Parse(time.RFC3339, run.HookStarted); err == nil && time.Since(started) < gateHookTimeout {
+	if started, err := time.Parse(time.RFC3339, run.HookStarted); err == nil && time.Since(started) < r.biGateHookTimeout() { // seam S135 (HM-174)
 		return false // the session's own gate is running on it
 	}
 	if r.failBlocked(run) {

@@ -12,9 +12,6 @@ import (
 // Guardrails and Notifications rows) plus each page's sections, so it needs no store read and runs no command. A
 // result never carries a value.
 
-// settingsSearchMax caps the query, in characters.
-const settingsSearchMax = 100
-
 // settingHit is one entry of the index: a setting (Key set) or a section of a page (Key empty).
 type settingHit struct {
 	Page, Href, Section string // the page's name, the link (path and anchor) and the section's name
@@ -125,6 +122,7 @@ func settingsIndex() []settingHit {
 	sec(nt, "/settings/notifications#n-int2", "Integrations", "")
 
 	sec("Audit", "/settings/audit#aud-h", "Changes made from this page", "Every console change: who, what, old and new.")
+	out = append(out, forkSettingsIndex()...) // seam S85: the fork's own settings (fork_settings.go)
 	return out
 }
 
@@ -154,7 +152,7 @@ func (s *obsServer) searchConsole(w http.ResponseWriter, req *http.Request, cv *
 	cv.Tab = "search"
 	q := strings.TrimSpace(req.URL.Query().Get("q"))
 	v := &setSearch{Query: q, Total: len(settingsIndex())}
-	if utf8.RuneCountInString(q) > settingsSearchMax {
+	if settingsSearchMax := biUI(biUISearchMax); utf8.RuneCountInString(q) > settingsSearchMax { // seam S210 (HM-175)
 		v.TooLong, v.Query = true, string([]rune(q)[:settingsSearchMax])
 	} else {
 		v.Hits = searchSettings(q)

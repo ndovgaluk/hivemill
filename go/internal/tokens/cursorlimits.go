@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode"
 )
@@ -24,6 +26,29 @@ const PlanTier = "Pro"
 // cursorOrgModels is the "cursor" entry of scout/orgs.py ORGS[...]["models"] values; TestCursorModelSlugs compares it
 // with the Python source.
 var cursorOrgModels = []string{"grok-4.7-high", "composer-2.5", "claude-sonnet-5-5"}
+
+// DefaultCursorModels is the default of config cursor_models (HM-176).
+var DefaultCursorModels = slices.Clone(cursorOrgModels)
+
+// cursorModels is the owner's list (SetCursorModels), nil: cursorOrgModels.
+var cursorModels atomic.Pointer[[]string]
+
+// SetCursorModels sets the Cursor org's models; an empty list keeps the default.
+func SetCursorModels(m []string) {
+	if len(m) == 0 {
+		cursorModels.Store(nil)
+		return
+	}
+	c := slices.Clone(m)
+	cursorModels.Store(&c)
+}
+
+func orgModels() []string {
+	if p := cursorModels.Load(); p != nil {
+		return *p
+	}
+	return cursorOrgModels
+}
 
 // Python's str-pattern \s and \d are Unicode-aware, Go's are ASCII-only, so the patterns spell the classes out:
 // pySpace is str.isspace (incl. \v, \x1c-\x1f, NBSP, U+2028) and pyDigit is Unicode Nd.
@@ -52,7 +77,7 @@ func pyStrip(s string) string { return strings.TrimFunc(s, isPySpace) }
 // CursorModelSlugs is cursor_model_slugs: per-model slugs of the Cursor org (not the Claude evaluator model), sorted.
 func CursorModelSlugs() []string {
 	set := map[string]bool{}
-	for _, m := range cursorOrgModels {
+	for _, m := range orgModels() {
 		if !strings.HasPrefix(m, "claude-") {
 			set[m] = true
 		}

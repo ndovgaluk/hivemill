@@ -429,6 +429,7 @@ func (r *Runner) Start(id string) error {
 	if why := r.failedClaudeAuth(pl.Machine); why != "" {
 		return fmt.Errorf("%w: %s", ErrRefused, why)
 	}
+	r.forkPoolClaim(t, branch) // seam S81: a pooled clone of the project, when there is one (fork_pool.go)
 	wt, err := r.Clone(t, branch)
 	if err != nil {
 		return err
@@ -503,7 +504,7 @@ func (r *Runner) Start(id string) error {
 		"machine": machineLabel(pl.Machine), "skipped": pl.Skipped, "workflow": run.WorkflowAgents > 0}})
 	_ = r.Store.TaskStatus(id, "in_progress", "")
 	_ = r.Store.Event(r.actor(), "task", id, "run-dispatch", map[string]any{"agent": name, "model": model, "risky": risky})
-	kick := Kickoff(run, t) + r.kickoffBudgetNote(id)
+	kick := Kickoff(run, t) + r.kickoffBudgetNote(id) + r.forkKickoffNote() // seam S69: review step off (fork_gate_review.go)
 	if of := r.continuedTask(run); of != "" {
 		kick += continuedNote(run, of)
 	} else if o, b := r.freshSource(run); o != "" {
@@ -722,6 +723,7 @@ func (r *Runner) Clone(t *Task, branch string) (string, error) {
 	if err := r.prepareClone(wt); err != nil {
 		return "", err
 	}
+	r.forkPostInit(t, wt) // seam S78: the fork's post-init files copied in (fork_postinit.go)
 	if err := TrustClone(r.Env, wt); err != nil {
 		fmt.Fprintf(os.Stderr, "hivemill: trust %s: %v (the trust dialog may show)\n", wt, err)
 	}
@@ -883,6 +885,7 @@ func (r *Runner) resumeAs(run *Run, kind, text string) {
 			}
 		}
 	}
+	text += r.forkReviewNoteFor(text) // seam S70: a re-prompt that asks for /code-review while it is off (fork_gate_review.go)
 	text += r.writeStatus(run, "", nil)
 	send := r.Prompt
 	list, listed := Terminals(r.Tools)
@@ -1006,6 +1009,7 @@ func (r *Runner) PassProject(project string, startNew bool) error {
 // pass runs the projects of this process, or only the project `only`, which has its own pass lock.
 func (r *Runner) pass(only string, startNew bool) error {
 	r.stepErrs, r.passSkipped = 0, false
+	forkApplyPrices(r.Store) // seam S123 (HM-174): the owner's price table
 	// Resolve each project's routing once per pass, not once per run row.
 	owned := map[string]bool{}
 	lockName, mine := "pass", func(p string) bool {
@@ -1078,6 +1082,7 @@ func (r *Runner) pass(only string, startNew bool) error {
 			if l := r.lock(x.Task, false); l != nil {
 				if run, _ := r.Store.Run(x.Task); run != nil && heldForOwner(run) {
 					r.checkHeld(run)
+					r.forkBossNoAnswer(run) // seam S108: an unanswered boss question goes to the owner
 					r.answerHeld(run, list, ok)
 					r.trackFlow(run)
 					_ = r.Store.PutRun(run)
@@ -1420,6 +1425,9 @@ func (r *Runner) judged(run *Run) {
 	}
 	run.JudgeRounds++
 	run.History = append(run.History, fmt.Sprintf("round %d: judge REJECT: %s", run.Round, truncate(reasons, 300)))
+	if !v.Invalid && r.forkJudgeRejected(run, v) { // seam S106: held at the round limit or on a repeated reason (fork_rounds.go)
+		return
+	}
 	if run.JudgeRounds >= cfgInt(r.Store, "judge_rounds_max") || v.Invalid {
 		r.fail(run, fmt.Sprintf("judge REJECT x%d: %s", run.JudgeRounds, reasons))
 		return
@@ -1591,11 +1599,12 @@ func (r *Runner) idleWatch(run *Run, list []Terminal) {
 		run.HookStarted = ""
 	}
 	started, err := time.Parse(time.RFC3339, run.HookStarted)
+	gateHookTimeout := r.biGateHookTimeout() // seam S136 (HM-174)
 	if err == nil && time.Since(started) < gateHookTimeout {
 		run.IdleSince = ""
 		return
 	}
-	quiet := time.Now().Add(-15 * time.Minute)
+	quiet := time.Now().Add(-r.biSessionIdle())                                            // seam S137 (HM-174)
 	if !idle || r.workflowBusy(run, quiet) || err != nil && r.backgroundBusy(run, quiet) { // err == nil: a hung gate hook
 		run.IdleSince = ""
 		return
@@ -1610,7 +1619,7 @@ func (r *Runner) idleWatch(run *Run, list []Terminal) {
 		return
 	}
 	since, err := time.Parse(time.RFC3339, run.IdleSince)
-	if err != nil || time.Since(since) < 15*time.Minute {
+	if err != nil || time.Since(since) < r.biSessionIdle() { // seam S138 (HM-174)
 		return
 	}
 	run.IdleSince = ""

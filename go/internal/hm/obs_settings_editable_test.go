@@ -120,7 +120,7 @@ func TestSettingsNotificationsOnlyShorten(t *testing.T) {
 		c.sq.Cfg("idle_alert_min") != "90" || c.sq.Cfg("ci_timeout_s") != "1800" {
 		t.Fatalf("shorten: %d", w.Code)
 	}
-	if b := c.do("GET", "/settings/notifications", nil, sess, nil).Body.String(); !strings.Contains(b, "only lowers here") || !strings.Contains(b, "86400") {
+	if b := c.do("GET", "/settings/notifications", nil, sess, nil).Body.String(); !strings.Contains(b, "Whole numbers from") || !strings.Contains(b, "86400") {
 		t.Error("the intervals do not state their bounds")
 	}
 }

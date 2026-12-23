@@ -8,7 +8,6 @@ import (
 )
 
 // Flow's HTML views are bounded independently of the full API/report cohort.
-const flowHistorySize = 50
 const flowExceptionsShown = 5
 
 type flowStageTotal struct {
@@ -125,6 +124,7 @@ func (p *obsPage) FlowHistory() *flowHistory {
 		return n
 	})
 	h.Total = len(h.Tasks)
+	flowHistorySize := biUI(biUIFlowHistory) // seam S205 (HM-175)
 	h.Pages = max(1, (h.Total+flowHistorySize-1)/flowHistorySize)
 	var err error
 	h.Page, err = strconv.Atoi(p.Sel.Get("p"))

@@ -482,7 +482,7 @@ func homeShipped(merged *SummaryMerged, now *NowPage, project string, days int, 
 // home fills Home's model for a GET of / or /now.
 func (s *obsServer) home(w http.ResponseWriter, req *http.Request, p *obsPage, o *Obs) {
 	hp := &HomePage{Back: p.Q("/")}
-	if tok := formTokenOf(req); tok != "" && validForm(s.consoleDir(), tok, s.now()) {
+	if tok := forkFormToken(s.consoleDir(), req, s.now()); tok != "" { // seam S-HM165
 		hp.Signed, hp.CSRF = true, tok
 	}
 	if c, err := req.Cookie(homeFlashCookie); err == nil {

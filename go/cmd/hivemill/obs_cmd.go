@@ -187,7 +187,7 @@ func cmdOtel(r *hm.Runner, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, otelUsage)
 		return 2
 	}
-	o := hm.OtelOpts{Pulled: *pulled, Headers: hm.OTLPHeaders(os.Getenv("OTEL_EXPORTER_OTLP_HEADERS"))}
+	o := hm.OtelOpts{Pulled: *pulled, Headers: hm.ForkOTLPHeaders(os.Getenv("OTEL_EXPORTER_OTLP_HEADERS"), r.Env.UserHome)} // seam S118 (HM-173)
 	if *since != "" {
 		t, err := parseSince(*since, time.Now())
 		if err != nil {

@@ -46,7 +46,6 @@ func TestForkShellNotForTests(t *testing.T) {
 	for name, w := range map[string]*httptest.ResponseRecorder{
 		"no Accept":   forkBrowse(t, h, "/tasks", ""),
 		"Accept json": forkBrowse(t, h, "/tasks", forkJSONType),
-		"classic=1":   forkBrowse(t, h, "/tasks?"+forkClassicQuery+"="+forkClassicOn, forkBrowserAccept),
 		"twin":        forkBrowse(t, h, forkTwin("/tasks"), forkBrowserAccept),
 		"asset":       forkBrowse(t, h, obsStylePath, forkBrowserAccept),
 	} {
@@ -54,12 +53,12 @@ func TestForkShellNotForTests(t *testing.T) {
 			t.Errorf("%s: got the shell", name)
 		}
 	}
-	if err := r.Store.SetCfg(forkConsoleKey, forkConsoleClassic); err != nil {
-		t.Fatal(err)
+	// HM-168: no way back to the classic pages for a browser: classic=1 is ignored and fork_console is no setting
+	if w := forkBrowse(t, h, "/tasks?classic=1", forkBrowserAccept); !strings.Contains(w.Body.String(), forkShellRoot) {
+		t.Errorf("classic=1: not the React shell (%d)", w.Code)
 	}
-	if w := forkBrowse(t, h, "/tasks", forkBrowserAccept); strings.Contains(w.Body.String(), forkShellRoot) ||
-		!strings.Contains(w.Body.String(), obsTableMarkup) {
-		t.Errorf("fork_console=classic: not upstream's page (%d)", w.Code)
+	if err := r.Store.SetCfg("fork_console", "classic"); err == nil {
+		t.Error("fork_console is still a setting")
 	}
 }
 
@@ -137,7 +136,7 @@ func TestForkShellDevSwitch(t *testing.T) {
 		t.Error("the dev shell has a script other than the three module scripts")
 	}
 	// the switch changes only the shell: a classic page and a twin are the same as without it
-	if w := forkBrowse(t, h, "/tasks?"+forkClassicQuery+"="+forkClassicOn, forkBrowserAccept); strings.Contains(w.Body.String(), forkAssetPrefix) {
-		t.Error("dev switch reached a classic page")
+	if w := forkBrowse(t, h, "/tasks", ""); strings.Contains(w.Body.String(), forkAssetPrefix) {
+		t.Error("dev switch reached a page that did not ask for HTML")
 	}
 }

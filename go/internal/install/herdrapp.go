@@ -146,7 +146,9 @@ var herdrAppOldKeys = []string{"factory", "teams", "orgs"}
 // dashboardConfig is ~/.config/hivemill/dashboard.json: the existing one with only the flags given changed;
 // projects are kept. --factory replaces the list of factories (an entry whose URL stays keeps its other fields).
 // The old dashboard's keys (factory, teams, orgs) named a server that is gone: they are dropped and returned.
-func dashboardConfig(existing any, a *Args) (*OMap, []string, error) {
+// defURL is the one factory written when the config names none: this box's dashboard address (obs_listen and obs_port,
+// HM-175 row 64), so a moved port does not leave the dashboard on 7461.
+func dashboardConfig(existing any, a *Args, defURL string) (*OMap, []string, error) {
 	cfg, err := objectOrEmpty(existing, "dashboard.json")
 	if err != nil {
 		return nil, nil, err
@@ -194,7 +196,7 @@ func dashboardConfig(existing any, a *Args) (*OMap, []string, error) {
 	}
 	if len(old) == 0 {
 		f := NewOMap()
-		f.Set("url", fmt.Sprintf("http://%s:%d", Loopback, ObsPort))
+		f.Set("url", defURL) // seam S224 (HM-175)
 		old = []any{f}
 	}
 	cfg.Set("factories", old)
@@ -262,7 +264,7 @@ func runHerdrApp(host Host, a *Args, out io.Writer) int {
 			}
 			haveExisting = existing != nil
 		}
-		cfg, dropped, err := dashboardConfig(existing, a)
+		cfg, dropped, err := dashboardConfig(existing, a, herdrDefaultURL(c))
 		if err != nil {
 			return err
 		}
@@ -361,4 +363,13 @@ func runHerdrApp(host Host, a *Args, out io.Writer) int {
 	}
 	c.emit(fmt.Sprintf("RESULT PASS herdr-app layout=%s config=%s", herdrAppLayout, cfgPath))
 	return 0
+}
+
+// herdrDefaultURL is dashboardURL without its trailing slash; when the address cannot be read it is the default port
+// on loopback.
+func herdrDefaultURL(c *Ctx) string {
+	if u := dashboardURL(c); u != dashboardUnknown {
+		return strings.TrimSuffix(u, "/")
+	}
+	return fmt.Sprintf("http://%s:%d", Loopback, ObsPort)
 }

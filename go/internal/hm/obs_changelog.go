@@ -15,9 +15,6 @@ import (
 // goal (?group=goal), and narrowed to one goal with ?goal=. Each entry: the task, its title, the PR, the goal, the
 // project, when it merged and what it cost. A sparkline of merges per day sits on top. docs/design/obs-ui.md, "Changelog".
 
-// changelogPage is how many entries one page shows; "Show 50 more" raises ?limit= by as many.
-const changelogPage = 50
-
 // ChangeEntry is one merged PR.
 type ChangeEntry struct {
 	Key       string  `json:"key"`
@@ -80,11 +77,11 @@ type ChangelogPage struct {
 // BuildChangelog is the Changelog page over the last days days and one project (empty = all); sel is the request's
 // query (group, goal, limit).
 func (o *Obs) BuildChangelog(days int, project string, sel url.Values) *ChangelogPage {
-	p := &ChangelogPage{Days: days, Project: project, By: "date", Wider: widerRange(days), now: o.Now, Limit: changelogPage}
+	p := &ChangelogPage{Days: days, Project: project, By: "date", Wider: widerRange(days), now: o.Now, Limit: biUI(biUIChangelogPage)} // seam S197 (HM-175)
 	if sel.Get("group") == "goal" {
 		p.By = "goal"
 	}
-	if n, err := strconv.Atoi(sel.Get("limit")); err == nil && n > changelogPage {
+	if n, err := strconv.Atoi(sel.Get("limit")); err == nil && n > biUI(biUIChangelogPage) { // seam S198 (HM-175)
 		p.Limit = min(n, 5000)
 	}
 
@@ -199,10 +196,10 @@ func (p *ChangelogPage) dayHead(day string) string {
 }
 
 // MoreN is how many entries "Show more" adds.
-func (p *ChangelogPage) MoreN() int { return min(p.More, changelogPage) }
+func (p *ChangelogPage) MoreN() int { return min(p.More, biUI(biUIChangelogPage)) } // seam S199 (HM-175)
 
 // NextLimit is the ?limit= of "Show more".
-func (p *ChangelogPage) NextLimit() string { return strconv.Itoa(p.Limit + changelogPage) }
+func (p *ChangelogPage) NextLimit() string { return strconv.Itoa(p.Limit + biUI(biUIChangelogPage)) } // seam S200 (HM-175)
 
 // trendWord compares the second half of a series with the first: rising, falling or steady.
 func clTrend(vals []float64) string {

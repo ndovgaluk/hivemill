@@ -546,6 +546,9 @@ func cmdConfig(r *hm.Runner, args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, err)
 		}
 	case len(args) == 2:
+		if err := hm.ForkSignInAllowed(r.Env, args[0], args[1]); err != nil { // seam S288 (HM-179)
+			return fail(stderr, err)
+		}
 		if err := r.Store.SetCfg(args[0], args[1]); err != nil {
 			return fail(stderr, err)
 		}

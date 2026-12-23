@@ -46,6 +46,9 @@ func (r *Runner) plannerModel() (string, string, error) {
 
 // PlannerStart turns the planner on (the daemon keeps it alive from now on) and starts its session unless it runs.
 func (r *Runner) PlannerStart(now time.Time) error {
+	if err := r.forkHaltedErr(); err != nil { // seam S63: refused while the factory is halted (fork_halt.go)
+		return err
+	}
 	if _, _, err := r.plannerModel(); err != nil {
 		return err
 	}
@@ -182,22 +185,21 @@ func (r *Runner) notePlannerBusy(now time.Time, idle bool) {
 
 // plannerRestarts are the restart times (unix seconds) of the last 24 h.
 func (r *Runner) plannerRestarts(now time.Time) []string {
-	return recentStamps(r.Store.Meta("planner_resumes"), now)
+	return recentStamps(r.Store.Meta("planner_resumes"), now, r.biResumeWindow()) // seam S152 (HM-174)
 }
 
 // recentStamps are the unix-second stamps of a comma list (meta planner_resumes, boss_resumes) from the last 24 h.
-func recentStamps(list string, now time.Time) []string {
+func recentStamps(list string, now time.Time, window time.Duration) []string { // seam S153 (HM-174)
 	var recent []string
 	for _, x := range csv(list) {
-		if ts, err := strconv.ParseInt(x, 10, 64); err == nil && now.Sub(time.Unix(ts, 0)) < 24*time.Hour {
+		if ts, err := strconv.ParseInt(x, 10, 64); err == nil && now.Sub(time.Unix(ts, 0)) < window {
 			recent = append(recent, x)
 		}
 	}
 	return recent
 }
 
-// plannerMaxAttempts is how often a work row is typed before a planner that leaves it open counts as stuck.
-const plannerMaxAttempts = 3
+// planner_max_attempts (fork_settings_builtin.go) is how often a work row is typed before a planner counts as stuck.
 
 // plannerStuck restarts a live planner that no longer works its queue: a row typed plannerMaxAttempts times is still open
 // planner_ack_s after the last time, or the planner has not been idle for over planner_busy_max_s (0 or less: no limit)
@@ -208,7 +210,7 @@ func (r *Runner) plannerStuck(s *SQLite, now time.Time, work []PlannerWork) bool
 	var stuck []PlannerWork
 	var why string
 	for _, w := range due {
-		if w.Attempts >= plannerMaxAttempts && w.Delivered != "" { // a row to be typed again gets its ack time first
+		if w.Attempts >= r.biPlannerAttempts() && w.Delivered != "" { // seam S154 (HM-174) // a row to be typed again gets its ack time first
 			stuck = append(stuck, w)
 		}
 	}
@@ -719,9 +721,6 @@ func dueWork(work []PlannerWork, now time.Time, ack time.Duration, all bool, cur
 	return due
 }
 
-// maxWakeItems bounds the items= list of one wake line, in bytes.
-const maxWakeItems = 600
-
 // wakeBatch takes the rows that fit one wake line (at least one) and writes them as "<id>:<kind>:<ref>,...". The rows
 // left out are not marked delivered, so the next wake carries them.
 func wakeBatch(due []PlannerWork) ([]PlannerWork, string) {
@@ -729,7 +728,7 @@ func wakeBatch(due []PlannerWork) ([]PlannerWork, string) {
 	for i, w := range due {
 		item := fmt.Sprintf("%d:%s:%s", w.ID, w.Kind, w.Ref)
 		if i > 0 {
-			if b.Len()+1+len(item) > maxWakeItems {
+			if b.Len()+1+len(item) > biUI(biPlannerWakeBytes) { // seam S266 (HM-176)
 				return due[:i], b.String()
 			}
 			b.WriteByte(',')

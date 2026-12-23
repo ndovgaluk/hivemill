@@ -15,11 +15,11 @@ func TestBoundedProofCLI(t *testing.T) {
 	if rc != 124 || time.Since(began) > 3*time.Second {
 		t.Fatalf("rc %d, elapsed %s, %s", rc, time.Since(began), errs.String())
 	}
-	// Required project commands use the ordinary proof ceiling, not the shorter baseline budget.
-	if rc := Main([]string{"gate", "exec", "15m", "--", "true"}, strings.NewReader(""), &out, &errs); rc != 0 {
+	// Required project commands use the proof ceiling: the highest proof_timeout_s (HM-174), not the baseline budget.
+	if rc := Main([]string{"gate", "exec", "2h", "--", "true"}, strings.NewReader(""), &out, &errs); rc != 0 {
 		t.Fatalf("normal proof ceiling refused: rc %d, %s", rc, errs.String())
 	}
-	if rc := Main([]string{"gate", "exec", "15m1s", "--", "true"}, strings.NewReader(""), &out, &errs); rc != 2 {
+	if rc := Main([]string{"gate", "exec", "2h0m1s", "--", "true"}, strings.NewReader(""), &out, &errs); rc != 2 {
 		t.Fatalf("proof ceiling not enforced: rc %d", rc)
 	}
 	for _, actor := range []string{"planner", "coder-t-1", "director"} {

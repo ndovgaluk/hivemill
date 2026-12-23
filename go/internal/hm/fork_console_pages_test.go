@@ -14,16 +14,19 @@ import (
 // The tracking table of docs/fork-console-pages.md: one row per page route, with the templates that draw it and a
 // hash over them, so an upstream change to a page is noticed by the React screen that copies it.
 const (
-	forkPagesDoc      = "../../../docs/fork-console-pages.md"
-	forkPagesUpdate   = "FORK_PAGES_UPDATE"
-	forkTemplateDir   = "assets/obs"
-	forkPagesHashLen  = 12
-	forkPagesCols     = 6 // Route, Kind, Template files, React screen, Template hash, State
-	forkPagesColRoute = 0
-	forkPagesColKind  = 1
-	forkPagesColFiles = 2
-	forkPagesColHash  = 4
-	forkPagesStale    = "upstream changed this page: update the React screen, then the hash"
+	forkPagesDoc       = "../../../docs/fork-console-pages.md"
+	forkPagesUpdate    = "FORK_PAGES_UPDATE"
+	forkTemplateDir    = "assets/obs"
+	forkPagesHashLen   = 12
+	forkPagesCols      = 6 // Route, Kind, Template files, React screen, Template hash, State
+	forkPagesColRoute  = 0
+	forkPagesColKind   = 1
+	forkPagesColFiles  = 2
+	forkPagesColHash   = 4
+	forkPagesColState  = 5
+	forkPagesStateFork = "fork" // a page only the fork has: no upstream template behind it, so no files and no hash
+	forkPagesNone      = "-"
+	forkPagesStale     = "upstream changed this page: update the React screen, then the hash"
 )
 
 // forkPagesHash is the first forkPagesHashLen hex of the SHA-256 over the files' bytes, in the listed order.
@@ -62,6 +65,12 @@ func TestForkConsolePagesTracked(t *testing.T) {
 		}
 		route := strings.Trim(c[forkPagesColRoute], "`")
 		rows[route] = true
+		if fork, msg := forkPagesForkRow(c); fork {
+			if msg != "" {
+				t.Errorf("%s: %s", route, msg)
+			}
+			continue
+		}
 		files := strings.Split(c[forkPagesColFiles], ", ")
 		sum, ok := forkPagesHash(files)
 		if !ok {
@@ -92,6 +101,40 @@ func TestForkConsolePagesTracked(t *testing.T) {
 	if changed {
 		if err := os.WriteFile(filepath.FromSlash(forkPagesDoc), []byte(strings.Join(lines, "\n")), 0o644); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+// forkPagesForkRow says whether a row is a fork-only page, and what is wrong with it ("" when nothing): such a row
+// lists no template and no hash, and only such a row may.
+func forkPagesForkRow(c []string) (bool, string) {
+	fork := c[forkPagesColState] == forkPagesStateFork
+	none := c[forkPagesColFiles] == forkPagesNone && c[forkPagesColHash] == forkPagesNone
+	switch {
+	case fork && !none:
+		return true, "a fork-only page lists no template files and no hash (" + forkPagesNone + ")"
+	case !fork && (c[forkPagesColFiles] == forkPagesNone || c[forkPagesColHash] == forkPagesNone):
+		return true, "only a row in state " + forkPagesStateFork + " may leave out its templates or hash"
+	}
+	return fork, ""
+}
+
+func TestForkPagesForkRow(t *testing.T) {
+	row := func(files, hash, state string) []string {
+		return []string{"`" + forkSettingsPath + "`", obsKindSettings, files, "x", hash, state}
+	}
+	for _, c := range []struct {
+		row       []string
+		fork, bad bool
+	}{
+		{row(forkPagesNone, forkPagesNone, forkPagesStateFork), true, false},
+		{row("page.html", "abc", forkPagesStateFork), true, true},
+		{row(forkPagesNone, forkPagesNone, "done"), true, true},
+		{row("page.html", "abc", "done"), false, false},
+	} {
+		fork, msg := forkPagesForkRow(c.row)
+		if fork != c.fork || (msg != "") != c.bad {
+			t.Errorf("%v: fork %v, %q", c.row, fork, msg)
 		}
 	}
 }

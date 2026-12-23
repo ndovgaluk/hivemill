@@ -74,7 +74,7 @@ func (s *obsServer) reviewSettings(signed bool, entered, errs map[string]string)
 	for _, k := range reviewRoundKeys {
 		d := defs[k]
 		_, ok := consoleEditable(k)
-		r := setRow{Key: k, Name: d.name, Help: d.help + " Only lowers here; raise it in the boss chat.", Value: val(k),
+		r := setRow{Key: k, Name: d.name, Help: d.help, Value: val(k),
 			Shown: limitShow(val(k), d.unit), Src: s.cfgSource(k), Edit: signed && ok}
 		if x, ok := entered[k]; ok {
 			r.Value = x
@@ -92,13 +92,9 @@ func (s *obsServer) reviewSettings(signed bool, entered, errs map[string]string)
 	t3 := val("t3_auto_merge")
 	t3row := setRow{Key: "t3_auto_merge", Name: "Merge T3 on a judge MERGE",
 		Help:  "On: a T3 PR the judge passes merges without you unless a hard limit below holds it. Off: every T3 PR waits for you.",
-		Value: t3, Shown: or(t3, "off"), Src: s.cfgSource("t3_auto_merge"), Confirm: true}
+		Value: t3, Shown: or(t3, "off"), Src: s.cfgSource("t3_auto_merge"), Confirm: true, Options: []string{"on", "off"}} // HM-167: either way
 	if signed && t3 == "on" {
-		t3row.Edit, t3row.Options = true, []string{"on", "off"}
-		t3row.Help += " Only turns off here."
-	} else {
-		t3row.Cmd = "hivemill config t3_auto_merge on"
-		t3row.Help += " Turning it on loosens a merge guard: do it in the boss chat."
+		t3row.Edit = true
 	}
 	if x, ok := entered["t3_auto_merge"]; ok {
 		t3row.Value = x
@@ -106,8 +102,8 @@ func (s *obsServer) reviewSettings(signed bool, entered, errs map[string]string)
 	t3row.Err = errs["t3_auto_merge"]
 	ar := val("auto_revert")
 	v.Merge = []setRow{t3row, {Key: "auto_revert", Name: "Revert a merge that turns main red",
-		Help:  "On: when a runner merge is the head of a failed main run and the newest runner merge in its repo, a revert PR is opened. It covers any merge the runner made, whatever its tier, including a T3 merge you approved. A red main the main gate job recorded is never reverted. Owner-reserved: change it in the boss chat.",
-		Shown: or(ar, "off"), Src: s.cfgSource("auto_revert"), Cmd: "hivemill config auto_revert " + map[bool]string{true: "off", false: "on"}[ar == "on"]}}
+		Help:  "On: when a runner merge is the head of a failed main run and the newest runner merge in its repo, a revert PR is opened. It covers any merge the runner made, whatever its tier, including a T3 merge you approved. A red main the main gate job recorded is never reverted.",
+		Value: or(ar, "off"), Shown: or(ar, "off"), Src: s.cfgSource("auto_revert"), Options: []string{"on", "off"}}} // HM-167
 	v.MergeEdit = t3row.Edit
 	for _, k := range reviewTimingKeys {
 		r := setRow{Key: k.key, Name: k.name, Help: k.help, Value: val(k.key), Shown: limitShow(val(k.key), k.unit), Src: s.cfgSource(k.key)}

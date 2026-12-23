@@ -112,9 +112,9 @@ func TestSpecDefectDoesNotSurviveChangedHead(t *testing.T) {
 
 func TestBaselineBudgetIncludesSetupAndCleanup(t *testing.T) {
 	r, _ := testRunner(t, "")
-	old := baseRunBudget
-	baseRunBudget = 200 * time.Millisecond
-	defer func() { baseRunBudget = old }()
+	baseRunBudget := 200 * time.Millisecond
+	biBaseBudgetTest.Store(r, baseRunBudget)
+	t.Cleanup(func() { biBaseBudgetTest.Delete(r) })
 	calls := 0
 	r.Tools.Sh = func(_ string, limit time.Duration, _ []string, argv ...string) (int, string) {
 		calls++

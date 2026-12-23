@@ -131,7 +131,7 @@ func TestStableChannelUsesStableBinary(t *testing.T) {
 	_ = os.MkdirAll(filepath.Join(r.Env.Home, "roles", "hivemill"), 0o755)
 	_ = os.WriteFile(filepath.Join(r.Env.Home, "roles", "hivemill", "task.json.in"),
 		[]byte(`{"command": "@FACTORY_HOME_DIR@/.local/bin/hivemill gate hook"}`), 0o644)
-	path, err := renderSettings(r.Env, "task", r.stableFor("www"))
+	path, err := renderSettings(r.Env, "task", r.stableFor("www"), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

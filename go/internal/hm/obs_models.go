@@ -59,19 +59,19 @@ func (s *obsServer) models(o *Obs) *modelsView {
 			if r.Allowed {
 				r.Efforts = strings.Join(agentEfforts, ", ")
 			}
-			if p, ok := tokens.Prices[name]; ok {
+			if p, ok := tokens.PriceOf(name); ok { // seam S120 (HM-174)
 				for _, n := range []float64{p.Input, p.Output, p.CacheRead, p.CacheWrite5m, p.CacheWrite1h} {
 					r.Rates = append(r.Rates, fmt.Sprintf("$%.3f", n))
 				}
 			}
-			if n := tokens.FastMultiplier[name]; n > 1 {
+			if n := tokens.FastOf(name); n > 1 { // seam S121 (HM-174)
 				r.Fast = fmt.Sprintf("Fast mode: %g×", n)
 			}
 			rows[name] = r
 		}
 		return rows[name]
 	}
-	for name := range tokens.Prices {
+	for name := range tokens.PriceTable() { // seam S122 (HM-174)
 		if CheckModel(name) == nil {
 			get(name)
 		}

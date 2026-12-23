@@ -144,7 +144,7 @@ func (r *Runner) requiredChecksAt(at place, run *Run) ([]string, string, error) 
 }
 
 // requiredMinRun is the least time a required check is started with: with less left before the deadline it is not run.
-var requiredMinRun = 30 * time.Second
+var requiredMinRun time.Duration = -1 // a test override; -1: the required_min_run_s key // seam S253 (HM-176)
 
 // runRequiredChecks runs every check with bash in the run's worktree at head (the environment without Claude or
 // GitHub tokens), each with the proof time limit cut to the deadline, and logs its output to required-N.log. A check
@@ -164,8 +164,8 @@ func (r *Runner) runRequiredChecks(at place, run *Run, checks []string, head, lo
 			out = append(out, RequiredRun{Cmd: cmd, Head: head, Note: "waits for the next stop: the tree has uncommitted changes"})
 			continue
 		}
-		limit := min(proofTimeout, time.Until(deadline))
-		if limit < requiredMinRun {
+		limit := min(r.biProofTimeout(), time.Until(deadline))                                             // seam S141 (HM-174)
+		if minRun := biOverride(requiredMinRun, r.Store, biRequiredMinRunS, time.Second); limit < minRun { // seam S252 (HM-176)
 			out = append(out, RequiredRun{Cmd: cmd, Head: head, Note: "waits for the next stop: the gate's time in the Stop hook is used up"})
 			continue
 		}
@@ -188,7 +188,7 @@ func (r *Runner) runRequiredChecks(at place, run *Run, checks []string, head, lo
 		cut := (rc == 124 || rc == 137) && time.Since(began) >= limit-time.Second
 		_ = resetTracked(at, run.Worktree, head)
 		switch {
-		case cut && limit < proofTimeout:
+		case cut && limit < r.biProofTimeout(): // seam S142 (HM-174)
 			x.Note = fmt.Sprintf("cut short, runs again at the next stop: the gate's time in the Stop hook ran out after %ds", int(limit.Seconds()))
 			out = append(out, x)
 			continue
@@ -380,7 +380,7 @@ func (r *Runner) runForBaseOnlyHead(run *Run, checks []string, head string) (ran
 	}
 	logdir := filepath.Join(r.Env.StateDir(), "runs", run.Task)
 	_ = os.MkdirAll(logdir, 0o700)
-	deadline := time.Now().Add(time.Duration(len(checks)) * proofTimeout)
+	deadline := time.Now().Add(time.Duration(len(checks)) * r.biProofTimeout()) // seam S143 (HM-174)
 	var results []map[string]any
 	for _, x := range r.runRequiredChecks(at, run, checks, head, logdir, deadline, dirty == "", run.LastGate.Required) {
 		// a passing record already on the head stays; a failed or unfinished one is replaced by this run's result

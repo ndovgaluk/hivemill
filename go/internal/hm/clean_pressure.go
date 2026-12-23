@@ -279,7 +279,7 @@ func (r *Runner) dropWorktreeDeps(wt, goal, id string, rep *CleanReport, early s
 		}
 		reason := "gitignored build directory of a " + status + " task (disk pressure)"
 		if early != "" {
-			if !size.Newest.IsZero() && now.Sub(size.Newest) < earlyRecent {
+			if !size.Newest.IsZero() && now.Sub(size.Newest) < r.biEarlyRecent() { // seam S233 (HM-176)
 				rep.Kept = append(rep.Kept, CleanItem{Kind: cleanDeps, Path: path, Reason: "written in the last 30 minutes"})
 				continue
 			}
@@ -398,8 +398,6 @@ func (r *Runner) pressureAlert(rep *CleanReport, before diskState) {
 // with an active run, a reserved task, anything a live process uses, anything written in the last earlyRecent and
 // anything unreadable stays, with the reason. Below disk_trim_pct nothing changes.
 
-const earlyRecent = 30 * time.Minute
-
 // earlyWhy is the reason every early reclaim names.
 func earlyWhy(used, trim int) string {
 	return fmt.Sprintf("early disk pressure: %d%% used, at or over disk_trim_pct %d", used, trim)
@@ -498,7 +496,7 @@ func (r *Runner) earlyXcode(ctx context.Context, rep *CleanReport, why string, n
 			keep(kind, label, "cannot measure: "+err.Error())
 			return earlyCand{}, false
 		}
-		if !st.Newest.IsZero() && now.Sub(st.Newest) < earlyRecent {
+		if !st.Newest.IsZero() && now.Sub(st.Newest) < r.biEarlyRecent() { // seam S234 (HM-176)
 			keep(kind, label, "written in the last 30 minutes")
 			return earlyCand{}, false
 		}

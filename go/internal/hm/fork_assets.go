@@ -8,8 +8,10 @@ const (
 	forkAssetDir    = "assets/obs/fork/"
 	forkScriptName  = "app.js"
 	forkStyleName   = "app.css"
+	forkFlowName    = "flow.js" // HM-119: the flow debugger chunk, imported by app.js on the flow page
 	forkScriptPath  = forkAssetPrefix + forkScriptName
 	forkStylePath   = forkAssetPrefix + forkStyleName
+	forkFlowPath    = forkAssetPrefix + forkFlowName
 )
 
 // forkCSP is the console's policy in this fork: its own script and fetches from the console's origin, no inline script;
@@ -21,6 +23,7 @@ const forkCSP = "default-src 'none'; script-src 'self'; connect-src 'self'; styl
 var forkAssetTypes = map[string]string{
 	forkScriptPath: "text/javascript; charset=utf-8",
 	forkStylePath:  "text/css; charset=utf-8",
+	forkFlowPath:   "text/javascript; charset=utf-8",
 }
 
 // serveForkAsset answers the fork's script and stylesheet; false: the path is not a fork asset.

@@ -197,7 +197,7 @@ func (r *Runner) reapRun(run *Run, why string) (over bool) {
 	// a new attempt waits, up to reapWaitMax, for a reap of the task in flight here or in another process
 	attempt := why == reapNewAttempt
 	var unlock func()
-	for wait := time.Now().Add(reapWaitMax); ; time.Sleep(reapPoll) {
+	for wait := time.Now().Add(biOverride(reapWaitMax, r.Store, biReapWaitS, time.Second)); ; time.Sleep(reapPoll) { // seam S254 (HM-176)
 		if _, busy := r.reaping.LoadOrStore(run.Task, true); !busy {
 			var locked bool
 			if unlock, locked = lockReap(r.procDir(), run.Task); locked {
@@ -300,7 +300,7 @@ const reapNewAttempt = "new attempt"
 
 // reapWaitMax bounds how long a new attempt waits for a reap of its task in flight, here or in another process, while
 // its start holds the dispatch lock: past it the start is refused and the next pass tries again.
-var reapWaitMax = 30 * time.Second
+var reapWaitMax time.Duration = -1 // a test override; -1: the reap_wait_s key // seam S255 (HM-176)
 
 // putBackLate records again the lines written to the taken file after its first size bytes were read: their groups
 // were not reaped by this take, so the next reap of the task takes them.

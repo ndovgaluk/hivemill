@@ -34,7 +34,6 @@ const (
 	releaseDone    = "done"
 	releaseFailed  = "failed"
 
-	releaseTimeout   = 2 * time.Hour // each of the two release_cmd calls: an archive, an upload and Apple's processing
 	releaseTailLines = 40
 )
 
@@ -546,7 +545,7 @@ func (r *Runner) release(t *Task) (result releaseResult) {
 		if err := logText("$ " + strings.Join(append([]string{cmd}, args...), " ")); err != nil {
 			return 127, map[string]any{"error": "release log unavailable; verify upload before retrying"}
 		}
-		rc, out, errs := runReleaseCmd(releaseTimeout, wt, env, full, r.releasePgid(t.ID), logText)
+		rc, out, errs := runReleaseCmd(r.biReleaseTimeout() /* seam S217 (HM-175) */, wt, env, full, r.releasePgid(t.ID), logText)
 		if err := logText(fmt.Sprintf("exit %d", rc)); err != nil || rc == 127 {
 			return 127, map[string]any{"error": "release command or log failed; verify upload before retrying: " + redactRelease(errs)}
 		}

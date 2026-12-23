@@ -337,7 +337,7 @@ func retroRolesPath(p string, spelled bool) bool {
 	}
 	for _, t := range braceExpand(p) {
 		if hasGlob(t) {
-			if retroRolesGlob(t, false) {
+			if retroRolesGlob(t, false) || retroRolesGlob(pyRealpath(t), false) {
 				return true
 			}
 			continue

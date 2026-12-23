@@ -335,7 +335,7 @@ func (r *Runner) otelTail(endpoint string, now time.Time, c *http.Client) error 
 			todo = append(todo, t)
 		}
 	}
-	hdr := OTLPHeaders(os.Getenv("OTEL_EXPORTER_OTLP_HEADERS"))
+	hdr := ForkOTLPHeaders(os.Getenv("OTEL_EXPORTER_OTLP_HEADERS"), r.Env.UserHome) // seam S117 (HM-173)
 	for i := 0; i < len(todo); i += otelBatch {
 		j := min(i+otelBatch, len(todo))
 		if err := sendTraces(obs, todo[i:j], OtelOpts{Endpoint: endpoint, Headers: hdr, Client: c}); err != nil {

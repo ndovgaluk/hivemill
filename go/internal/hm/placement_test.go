@@ -37,7 +37,7 @@ func TestParseProbe(t *testing.T) {
 	if p := ParseProbe("os=Darwin\nload={ 2.25 1.00 0.50 }\ncpus=8\n---mem\n"); p.Load != (Load{2.25, 8}) {
 		t.Errorf("darwin load %+v", p.Load)
 	}
-	if p := ParseProbe("os=Linux\nload=\ncpus=\n---mem\n"); p.Load.known() || p.Load.overloaded() {
+	if p := ParseProbe("os=Linux\nload=\ncpus=\n---mem\n"); p.Load.known() || p.Load.overloaded(BuiltinFloat(nil, biOverloadPerCPU)) {
 		t.Errorf("unreadable load %+v", p.Load)
 	}
 	// (9650 + 100000 + 2750) pages x 16 KiB = 1756 MB

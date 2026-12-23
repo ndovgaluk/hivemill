@@ -86,6 +86,9 @@ func HookMain(args []string, stdin io.Reader, stdout, stderr io.Writer) (code in
 }
 
 func dispatch(tool string, data map[string]any, role string, hq bool, stderr io.Writer) int {
+	if code, msg := forkToolBlock(tool, data, role); code != 0 { // seam S88: the fork's Taskosaur-file and story-reviewer rule (fork_tsr_guard.go)
+		return finish(code, msg)(stderr)
+	}
 	task := HivemillTaskSession(role, hq)
 	switch {
 	case !hq && IsResearcher(role) && (IsPersistEditTool(tool) || tool == "Read" || tool == "Grep"):

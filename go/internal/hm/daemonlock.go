@@ -20,8 +20,7 @@ type DaemonLock struct {
 }
 
 const (
-	daemonLockFresh = 15 * time.Minute // the watchdog's limit too; at least 3 passes
-	daemonLockEvery = time.Minute      // refresh between passes: a pass can outlast daemonLockFresh
+	daemonLockEvery = time.Minute // refresh between passes: a pass can outlast daemonLockFresh
 )
 
 // DaemonLockPath is the daemon lock file of a home.
@@ -76,7 +75,7 @@ func (r *Runner) claimDaemonLock(host string, now time.Time) error {
 	if err != nil {
 		return fmt.Errorf("daemon lock: %w", err)
 	}
-	fresh := max(daemonLockFresh, 3*time.Duration(cfgInt(r.Store, "pass_interval_s"))*time.Second)
+	fresh := max(r.biDaemonLockFresh() /* seam S245 (HM-176) */, 3*time.Duration(cfgInt(r.Store, "pass_interval_s"))*time.Second)
 	// the same host's record is a dead daemon: a live one would still hold the flock
 	if l != nil && l.Host != host && age <= fresh && !r.TakeOver {
 		who := l.Host

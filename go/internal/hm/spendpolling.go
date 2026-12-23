@@ -140,8 +140,7 @@ func (r *Runner) spendPollingRange(since, until time.Time, project string, top i
 }
 
 const (
-	pollingTools = 10              // rows of the obs table
-	pollingTTL   = 5 * time.Minute // one read of the transcripts serves the page this long
+	pollingTools = 10 // rows of the obs table
 )
 
 // pollRead is the cached table of one window and project, and the read that refreshes it.
@@ -194,8 +193,8 @@ func (s *obsServer) pollingByToolRange(since, until time.Time, project string) (
 		s.polls[key] = p
 	}
 	// One scan at a time and none queued: query values pick the key, so a queue could grow without bound.
-	stale := p.done == nil && time.Since(p.at) > pollingTTL
-	busy := stale && !s.pollScan.TryLock() // another window or project is being read
+	stale := p.done == nil && time.Since(p.at) > BuiltinDur(s.r.Store, biPollingTTLS, time.Second) // seam S265 (HM-176)
+	busy := stale && !s.pollScan.TryLock()                                                         // another window or project is being read
 	if stale && !busy {
 		done := make(chan struct{})
 		p.done = done

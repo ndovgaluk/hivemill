@@ -27,9 +27,6 @@ type chartSpec struct {
 	Tip   func(b chartBar) string           // a day's hover text, after its date
 }
 
-// chartMinDays is the fewest days a chart draws, so a short history still reads as a run of days.
-const chartMinDays = 14
-
 // dayText writes a 2006-01-02 day in another layout ("2 Jan"); a value that is not a day comes back as it is.
 func dayText(day, layout string) string {
 	t, err := time.Parse("2006-01-02", day)
@@ -113,7 +110,7 @@ func barChart(bars []chartBar, c chartSpec) (template.HTML, int) {
 	if first < 0 {
 		return "", 0
 	}
-	skip := max(0, min(first, len(bars)-chartMinDays))
+	skip := max(0, min(first, len(bars)-biUI(biUIChartMinDays))) // seam S211 (HM-175)
 	bars, sums, peak = bars[skip:], sums[skip:], peak-skip
 	n := len(bars)
 	step := tickStep(sums[peak], c.Whole)

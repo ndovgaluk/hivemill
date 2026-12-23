@@ -4,17 +4,14 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // The fork's sidebar lists (features F8 and U1 of the Python line, main:web/html.py _nav_goals and _nav_tasks): the
 // active goals with progress and the tasks in work, each one click away; finished ones behind a "+". Built from
 // upstream's Work data (obsServer.work), so the lists agree with the Goals and Tasks pages.
 const (
-	NavShown        = 5 // goals or tasks listed before a "N more" row
-	NavDoneGoals    = 5 // done goals behind the "+", closed last first
-	NavStoppedGoals = 3 // blocked or cancelled goals behind the "+", changed last first
-	NavDoneTasks    = 3 // finished tasks behind the "+", updated last first
-	navNoPriority   = 99
+	navNoPriority = 99
 
 	navGoalActive    = "active"
 	navGoalDone      = "done"
@@ -74,8 +71,30 @@ type forkNavLists struct {
 	Tasks forkNavGroup `json:"tasks"`
 }
 
-// forkNav is the console's nav.lists for page p; forkPageRequest carries it to forkPageJSON (nil on the hub).
-func (s *obsServer) forkNav(p *obsPage) *forkNavLists {
+// forkPageExtras is what the console adds to every envelope from its own store: the sidebar lists and the Taskosaur
+// links (derived.tsr).
+type forkPageExtras struct {
+	Lists   *forkNavLists
+	Tsr     forkTsrView
+	Control forkControlView   // derived.control (fork_control_post.go)
+	Gate    *forkGateView     // derived.gate (fork_project_gate.go)
+	Pool    *forkPoolView     // derived.pool (fork_pool.go)
+	Story   *forkStoryRunView // derived.story_run (fork_flow_engine.go)
+	Price   *forkPriceView    // derived.price (fork_price_writeback.go)
+	Alerts  *forkNavAlerts    // nav.alerts (fork_alerts_view.go)
+	Home    *forkHomeAlerts   // derived.alerts and derived.boss on Home (fork_alerts_view.go)
+	Width   int               // nav.width and nav.theme (fork_settings_console.go)
+	Theme   string
+}
+
+// forkNav is the console's extras for page p; forkPageRequest carries it to forkPageJSON (nil on the hub).
+func (s *obsServer) forkNav(p *obsPage) forkPageExtras {
+	w, theme := forkConsolePrefs(s.r.Store)
+	return forkPageExtras{Width: w, Theme: theme, Lists: s.forkNavLists(p), Tsr: forkTsrDerived(s.r.Store), Control: s.r.forkControlDerived(), Gate: s.r.forkGateDerived(p), Pool: s.r.forkPoolDerived(p), Story: s.r.forkStoryRunDerived(p), Price: s.r.forkPriceDerived(p),
+		Alerts: forkNavAlertsOf(s.r.Store), Home: s.r.forkHomeAlertsOf(p, time.Now())}
+}
+
+func (s *obsServer) forkNavLists(p *obsPage) *forkNavLists {
 	if p.obs == nil {
 		return nil
 	}
@@ -174,15 +193,15 @@ func forkNavBuild(goals []GoalRow, tasks []TaskRow, curGoal, curTask, goalsHref,
 	out := &forkNavLists{}
 	out.Goals = forkNavGroup{MoreLabel: navMoreGoals, MoreHref: goalsHref}
 	out.Goals.Shown, out.Goals.More = navCapped(len(active), func(i int) forkNavItem { return gItem(active[i]) })
-	for _, g := range done[:min(len(done), NavDoneGoals)] {
+	for _, g := range done[:min(len(done), biUI(biUINavDoneGoals))] {
 		out.Goals.Done = append(out.Goals.Done, gItem(g))
 	}
-	for _, g := range stopped[:min(len(stopped), NavStoppedGoals)] {
+	for _, g := range stopped[:min(len(stopped), biUI(biUINavStoppedGoals))] {
 		out.Goals.Stopped = append(out.Goals.Stopped, gItem(g))
 	}
 	out.Tasks = forkNavGroup{MoreLabel: navMoreTasks, MoreHref: tasksHref}
 	out.Tasks.Shown, out.Tasks.More = navCapped(len(work), func(i int) forkNavItem { return tItem(work[i]) })
-	for _, r := range finished[:min(len(finished), NavDoneTasks)] {
+	for _, r := range finished[:min(len(finished), biUI(biUINavDoneTasks))] {
 		out.Tasks.Done = append(out.Tasks.Done, tItem(r))
 	}
 	return out
@@ -192,7 +211,7 @@ func forkNavBuild(goals []GoalRow, tasks []TaskRow, curGoal, curTask, goalsHref,
 func navCapped(n int, item func(int) forkNavItem) ([]forkNavItem, int) {
 	var shown []forkNavItem
 	for i := 0; i < n; i++ {
-		if it := item(i); i < NavShown || it.Current {
+		if it := item(i); i < biUI(biUINavShown) || it.Current {
 			shown = append(shown, it)
 		}
 	}

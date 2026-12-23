@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync/atomic"
 )
 
 // findings turns the sums into the few things worth fixing, most expensive first. Every finding names its evidence
 // and the fix from docs/token-discipline.md.
 func findings(rep *Report, models, sessions map[string]*Bucket) []Finding {
+	th := thresholds()
 	var out []Finding
 	t := rep.Total
 	if t.Requests == 0 {
@@ -28,7 +30,7 @@ func findings(rep *Report, models, sessions map[string]*Bucket) []Finding {
 	}
 	var big []string
 	for _, s := range sessions {
-		if s.Requests >= 10 && s.AvgContext > BigContext {
+		if s.Requests >= 10 && s.AvgContext > int64(th.big) {
 			big = append(big, s.Key)
 		}
 	}
@@ -43,17 +45,17 @@ func findings(rep *Report, models, sessions map[string]*Bucket) []Finding {
 			names = names[:5]
 		}
 		out = append(out, Finding{Code: "big-context", Level: "high",
-			Text: fmt.Sprintf("%d sessions average more than %dk context per request, $%.0f in all (%s)", len(big), BigContext/1000, cost,
+			Text: fmt.Sprintf("%d sessions average more than %dk context per request, $%.0f in all (%s)", len(big), th.big/1000, cost,
 				strings.Join(short(names), ", ")),
 			Advice: "Cap workers at a 200k window and compact at 60% (`hm-spend limits --apply`); end a session at PR ready."})
 	}
-	if share := float64(t.Tiny) / float64(t.Requests); share > ChatterShare {
+	if share := float64(t.Tiny) / float64(t.Requests); share > th.chatter {
 		out = append(out, Finding{Code: "chatter", Level: "high",
 			Text: fmt.Sprintf("%.0f%% of %d requests wrote under %d tokens: acks, status checks and waits, each re-reading the full context",
 				100*share, t.Requests, TinyOutput),
 			Advice: "Wait with one blocking command (gh pr checks --watch, hc wait), no acks, read a screen instead of asking an agent."})
 	}
-	if t.Cost > 0 && t.CacheWriteCost/t.Cost > CacheWriteShare {
+	if t.Cost > 0 && t.CacheWriteCost/t.Cost > th.cache {
 		out = append(out, Finding{Code: "cache-writes", Level: "medium",
 			Text: fmt.Sprintf("cache writes are $%.0f (%.0f%% of the cost) over %d sessions: every new session pays its start-up context",
 				t.CacheWriteCost, pct(t.CacheWriteCost, t.Cost), rep.Sessions),
@@ -79,4 +81,25 @@ func short(keys []string) []string {
 		out[i] = k
 	}
 	return out
+}
+
+type spendThresholds struct {
+	big            int
+	chatter, cache float64
+}
+
+// tuned is the owner's thresholds (the console's Built-in tab, HM-176); nil: the constants. hm-spend run alone keeps
+// the constants: it opens no factory store.
+var tuned atomic.Pointer[spendThresholds]
+
+// SetThresholds sets the big-context, chatter-share and cache-write-share thresholds of the findings.
+func SetThresholds(bigContext int, chatterShare, cacheWriteShare float64) {
+	tuned.Store(&spendThresholds{bigContext, chatterShare, cacheWriteShare})
+}
+
+func thresholds() spendThresholds {
+	if t := tuned.Load(); t != nil {
+		return *t
+	}
+	return spendThresholds{BigContext, ChatterShare, CacheWriteShare}
 }

@@ -32,25 +32,25 @@ type Tools struct {
 
 // RealTools runs git through gitx (hooks off, https only, live-checkout moves refused), gh and hc.
 func RealTools(e Env) Tools {
-	o := gitOptions(e)
 	return Tools{
-		Git: func(repo string, args ...string) (int, string, string) { return gitx.RC(repo, o, args...) },
+		Git: func(repo string, args ...string) (int, string, string) { return gitx.RC(repo, gitOptions(e), args...) }, // seam S274 (HM-176): git_timeout_s per call
 		GH: func(input string, args ...string) (int, string, string) {
-			res, err := ghx.Run(nil, input, 120*time.Second, args...)
+			ghTimeout := biUIDur(biGHTimeoutS, time.Second) // seam S268 (HM-176)
+			res, err := ghx.Run(nil, input, ghTimeout, args...)
 			var timeout *gitx.TimeoutError
 			switch {
 			case errors.As(err, &timeout):
-				return 124, res.Stdout, res.Stderr + "\ntimed out after 2m0s"
+				return 124, res.Stdout, res.Stderr + "\ntimed out after " + ghTimeout.String() // seam S269 (HM-176)
 			case err != nil && !errors.Is(err, exec.ErrWaitDelay): // ErrWaitDelay: gh exited 0, a child kept a pipe open
 				return 127, res.Stdout, err.Error()
 			}
 			return res.ExitCode, res.Stdout, res.Stderr
 		},
 		HC: func(args ...string) (int, string, string) {
-			return run(90*time.Second, "", "", nil, append([]string{"hc"}, args...)...)
+			return run(biUIDur(biHCTimeoutS, time.Second), "", "", nil, append([]string{"hc"}, args...)...) // seam S270 (HM-176)
 		},
 		HCCheck: func(args ...string) (int, string, string) {
-			return run(20*time.Second, "", "", nil, append([]string{"hc"}, args...)...)
+			return run(biUIDur(biHCCheckTimeoutS, time.Second), "", "", nil, append([]string{"hc"}, args...)...) // seam S271 (HM-176)
 		},
 		Sh: func(dir string, timeout time.Duration, env []string, argv ...string) (int, string) {
 			rc, out, errs := run(timeout, dir, "", env, argv...)
@@ -61,7 +61,7 @@ func RealTools(e Env) Tools {
 }
 
 func gitOptions(e Env) gitx.Options {
-	return gitx.Options{Home: e.Home, LiveHomes: []string{e.Home}, Timeout: 180 * time.Second}
+	return gitx.Options{Home: e.Home, LiveHomes: []string{e.Home}, Timeout: biUIDur(biGitTimeoutS, time.Second)} // seam S272 (HM-176)
 }
 
 // gitAs is RealTools' git with email as author and committer, for the runner's own commits. The GIT_* variables are set

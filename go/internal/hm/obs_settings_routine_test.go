@@ -176,8 +176,8 @@ func TestSettingsRoutineKeepsOwnerAndSecretKeysReadOnly(t *testing.T) {
 			t.Errorf("reserved key accepted: %s %d", k, w.Code)
 		}
 	}
-	if !strings.Contains(b, "Read-only: changes the task execution limit") {
-		t.Error("workflow reason missing")
+	if strings.Contains(b, "Read-only: changes") { // HM-167: no help text sends the owner to the boss chat
+		t.Error("a row still points to the boss chat")
 	}
 	n := c.do("GET", "/settings/notifications", nil, sess, nil).Body.String()
 	if !strings.Contains(n, "scheduled by the installed system timer") {

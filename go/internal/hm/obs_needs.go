@@ -91,9 +91,6 @@ type NeedList struct {
 	Answer      bool // a row has a question to answer
 }
 
-// needsShown is how many rows the tab shows before the rest go behind a disclosure.
-const needsShown = 8
-
 // needWhyFits is the longest reason that surely fits a row's two lines; a longer one gets the disclosure.
 const needWhyFits = 120
 
@@ -155,6 +152,7 @@ func needList(acts []Need, href func(key string) string) NeedList {
 	}
 	out := NeedList{Rows: len(held) + len(asks), Items: len(acts)}
 	heldTop := len(held)
+	needsShown := biUI(biUINeedsShown) // seam S206 (HM-175)
 	if out.Rows > needsShown {
 		heldTop = min(len(held), max(needsShown/2, needsShown-len(asks)))
 	}

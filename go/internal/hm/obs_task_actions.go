@@ -55,7 +55,7 @@ func (s *obsServer) taskActions(w http.ResponseWriter, req *http.Request, p *obs
 		d.Unavailable = "Decisions could not be read. Reload this task to try again."
 		return
 	}
-	if tok := formTokenOf(req); tok != "" && validForm(s.consoleDir(), tok, s.now()) {
+	if tok := forkFormToken(s.consoleDir(), req, s.now()); tok != "" { // seam S-HM165
 		d.Signed, d.CSRF = true, tok
 	}
 	rd := s.redactor()

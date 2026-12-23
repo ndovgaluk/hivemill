@@ -210,8 +210,9 @@ func TestSettingsKeysSayNothingReadsStoredSecrets(t *testing.T) {
 	sess := c.login()
 	csrf := csrfToken(sess)
 	g := c.do("GET", "/settings/keys", nil, sess, nil)
-	if !strings.Contains(g.Body.String(), "No runner reads stored secrets yet, so saving one here has no effect until a feature uses it.") {
-		t.Errorf("the empty store does not say nothing reads it:\n%s", g.Body.String())
+	// seam S294 (HM-180): obs_reader_token is read now, so the line names it instead of "No runner reads ..."
+	if !strings.Contains(g.Body.String(), forkReaderSecret+" (") {
+		t.Errorf("the keys page does not name the reader of %s:\n%s", forkReaderSecret, g.Body.String())
 	}
 	w := c.post("/settings/keys", url.Values{"csrf": {csrf}, "op": {"set"}, "name": {"GH_TOKEN"}, "value": {"x-test-value"}}, sess)
 	if w.Code != http.StatusSeeOther {
@@ -219,8 +220,7 @@ func TestSettingsKeysSayNothingReadsStoredSecrets(t *testing.T) {
 	}
 	body := c.do("GET", "/settings/keys", nil, sess, nil).Body.String()
 	for _, want := range []string{
-		`<p class="note" id="k-readers">No runner reads stored secrets yet, so saving one here has no effect until a feature uses it.`,
-		"A name such as GH_TOKEN does not set that variable",
+		`<p class="note" id="k-readers">`,
 		`<th scope="col">Read by</th>`,
 		`<th scope="row"><code>GH_TOKEN</code></th><td>nothing reads it yet: saving it has no effect</td>`,
 	} {

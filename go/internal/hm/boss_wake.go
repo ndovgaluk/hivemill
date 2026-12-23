@@ -22,10 +22,7 @@ import (
 const BossWakeMarker = "hivemill-wake boss v1"
 
 const (
-	bossWakeGap         = 5 * time.Minute  // at most one note per this long
-	bossWakeAck         = 15 * time.Minute // a delivered item the hook has not acked is typed again after this
-	bossWakeMaxAttempts = 3                // deliveries of one item before it is left to the owner's own reading
-	bossWakeMaxRefs     = 20               // items named in one note; the rest go in the next one
+	bossWakeMaxRefs = 20 // items named in one note; the rest go in the next one
 )
 
 func init() { Defaults["boss_wake"] = "on" } // off: the daemon never types into the boss pane
@@ -156,7 +153,7 @@ func (r *Runner) bossWakeRefs(s *SQLite) ([]string, error) {
 
 // bossWakeDue are the rows to type now: never delivered, or delivered more than bossWakeAck ago without an ack and
 // typed fewer than bossWakeMaxAttempts times.
-func bossWakeDue(work []bossWork, now time.Time) []bossWork {
+func bossWakeDue(work []bossWork, now time.Time, bossWakeAck time.Duration, bossWakeMaxAttempts int) []bossWork { // seam S144 (HM-174)
 	var due []bossWork
 	for _, w := range work {
 		if w.Acked != "" {
@@ -297,7 +294,7 @@ func (r *Runner) BossWake(now time.Time) bool {
 		r.printf("boss wake: %v\n", err)
 		return false
 	}
-	due := bossWakeDue(work, now)
+	due := bossWakeDue(work, now, r.biBossWakeAck(), r.biBossWakeAttempts()) // seam S145 (HM-174)
 	if len(due) == 0 {
 		_ = r.Store.SetMeta("boss_wake_pending", "")
 		return false
@@ -306,8 +303,8 @@ func (r *Runner) BossWake(now time.Time) bool {
 		_ = r.Store.SetMeta("boss_wake_pending", fmt.Sprintf("%d items: %s", len(due), why))
 		return false
 	}
-	if ts, err := strconv.ParseInt(r.Store.Meta("boss_wake_last"), 10, 64); err == nil && now.Sub(time.Unix(ts, 0)) < bossWakeGap {
-		return pending("next note after " + time.Unix(ts, 0).Add(bossWakeGap).UTC().Format(time.RFC3339))
+	if ts, err := strconv.ParseInt(r.Store.Meta("boss_wake_last"), 10, 64); err == nil && now.Sub(time.Unix(ts, 0)) < r.biBossWakeGap() { // seam S146 (HM-174)
+		return pending("next note after " + time.Unix(ts, 0).Add(r.biBossWakeGap()).UTC().Format(time.RFC3339))
 	}
 	l := r.lock(BossName, false)
 	if l == nil {

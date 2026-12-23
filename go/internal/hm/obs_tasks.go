@@ -337,11 +337,6 @@ type TasksTable struct {
 // Cols is the table's column count.
 func (t TasksTable) Cols() int { return len(t.Heads) + 1 }
 
-const (
-	tasksPage = 50
-	tasksMax  = 5000
-)
-
 // workLink builds this view's links: base holds the view's own values (status, g, q, sort, dir), kv overrides them
 // ("" drops one), and p.Q adds the page's filters (project, machine, harness, theme).
 func (p *obsPage) workLink(path string, base map[string]string, kv ...string) string {
@@ -395,9 +390,9 @@ func (p *obsPage) taskTable(rows []TaskRow, path string, base map[string]string,
 	}
 	limit, _ := strconv.Atoi(base["limit"])
 	if limit <= 0 {
-		limit = tasksPage
+		limit = biUI(biUITasksPage) // seam S195 (HM-175)
 	}
-	limit = min(limit, tasksMax)
+	limit = min(limit, biUI(biUITasksMax))
 	sorted := append([]TaskRow(nil), rows...)
 	sortTaskRows(sorted, t.Sort, t.Desc)
 	if path == "/tasks" && t.Sort == "updated" {
@@ -430,8 +425,8 @@ func (p *obsPage) taskTable(rows []TaskRow, path string, base map[string]string,
 		}
 	}
 	if t.Shown < t.Total {
-		t.MoreN = min(tasksPage, t.Total-t.Shown)
-		t.More = p.workLink(path, base, "limit", strconv.Itoa(limit+tasksPage))
+		t.MoreN = min(biUI(biUITasksPage), t.Total-t.Shown) // seam S196 (HM-175)
+		t.More = p.workLink(path, base, "limit", strconv.Itoa(limit+biUI(biUITasksPage)))
 	}
 	return t
 }

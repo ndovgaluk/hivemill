@@ -27,15 +27,16 @@ func uuid4() string {
 
 // RenderSettings substitutes the @FACTORY_* tokens of roles/hivemill/<role>.json.in and writes the result under the
 // state dir. A leftover token or invalid JSON refuses the launch.
-func RenderSettings(e Env, role string) (string, error) { return renderSettings(e, role, "") }
+func RenderSettings(e Env, role string) (string, error) { return renderSettings(e, role, "", 0) }
 
 // renderSettings is RenderSettings; with a stable binary the hivemill hooks call it, in a file of their own
 // (<role>-stable.json), so the settings of the edge sessions stay as they are.
-func renderSettings(e Env, role, stable string) (string, error) {
+func renderSettings(e Env, role, stable string, hookTimeout time.Duration) (string, error) { // seam S173 (HM-174)
 	text, err := renderRole(e.Home, e, role)
 	if err != nil {
 		return "", err
 	}
+	text = forkGateHookTimeout(text, hookTimeout) // gate_hook_timeout_s into the Stop hook (HM-174)
 	if stable != "" {
 		text, err = stableSettings(text, e, stable)
 	} else {
@@ -89,8 +90,7 @@ func renderRole(srcHome string, e Env, role string) (string, error) {
 	return text, nil
 }
 
-// SessionPermissionMode is the --permission-mode of every role session (shown on the console's Guardrails page).
-const SessionPermissionMode = "auto"
+// session_permission_mode (fork_settings_builtin.go) is the --permission-mode of every role session.
 
 // Launch is one interactive Claude Code session started in an hc terminal (never `claude -p`).
 type Launch struct {
@@ -228,7 +228,7 @@ func (r *Runner) startSession(run *Run, checked *checkedLaunch) (string, error) 
 		files = r.at(run)
 		settings, err = r.remoteSettings(l.Machine, run.RemoteHome, l.Role)
 	} else {
-		settings, err = renderSettings(r.Env, l.Role, stable)
+		settings, err = renderSettings(r.Env, l.Role, stable, r.biGateHookTimeout()) // seam S174 (HM-174)
 	}
 	if err != nil {
 		return "", err
@@ -248,7 +248,8 @@ func (r *Runner) startSession(run *Run, checked *checkedLaunch) (string, error) 
 		return "", err
 	}
 	sid := uuid4()
-	args := []string{"--model", l.Model, "--effort", l.Effort, "--permission-mode", SessionPermissionMode, "--settings", settings,
+	args := []string{"--model", l.Model, "--effort", l.Effort, "--permission-mode", r.biPermissionMode(), // seam S161 (HM-174)
+		"--settings", settings,
 		"--append-system-prompt-file", sysprompt, "--add-dir", h.Home, "-n", l.Name,
 		"--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`}
 	if l.Resume != "" {
@@ -314,7 +315,7 @@ func (r *Runner) startSession(run *Run, checked *checkedLaunch) (string, error) 
 	}
 	wait := r.ReadyWait
 	if wait == 0 {
-		wait = 90 * time.Second
+		wait = r.biSessionReady() // seam S162 (HM-174)
 	}
 	if err := r.waitReady(l.Name, wait); err != nil {
 		r.Close(l.Name) // never answer the prompt: the owner trusts the folder, then the run is retried

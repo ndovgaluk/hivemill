@@ -67,6 +67,8 @@ func forkDerived(p *obsPage) map[string]any {
 		d[forkDerivedSpend] = forkSpendDerived(p)
 	case p.Kind == obsKindChangelog && p.ChangesPg != nil:
 		d[forkDerivedChangelog] = forkChangelogDerived(p)
+	case p.Kind == obsKindSettings && p.Console != nil:
+		d[forkDerivedSettings] = forkSettingsDerived(p)
 	case p.Kind == obsKindProject:
 		v := forkProjectView{Cost: []string{}, Href: []string{}, Machines: []string{}}
 		for _, g := range p.Goals {

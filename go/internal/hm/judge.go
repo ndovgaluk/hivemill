@@ -54,8 +54,6 @@ const verdictShape = `{"verdict": "MERGE"|"REJECT"|"HOLD", "reasons": [...], "cr
 	`"changes": [{"change": "<quote from the diff>", "criterion": "<quote of the criterion's requirement>" or null, ` +
 	`"unasked_ok": true, "why": "<one line>", "file": "<changed file>" (the last three only for a plausibly fine unasked change)}]}`
 
-const diffMax = 60000
-
 var jsonBlockRe = regexp.MustCompile("(?s)```(?:json)?\\s*(\\{.*?\\})\\s*```")
 
 // ParseVerdict reads the last JSON block of the judge's final message.
@@ -151,7 +149,7 @@ func (r *Runner) Packet(run *Run) (string, error) {
 	if rc != 0 && run.cloned() { // never a packet without the diff because ssh failed
 		return "", fmt.Errorf("git diff on %s: exit %d: %s", run.Machine, rc, firstLine(errs))
 	}
-	if len(diff) > diffMax {
+	if diffMax := r.biJudgeDiffMax(); len(diff) > diffMax { // seam S164 (HM-174)
 		diff = diff[:diffMax] + fmt.Sprintf("\n... diff cut at %d characters; read the rest in your cwd if needed\n", diffMax)
 	}
 	reruns := map[int]Rerun{}
@@ -354,7 +352,7 @@ func (r *Runner) StartJudge(run *Run) error {
 	kick := fmt.Sprintf("You are `%s`, the factory task-judge. Judge %s (%s). Read the judge packet %s in your cwd, then answer "+
 		"with the verdict JSON block.", name, run.Task, run.PRURL, rel)
 	_, err = r.StartSession(run, Launch{Role: "task-judge", Name: name, Cwd: run.Worktree, Model: model, Effort: effort,
-		PromptFile: filepath.Join(r.Env.Home, "roles", "hivemill", "task-judge.md"), Kickoff: kick,
+		PromptFile: forkJudgePrompt(filepath.Join(r.Env.Home, "roles", "hivemill", "task-judge.md")), Kickoff: kick, // seam S74: rework brief (fork_judge_prompt.go)
 		Env: judgeEnv(run), Machine: at.machine}) // the judge stays here, except for a worktree that is only on a clone-mode machine
 	if stop, ok := err.(totalBudgetStop); ok {
 		r.fail(run, string(stop))

@@ -14,7 +14,6 @@ import (
 
 const (
 	transcriptTextCap  = 64 << 10 // bytes kept of one turn's text, tool input or tool result
-	transcriptTurnCap  = 500      // newest turns shown on the page
 	transcriptClipRune = 80       // runes of a tool input in the summary line
 	transcriptLineCap  = 16 << 20 // a transcript line larger than this is skipped
 )
@@ -108,6 +107,7 @@ func globEscape(s string) string {
 }
 
 func readTranscript(path string) (*Transcript, error) {
+	transcriptTurnCap := biUI(biUITranscriptTurns) // seam S220 (HM-175)
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err

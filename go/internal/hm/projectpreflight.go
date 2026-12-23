@@ -20,10 +20,6 @@ import (
 
 // preflightTTL is how long a passing preflight result holds before the next pass probes the project again; a failing
 // one holds preflightFailTTL, so the owner's fix unblocks dispatch within minutes.
-const (
-	preflightTTL     = time.Hour
-	preflightFailTTL = 5 * time.Minute
-)
 
 // preflightMeta is the meta key of a project's cached preflight result.
 func preflightMeta(project string) string { return "preflight:" + project }
@@ -56,9 +52,9 @@ func (r *Runner) projectPreflight(project string, now time.Time) []string {
 	key := strings.Join(gates, "\n")
 	var c preflightResult
 	if json.Unmarshal([]byte(r.Store.Meta(preflightMeta(project))), &c) == nil && c.Gate == key {
-		ttl := preflightTTL
+		ttl := r.biPreflightTTL() // seam S180 (HM-175)
 		if len(c.Problems) > 0 {
-			ttl = preflightFailTTL
+			ttl = r.biPreflightFail()
 		}
 		if at, err := time.Parse(time.RFC3339, c.At); err == nil && now.Sub(at) >= 0 && now.Sub(at) < ttl {
 			return c.Problems

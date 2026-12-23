@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"factory/go/internal/shlex"
@@ -22,8 +21,6 @@ var (
 	upstreamTaskRe   = regexp.MustCompile(`^T-\d+$`)
 	upstreamGoalRe   = regexp.MustCompile(`^G-\d+$`)
 )
-
-const upstreamTimeout = 60 * time.Second
 
 const upstreamFiledEvent = "upstream.filed"
 
@@ -84,7 +81,7 @@ func (r *Runner) upstreamRun(target, home, stdin string, args ...string) (string
 	if r.SSH == nil {
 		return "", fmt.Errorf("no ssh transport")
 	}
-	rc, out, errs := r.SSH(target, stdin, upstreamTimeout, upstreamCommand(home, args))
+	rc, out, errs := r.SSH(target, stdin, r.biUpstreamTimeout() /* seam S248 (HM-176) */, upstreamCommand(home, args))
 	if rc == 0 {
 		if w := strings.TrimSpace(errs); w != "" {
 			r.warnf("hivemill: ssh %s: %s\n", target, w)
