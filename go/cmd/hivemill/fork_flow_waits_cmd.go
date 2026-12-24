@@ -34,7 +34,7 @@ func forkFlowWaits(args []string, stdin io.Reader, stdout, stderr io.Writer) int
 		defer f.Close()
 		in = f
 	}
-	if err := hm.PrintFlowWaitRank(in, stdout, *asJSON); err != nil {
+	if err := hm.PrintFlowWaitRank(in, stdout, *asJSON, hm.FlowWaitFilter{}); err != nil {
 		fmt.Fprintln(stderr, "hivemill:", err)
 		return 1
 	}
