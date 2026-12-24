@@ -35,7 +35,7 @@ start() {
   for _ in $(seq 200); do
     kill -0 "$pid" 2>/dev/null || break # exited, e.g. the port is taken
     # 200, or 302 to /login when the console's sign-in is on (HM-180)
-    code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "http://127.0.0.1:$go_port/tasks" 2>/dev/null)
+    code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "http://127.0.0.1:$go_port/tasks" 2>/dev/null) || true # not listening yet: curl exits 7, which set -e would make fatal
     [ "$code" = 200 ] || [ "$code" = 302 ] && return 0
     sleep 0.05
   done
