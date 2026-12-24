@@ -209,7 +209,7 @@ in order of first activity, Wrap-up. Every event lands in exactly one phase; emp
 
 ### Ranking a run's waits (HM-46)
 
-`hivemill flow-waits [--json] FILE` (or `-` for stdin) reads one saved payload of `/api/fork/v1/flow/task` or
+`hivemill flow-waits [--json] [--top N] [--min-seconds S] FILE` (or `-` for stdin) reads one saved payload of `/api/fork/v1/flow/task` or
 `/api/fork/v1/flow/goal`. It adds up every arrow's `waits[].wait_s` and prints the arrows longest first. Each row shows
 the seconds, the number of waits, how many are still open, and the share of the payload's `elapsed_s`. In a goal payload,
 tasks run in parallel, so the shares can add up to more than 100%. A wait of unknown length is counted but adds no
@@ -217,7 +217,16 @@ seconds. The command needs no runner and no factory home:
 
     curl -s 'http://127.0.0.1:{port}/api/fork/v1/flow/goal?g=G-12' > g12.json && hivemill flow-waits g12.json
 
-It is proven only on test fixture data (`TestRankFlowWaitsSumsEachArrowLongestFirst`). No real run has been ranked yet.
+`--min-seconds S` leaves out arrows whose summed wait is under S seconds. `--top N` keeps only the N largest waits
+after the ranking; `--min-seconds` is applied first, so `--top` counts what is left. The two flags work together and
+with `--json`. `0` (the default) means no limit. A value that is not a whole number of 0 or more exits 2 with the usage
+line. Example, the 5 largest waits of at least 60 seconds, as JSON:
+
+    hivemill flow-waits --json --top 5 --min-seconds 60 g12.json
+
+The ranking is proven only on test fixture data (`TestRankFlowWaitsSumsEachArrowLongestFirst`), and the two flags only
+on fixture data too (`TestFlowWaitFilter...` in `go/internal/hm`, `TestFlowWaitsCmd...` in `go/cmd/hivemill`). No real
+run has been ranked yet.
 
 ## The goal scope
 
