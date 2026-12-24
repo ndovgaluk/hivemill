@@ -184,6 +184,7 @@ var builtinScanAllowed = map[string]string{
 	"internal/machinesync/machinesync.go:DefaultTimeout":       scanTool,
 	"internal/nonewpy/nonewpy.go:gitTimeout":                   scanTool,
 	"internal/prflow/prflow.go:ghLimit":                        scanTool,
+	"internal/tsr/api.go:CostEntriesMax":                       scanProto,
 	"internal/tsr/consts.go:MaxTries":                          scanKey,
 	"internal/tsr/consts.go:RequestTimeout":                    scanKey,
 	"internal/tsr/feed.go:feedPingGrace":                       scanProto,
