@@ -47,13 +47,30 @@ func RankFlowWaits(f *ForkFlow) []FlowWaitRank {
 	return out
 }
 
-// PrintFlowWaitRank reads one flow payload and prints its ranking, as a table or JSON.
-func PrintFlowWaitRank(in io.Reader, w io.Writer, asJSON bool) error {
+// FlowWaitFilter limits a ranking: Top keeps the first N rows, MinS drops arrows whose summed wait is below it; zero means no limit.
+type FlowWaitFilter struct {
+	Top  int
+	MinS int64
+}
+
+// FilterFlowWaitRanks drops arrows below f.MinS, then keeps the first f.Top of the rest.
+func FilterFlowWaitRanks(ranks []FlowWaitRank, f FlowWaitFilter) []FlowWaitRank {
+	if f.MinS > 0 {
+		ranks = slices.DeleteFunc(slices.Clone(ranks), func(r FlowWaitRank) bool { return r.WaitS < f.MinS })
+	}
+	if f.Top > 0 && len(ranks) > f.Top {
+		ranks = ranks[:f.Top]
+	}
+	return ranks
+}
+
+// PrintFlowWaitRank reads one flow payload and prints its filtered ranking, as a table or JSON.
+func PrintFlowWaitRank(in io.Reader, w io.Writer, asJSON bool, filter FlowWaitFilter) error {
 	var f ForkFlow
 	if err := json.NewDecoder(in).Decode(&f); err != nil {
 		return fmt.Errorf("flow payload: %w", err)
 	}
-	ranks := RankFlowWaits(&f)
+	ranks := FilterFlowWaitRanks(RankFlowWaits(&f), filter)
 	if asJSON {
 		return json.NewEncoder(w).Encode(ranks)
 	}
