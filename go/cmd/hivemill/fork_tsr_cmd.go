@@ -30,7 +30,7 @@ const (
 )
 
 // forkUsage is appended to upstream's usage text (seam): the fork's commands.
-const forkUsage = " | tsr link|unlink|links|show|children|attachments|create|set | halt [--reason TEXT] | start [--reason TEXT] | console user add|passwd|list | flow-waits [--json] FILE|-"
+const forkUsage = " | tsr link|unlink|links|show|children|attachments|create|set | halt [--reason TEXT] | start [--reason TEXT] | console user add|passwd|list | flow-waits [--json] [--top N] [--min-seconds S] FILE|-"
 
 func forkTsrMain(args []string, stdout, stderr io.Writer) int {
 	env := hm.LoadEnv()

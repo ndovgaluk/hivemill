@@ -15,7 +15,7 @@ const (
 	forkFlowWaitsFlagJSON   = "json"
 	forkFlowWaitsFlagTop    = "top"
 	forkFlowWaitsFlagMinSec = "min-seconds"
-	forkFlowWaitsUsage      = "usage: hivemill flow-waits [--json] FILE|- (a payload of GET /api/fork/v1/flow/task or /goal)"
+	forkFlowWaitsUsage      = "usage: hivemill flow-waits [--json] [--top N] [--min-seconds S] FILE|- (a payload of GET /api/fork/v1/flow/task or /goal)"
 )
 
 // forkFlowWaits is `hivemill flow-waits` (HM-46): the waits of one saved flow payload, summed per arrow, longest first.
