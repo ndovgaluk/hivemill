@@ -92,6 +92,7 @@ const (
 	scanDead     = "no code reads it (LoadJudgeCI has no caller)"
 	scanTest     = "a test override (-1 means the config key)"
 	scanProto    = "fixed by the other side's protocol (Taskosaur's scale, hc's or the feed's limits)"
+	scanFlag     = "the default of a command flag the owner sets per project in its review command (--timeout)"
 )
 
 // builtinScanAllowed is every matching declaration that stays a constant, with its reason.
@@ -137,6 +138,8 @@ var builtinScanAllowed = map[string]string{
 	"internal/hm/clean.go:sizeWalkLimit":                       scanInner,
 	"internal/hm/fork_control_post.go:forkCtlReasonMax":        scanSize,
 	"internal/hm/fork_derived_insights.go:forkChartSlotMax":    scanSize,
+	"internal/hm/fork_devdigest.go:DevDigestDefaultTimeout":    scanFlag,
+	"internal/hm/fork_devdigest.go:devDigestRequestTimeout":    scanInner,
 	"internal/hm/fork_price.go:forkPriceMax":                   scanBound,
 	"internal/hm/fork_price.go:forkPriceMin":                   scanBound,
 	"internal/hm/fork_rounds.go:ForkJudgeRoundsMax":            scanKey,

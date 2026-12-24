@@ -158,6 +158,8 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 		return forkTsrMain(args[1:], stdout, stderr)
 	case forkFlowWaitsWord: // seam S297 (HM-46): rank a saved flow payload's waits, no runner
 		return forkFlowWaits(args[1:], stdin, stdout, stderr)
+	case hm.DevDigestGateWord: // seam S298 (HM-186): a project's review command that asks DevDigest's gate, no runner
+		return forkDevDigestGate(args[1:], stdout, stderr)
 	case "obs": // a hub over the peers named on the command line: read-only, no runner, so no factory is needed here
 		for _, a := range args[1:] {
 			if a == "--preview" {

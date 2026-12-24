@@ -1557,6 +1557,32 @@
           {
             "changed": false,
             "env_note": "",
+            "help": "Where `hivemill devdigest-gate` asks DevDigest's gate (HM-186); http://127.0.0.1:3101 when not set.",
+            "key": "devdigest-url",
+            "kind": "text",
+            "label": "DevDigest API address",
+            "link": "",
+            "options": null,
+            "shown": "not set",
+            "value": "",
+            "where": "~/.config/factory/devdigest-url"
+          },
+          {
+            "changed": false,
+            "env_note": "",
+            "help": "The token `hivemill devdigest-gate` sends to DevDigest (HM-186).",
+            "key": "devdigest-token",
+            "kind": "secret",
+            "label": "DevDigest API token",
+            "link": "",
+            "options": null,
+            "shown": "not set",
+            "value": "",
+            "where": "~/.config/factory/devdigest-token"
+          },
+          {
+            "changed": false,
+            "env_note": "",
             "help": "The ntfy.sh topic owner alerts are pushed to.",
             "key": "ntfy-topic",
             "kind": "secret",

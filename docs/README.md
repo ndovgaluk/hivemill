@@ -42,6 +42,7 @@ Pages about `hivemill`, the runner: a Go binary that runs one Claude Code sessio
 - [token-discipline.md](token-discipline.md), [ci-cost.md](ci-cost.md), [native-freshbox.md](native-freshbox.md): cost and fresh-box testing.
 - [cursor-session-audit.md](cursor-session-audit.md), [pilot-results.md](pilot-results.md): measurements.
 - [fork-seams.md](fork-seams.md): every line this fork changes in an upstream file, pinned by a test.
+- [fork-devdigest.md](fork-devdigest.md): `hivemill devdigest-gate`, a project review command that gates each pull request on DevDigest and sends blockers back to the builder.
 - [fork-console-api.md](fork-console-api.md): the fork console's page JSON: one twin per console page, its envelope and rules.
 - [fork-console-auth.md](fork-console-auth.md): console sign-in with users: username and password, admin and super admin, the Users page, lockout and rate limits.
 - [adr/fork-0001-console-json-answers.md](adr/fork-0001-console-json-answers.md): the fork's decision to answer console posts in JSON.

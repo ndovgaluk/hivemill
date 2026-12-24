@@ -135,7 +135,7 @@ func TestForkOTLPHeadersStoredAndEnvWins(t *testing.T) {
 func TestForkFilesEveryRow(t *testing.T) {
 	c := openRig(t)
 	rows := c.filesRows()
-	want := []string{"tsr-url", "tsr-token", "ntfy-topic", "gh-worker-ro-token", "gh-worker-rw-token", "live_home", "coordinator",
+	want := []string{"tsr-url", "tsr-token", devDigestURLFile, devDigestTokenFile, "ntfy-topic", "gh-worker-ro-token", "gh-worker-rw-token", "live_home", "coordinator",
 		"halt_override_pct", "halt_override_until", "digest_time", forkOtelHeaders,
 		"OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "SCRUB_TERMS_FILE", "console secrets"}
 	want = append(want, FactoryKeyNames()...)
@@ -148,5 +148,31 @@ func TestForkFilesEveryRow(t *testing.T) {
 	}
 	if len(miss) > 0 {
 		t.Errorf("Files tab misses %v", miss)
+	}
+}
+
+// HM-186: the DevDigest gate's address and token are Files rows; the token is write-only and the gate reads both.
+func TestForkFilesDevDigestRows(t *testing.T) {
+	c := openRig(t)
+	for _, kv := range [][2]string{{devDigestURLFile, filesTestURL}, {devDigestTokenFile, filesTestSecret}} {
+		if w := c.post(forkFilesSetPath, openForm(forkSetFieldKey, kv[0], forkSetFieldValue, kv[1]), ""); w.Code != http.StatusSeeOther || strings.Contains(w.Body.String(), filesTestSecret) {
+			t.Fatalf("set %s: %d %s", kv[0], w.Code, w.Body.String())
+		}
+	}
+	rows := c.filesRows()
+	if r := rows[devDigestURLFile]; r.Value != filesTestURL || r.Kind != forkFileText {
+		t.Errorf("address row: %+v", r)
+	}
+	if r := rows[devDigestTokenFile]; r.Value != "" || r.Shown != forkFileSet || r.Kind != forkFileSecret {
+		t.Errorf("token row: %+v", r)
+	}
+	if g := c.do(http.MethodGet, forkTwin(forkFilesPath), nil, "", nil); strings.Contains(g.Body.String(), filesTestSecret) {
+		t.Error("the page holds the DevDigest token")
+	}
+	if g := LoadDevDigestGate(c.r.Env); g.Base != filesTestURL || g.Token != filesTestSecret {
+		t.Errorf("the gate reads %q %q", g.Base, g.Token)
+	}
+	if w := c.post(forkFilesSetPath, openForm(forkSetFieldKey, devDigestURLFile, forkSetFieldValue, "not an address"), ""); w.Code == http.StatusSeeOther && c.filesRows()[devDigestURLFile].Value != filesTestURL {
+		t.Error("a bad address was saved")
 	}
 }

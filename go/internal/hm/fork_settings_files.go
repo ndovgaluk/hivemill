@@ -513,6 +513,8 @@ func (s *obsServer) forkFileDefs() []forkFileDef {
 	out := []forkFileDef{
 		forkPlainFile("factory", "tsr-url", "Taskosaur API address", "Where the factory's Taskosaur tools send requests.", false, forkCheckURL),
 		forkPlainFile("factory", "tsr-token", "Taskosaur API token", "The token the factory's Taskosaur tools send.", true, forkCheckOneLine),
+		forkPlainFile(tsrConfigName, devDigestURLFile, "DevDigest API address", "Where `hivemill devdigest-gate` asks DevDigest's gate (HM-186); "+devDigestDefaultURL+" when not set.", false, forkCheckURL),
+		forkPlainFile(tsrConfigName, devDigestTokenFile, "DevDigest API token", "The token `hivemill devdigest-gate` sends to DevDigest (HM-186).", true, forkCheckOneLine),
 		forkPlainFile("factory", "ntfy-topic", "ntfy topic", "The ntfy.sh topic owner alerts are pushed to.", true, forkCheckOneLine),
 		forkPlainFile("factory", "gh-worker-ro-token", "GitHub token, read-only", "The token task sessions read GitHub with.", true, forkCheckOneLine),
 		forkPlainFile("factory", "gh-worker-rw-token", "GitHub token, read-write", "The token the runner pushes and opens PRs with.", true, forkCheckOneLine),

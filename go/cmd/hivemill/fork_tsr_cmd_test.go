@@ -156,6 +156,7 @@ func init() {
 	rolesCommandTree["tsr"] = []string{tsrLink, tsrUnlink, tsrLinks, tsrShow, tsrChildren, tsrAttachments, tsrCreate, tsrSet}
 	rolesCommandTree[forkHaltCmd0], rolesCommandTree[forkStartCmd0] = nil, nil // fork_halt_cmd.go
 	rolesCommandTree[forkFlowWaitsWord] = nil                                  // fork_flow_waits_cmd.go (HM-46)
+	rolesCommandTree[hm.DevDigestGateWord] = nil                               // fork_devdigest_cmd.go (HM-186)
 	hm.Defaults[hm.ForkCodeReviewKey] = hm.ForkCodeReviewOn                    // upstream's tests run with the review step on (fork_gate_review.go)
 	hm.Defaults[hm.ForkRequireEstimateKey] = "0"                               // upstream's tasks have no Taskosaur behind them (fork_estimate.go)
 	for k, v := range hm.ForkUpstreamDefaults {                                // upstream's judge budget and retry headroom (fork_price.go)

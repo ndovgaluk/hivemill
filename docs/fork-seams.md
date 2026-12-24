@@ -275,3 +275,4 @@ This fork keeps its own code in its own files (`fork_*.go` or its own packages),
 | S295 | `go/internal/hm/obs_console.go` | `seam S295 (HM-181)` | `consoleView` carries the users page and the signed-in console user ([HM-181]). |
 | S296 | `go/internal/hm/obs_console.go` | `seam S296 (HM-181)` | A settings GET knows its signed-in console user (`forkMeOf`) ([HM-181]). |
 | S297 | `go/cmd/hivemill/main.go` | `seam S297 (HM-46)` | `flow-waits FILE` ranks a saved flow payload's waits, with no runner ([HM-46]). |
+| S298 | `go/cmd/hivemill/main.go` | `seam S298 (HM-186)` | `devdigest-gate`, a project review command that asks DevDigest's gate, with no runner ([HM-186]). |
