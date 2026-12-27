@@ -12,6 +12,16 @@ HALT_PATH, START_PATH = "/halt", "/start"
 Q_WHAT, Q_DONE, Q_MSG = "what", "done", "msg"
 REASON_MAX = 200
 DEFAULT_REASON = "Urgent stop from the dashboard"
+TIMEOUT_S = 60           # agents are stopped one after another, each up to 2 * FACTORY_STOP_CONFIRM_S (10 s)
+WHAT_STOP, WHAT_START = "halt", "start"
+TIMED_OUT = "timeout"    # HM-189: Q_MSG of a run cut off at TIMEOUT_S; the page words it from the switch as it is now
+TIMED_OUT_TEXT = {       # (what ran, halted now): (ok, text)
+    (WHAT_STOP, True): (True, f"The factory is halted; agents were still closing after {TIMEOUT_S} s and the tick stops the rest."),
+    (WHAT_STOP, False): (False, f"The urgent stop did not finish in {TIMEOUT_S} s and the factory is not halted. Try again."),
+    (WHAT_START, True): (False, f"Start again did not finish in {TIMEOUT_S} s and the factory is still halted. Try again."),
+    (WHAT_START, False): (False, f"The halt is cleared, but starting the agents did not finish in {TIMEOUT_S} s. Run factory "
+                                 "up to start the rest."),
+}
 RUNNING = ("queued", "starting", "live")
 WHAT_HALT = ("Every agent is stopped: workers, leads, the director and the boss (queued starts are cancelled).",
              "Nothing new starts and nothing merges until Start again: no spawn, wake, nudge, relaunch, review, judge, "
@@ -22,7 +32,8 @@ WHAT_HALT = ("Every agent is stopped: workers, leads, the director and the boss 
 
 def run(factory_home, args, env=None):
     """`bin/factory halt|start ...` as a subprocess (the CLI checks the owner role); (ok, last line)."""
-    return settings_view._run_factory(factory_home, args, env, f"factory {args[0]}")
+    return settings_view._run_factory(factory_home, args, env, f"factory {args[0]}", timeout=TIMEOUT_S,
+                                      on_timeout=(False, TIMED_OUT))
 
 
 def data(ctx):
@@ -40,7 +51,10 @@ def _form(ctx, path, label, *fields):
 
 def render(ctx, d):
     out = []
-    if d["msg"]:
+    if d["msg"] == TIMED_OUT and d["what"] in (WHAT_STOP, WHAT_START):
+        ok, text = TIMED_OUT_TEXT[d["what"], bool(d["halt"])]
+        out.append(el("p", text, class_=f"set-note set-note--{'ok' if ok else 'bad'}", role="status"))
+    elif d["msg"]:
         out.append(el("p", d["msg"], class_="set-note set-note--bad", role="status"))
     elif d["done"]:
         out.append(el("p", d["done"], class_="set-note set-note--ok", role="status"))

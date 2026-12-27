@@ -18,3 +18,7 @@ document.addEventListener("click", function (ev) {
   }
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, legacy); else legacy();
 });
+/* HM-189: a halt or a start answers after up to 60 s; a second click would only take another request slot. */
+document.addEventListener("submit", function (ev) {
+  if (ev.target.closest(".halt-page")) ev.target.querySelector("button").disabled = true;
+});

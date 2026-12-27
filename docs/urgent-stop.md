@@ -48,10 +48,24 @@ by the normal tick flow.
 `factory halt` exits 1 and names it (`still closing: close-failed`, `process-unknown`, ...). The halted tick retries it
 at most once per `stop_timeout_s` (300 s by default); the banner counts it until it is closed. Check it as for any
 failed stop (`docs/updating-persistent-agents.md`, `factory agents`): the pane may still be open in herdr, or a claude
-process may still run its session. A `starting` agent is stopped by the tick once it is live.
+process may still run its session. A `starting` agent is stopped by the tick once it is live, or cancelled when it is
+still `starting` after 10 minutes (its tick was killed).
 
 ## Notes
 
 - `factory_halt` is set only through `factory halt` and `factory start` (or `factory config factory_halt` by the owner);
   a director or an agent is refused.
-- A halt takes the tick's lock while it stops agents, so no tick can start one in between.
+- A halt never waits for the tick's lock: the switch is set at once, also while a tick or `factory up` runs. An
+  agent start in flight checks the switch again before the agent runs, a merge checks it right before `gh pr merge`, and
+  a running tick ends after its current step. A start past that check is reported as `still closing: just started`; the
+  tick stops it.
+- `factory start` needs that lock to bring HQ back. While a tick runs it changes nothing, exits 2 and says "tick running,
+  retry in a minute": the factory stays halted until you run it again. `--no-up` does not need the lock. While a halt or
+  the halted tick is stopping agents, both forms are refused the same way ("factory halt is still stopping agents").
+- `factory start` withdraws the stop of an agent the halt could not close: that agent keeps running. Not when its pane is
+  closed and only its process is left (`process-alive`): the tick goes on stopping that one.
+- A boss, director or lead whose queued start the halt cancelled comes back with `factory start`; one cancelled with
+  `factory dequeue` does not.
+- The dashboard waits up to 60 s for either command, then ends it. A halt that takes longer is shown as still closing: the
+  tick stops the rest. A Start again that is cut off has cleared the halt and started only part of the boss, director and
+  leads: run `factory up` to start the rest.

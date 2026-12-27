@@ -161,15 +161,18 @@ Q_SAVED, Q_ERROR, Q_MSG = "saved", "error", "msg"
 Q_GATE_SAVED, Q_GATE_ERROR = "gate_saved", "gate_error"
 
 
-def _run_factory(factory_home, args, env, what):
-    """Run `bin/factory <args>`; returns (ok, message): the CLI's last stderr line on a refusal."""
+def _run_factory(factory_home, args, env, what, timeout=CONFIG_TIMEOUT_S, on_timeout=None):
+    """Run `bin/factory <args>`; returns (ok, message): the CLI's last stderr line on a refusal. on_timeout: the (ok,
+    message) of a run cut off after `timeout` seconds, for a command that may have taken effect by then."""
     cmd = [sys.executable, str(ROOT / "bin" / "factory"), *args]
     run_env = dict(os.environ if env is None else env)
     if factory_home:
         run_env["FACTORY_HOME"] = str(factory_home)
     try:
-        r = subprocess.run(cmd, env=run_env, capture_output=True, text=True, timeout=CONFIG_TIMEOUT_S)
+        r = subprocess.run(cmd, env=run_env, capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as e:
+        if on_timeout and isinstance(e, subprocess.TimeoutExpired):
+            return on_timeout
         return False, f"{what} could not run: {e}"[:MSG_MAX]
     if r.returncode == 0:
         return True, ""

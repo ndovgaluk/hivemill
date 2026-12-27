@@ -332,7 +332,7 @@ class Handler(BaseHTTPRequestHandler):
         args = ["halt", "--reason", reason] if path == halt_view.HALT_PATH else ["start", "--reason", "Start again (dashboard)"]
         ok, msg = halt_view.run(app.factory_home, args, env=app.config_env)
         q = halt_view.Q_DONE if ok else halt_view.Q_MSG
-        what = "halt" if path == halt_view.HALT_PATH else "start"
+        what = halt_view.WHAT_STOP if path == halt_view.HALT_PATH else halt_view.WHAT_START
         self._send(303, "", "text/plain; charset=utf-8",
                    {"Location": f"{halt_view.HALT_PATH}?{halt_view.Q_WHAT}={what}&{q}={quote(msg or what)}"})
 

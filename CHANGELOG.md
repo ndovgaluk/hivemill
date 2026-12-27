@@ -11,6 +11,8 @@ v0.1.0 summarises the changes merged during private development.
 
 ### Fixed
 
+- **Urgent stop takes effect while a tick runs.** `factory halt` took the tick's lock and, when it was busy, exited 0 without halting anything. It now sets the halt first and never takes the lock; starts and merges in flight check the halt once more before they go on, and a running tick ends after its current step. `factory start` refuses with exit 2, still halted, instead of clearing the halt without starting HQ, also while a halt still stops agents. The dashboard waits 60 s and shows a longer halt as still closing, not as failed. See [docs/urgent-stop.md](https://github.com/volekerb/hivemill/blob/main/docs/urgent-stop.md) (HM-189).
+
 - **`factory schedule` works on a box running the Python defaults.** The tick built `factory-go` and the guard binary only when `cli_impl`, `tick_impl` or `guard_impl` asked for Go, so `factory schedule add` failed with "needs the Go CLI binary". Both binaries are now built on every tick when a `go/` tree and a Go toolchain exist. Dispatch is unchanged: no command routes to Go unless its impl flag says so (T-1804).
 
 ### Added

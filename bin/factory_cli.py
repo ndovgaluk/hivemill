@@ -7817,7 +7817,10 @@ def judge_agent_stop_refusal(con, agent_name):
 
 
 def pre_gh_merge_refusal(con, task, agent_name, *, check_agent_stop):
-    """Re-read judge hold and (for an LLM judge) the agent stop flag immediately before `gh pr merge`; None if allowed."""
+    """Re-read the owner's halt, judge hold and (for an LLM judge) the agent stop flag immediately before `gh pr merge`;
+    None if allowed."""
+    if halted(con):  # HM-189: the halt came while the gate ran, or the tick had already launched the mechanical merger
+        return HALT_MSG
     jhr = task_judge_hold_reason(con, task)
     if jhr:
         log_task_judge_hold(con, task, jhr)
@@ -13443,6 +13446,9 @@ def _spawn_start_external(con, role, goal, team, task, name, cwd, prompt, model,
         run_env = {**os.environ, **env, **(settings_obj.get("env") or {})}
         run_env.update(env)
         log_path = RUN / f"{name}.{runtime}.log"
+        # no planner returns this launch today. It starts the process before it writes the row, so a halt set in between misses
+        # the agent: write the row first and call refuse_started_if_halted before this path is ever used
+        refuse_if_halted(con)
         try:
             proc = agent_runtime.launch_subprocess(plan, cwd=Path(cwd), env=run_env, log_path=log_path)
         except OSError as e:
@@ -13490,6 +13496,7 @@ def _spawn_start_external(con, role, goal, team, task, name, cwd, prompt, model,
                 "spawn_args=excluded.spawn_args, started=excluded.started, ended=NULL, summary=NULL, blocked_since=NULL, blocked_alerted=0, "
                 "stop_requested_at=NULL, stop_attempt_at=NULL, stop_failed_kind=NULL, start_pending=NULL, start_pending_info=NULL",
                 (name, role, goal, team, task, "live", pane, ws, tab, model, sid, cwd, json.dumps(args), now()))
+    refuse_started_if_halted(con, name)
     start_args = ("agent", "start", name, "--kind", plan.herdr_kind, "--pane", pane, "--timeout", "90000",
                   "--", *plan.argv)
     _HC_RUN_CWD, _HC_RUN_ENV = cwd, {k: str(v) for k, v in env.items()}
@@ -13726,6 +13733,7 @@ def _spawn_start(con, role, goal, team, task, name, cwd, prompt, model, resume, 
                 "spawn_args=excluded.spawn_args, started=excluded.started, ended=NULL, summary=NULL, blocked_since=NULL, blocked_alerted=0, "
                 "stop_requested_at=NULL, stop_attempt_at=NULL, stop_failed_kind=NULL, start_pending=NULL, start_pending_info=NULL",
                 (name, role, goal, team, task, "live", pane, ws, tab, model, sid, cwd, json.dumps(args), now()))
+    refuse_started_if_halted(con, name)
     if role == "lead" and team:
         con.execute("UPDATE teams SET lead_agent=?, tab_id=?, parked_at=NULL WHERE id=?", (name, tab, team))
     if task and role == "coder":
@@ -15267,16 +15275,51 @@ def refuse_if_halted(con):
         die(HALT_MSG, 3)
 
 
-def halt_stop_one(con, r, retry_after_s=0, why=HALT_REASON):
+def refuse_started_if_halted(con, name):
+    """HM-189: spawn() checks the halt at its entry, but placing the agent takes seconds. Checked again once the row is
+    written and before the agent starts: a halt set until now is seen here, a later one finds the row."""
+    if not halted(con):
+        return
+    with halt_lock(fcntl.LOCK_SH):
+        if halted(con):  # again: `factory start` may have cleared it before the lock; then this agent starts
+            halt_stop_one(con, con.execute("SELECT * FROM agents WHERE name=?", (name,)).fetchone())
+            die(HALT_MSG, 3)
+
+
+@contextlib.contextmanager
+def halt_lock(mode):
+    """run/halt.lock: shared by everyone who stops agents for the halt (`factory halt`, the halted tick, a refused spawn),
+    exclusive for `factory start` while it clears the halt, so a start never brings back an agent that is about to be stopped."""
+    RUN.mkdir(exist_ok=True)
+    with open(RUN / "halt.lock", "w") as f:
+        fcntl.flock(f, mode)
+        yield
+
+
+def _just_started_unseen(con, r):
+    """True when row `r` was written moments ago and neither its host nor /proc shows the agent: its start may still be in
+    flight, so nothing found does not mean stopped. An unreadable host is left to force_stop, which fails closed."""
+    if not still_starting(r):
+        return False
+    listed = _listed_agents_for_exe(con, _agent_host_exe(con, r), r)
+    if listed is None or any(x.get("name") == r["name"] for x in listed):
+        return False
+    return not (r["session_id"] and claude_procs(r["session_id"]))
+
+
+def halt_stop_one(con, r, retry_after_s=0, why=HALT_REASON, wait_for_start=False):
     """Stop agent row `r` for the halt; returns (name, outcome) with outcome 'stopped', 'cancelled', 'gone' or
     'still closing: <why>'. Queued: cancelled (row only). Starting: left for the tick, which stops it once it is live.
     Live: the factory stop flag and the forced stop path (force_stop 'now'); a failed close stays counted and is
-    retried by the halted tick, at most once per `retry_after_s`."""
+    retried by the halted tick, at most once per `retry_after_s`. wait_for_start (the halt and its tick, which look
+    again): a live row whose start may be in flight stays live instead of being marked stopped."""
     name = r["name"]
     if r["status"] == "queued":
         return name, "cancelled" if cancel_queued(con, name, actor(), why) else "gone"
     if r["status"] == "starting":
         return name, "still closing: starting (the tick stops it once it is live)"
+    if wait_for_start and _just_started_unseen(con, r):
+        return name, "still closing: just started (the tick stops it once it is up)"
     if con.execute("UPDATE agents SET stop_requested_at=?, stop_attempt_at=NULL, stop_failed_kind=NULL "
                    "WHERE name=? AND status='live' AND stop_requested_at IS NULL", (now(), name)).rowcount:
         event(con, "agent", name, "stop-requested", {"by": actor(), "reason": why})
@@ -15305,39 +15348,68 @@ def halt_closing(con):
     return con.execute(f"SELECT * FROM agents WHERE status IN ({ph}) ORDER BY name", HALT_STATUSES).fetchall()
 
 
+def _set_halt(con, value):
+    con.execute("INSERT INTO config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (HALT_KEY, value))
+
+
 def cmd_halt(a):
     """HM-44 `factory halt [--reason]`, owner only: set factory_halt=1 (nothing starts or merges from now on), record the
-    `halt` event, then stop every queued, starting or live agent, HQ included. Exit 1 while any is still closing."""
+    `halt` event, then stop every queued, starting or live agent, HQ included. Exit 1 while any is still closing.
+    Never waits for the tick lock: a halt must take effect while a tick or `factory up` runs."""
     refuse_worker("halt")
     con = db()
     require_role(con)   # the owner only
-    lock = tick_lock()  # noqa: F841 — no tick runs between the flag and the stops
     reason = (a.reason or "").strip() or "no reason given"
-    con.execute("INSERT INTO config(key,value) VALUES(?, '1') ON CONFLICT(key) DO UPDATE SET value='1'", (HALT_KEY,))
+    _set_halt(con, "1")
     event(con, HALT_ENTITY, HALT_ID, HALT_EVENT, reason)
     con.commit()
-    results = [halt_stop_one(con, r) for r in halt_closing(con)]
-    for name, outcome in results:
-        print(f"{name}: {outcome}")
-    closing = [n for n, o in results if o.startswith("still closing")]
-    print(f"factory halted: {len(results) - len(closing)} stopped, {len(closing)} still closing"
-          + ("; the tick retries them" if closing else "") + ". Start it again with factory start.")
-    if closing:
-        sys.exit(1)
+    results = {}
+    with halt_lock(fcntl.LOCK_SH):
+        _set_halt(con, "1")  # again: a `factory start` that was clearing the halt just now must not win
+        for _look in range(2):  # the second look finds a start that became live, or was claimed, during the first
+            for r in halt_closing(con):
+                if results.get(r["name"], "").startswith("still closing"):
+                    continue
+                name, outcome = halt_stop_one(con, r, wait_for_start=True)
+                results[name] = outcome
+                print(f"{name}: {outcome}")
+        left = {r["name"] for r in halt_closing(con)}
+    summary = (f"factory halted: {len(results.keys() - left)} stopped, {len(left)} still closing"
+               + ("; the tick retries them" if left else "") + ". Start it again with factory start.")
+    if left:
+        die(summary)  # stderr: the dashboard shows its last line
+    print(summary)
 
 
 def cmd_start(a):
     """HM-44 `factory start`, owner only: clear the halt, record the `start` event, then bring HQ and the leads back as
-    `factory up` does. Goals and tasks keep the states they had."""
+    `factory up` does. Goals and tasks keep the states they had. While a tick or a halt still runs it is refused before
+    anything changes: the halt is never cleared without HQ being started, and no agent is brought back that is being stopped."""
     refuse_worker("start")
     con = db()
     require_role(con)
-    con.execute("INSERT INTO config(key,value) VALUES(?, '0') ON CONFLICT(key) DO UPDATE SET value='0'", (HALT_KEY,))
+    lock = None if a.no_up else tick_lock(busy_exit=2)  # noqa: F841 — held until exit
+    try:
+        with halt_lock(fcntl.LOCK_EX | fcntl.LOCK_NB):
+            _set_halt(con, "0")
+            # an agent the halt could not close keeps running: without this the tick would stop it after the start. Not one
+            # whose pane is closed and process is not: its stop must be finished before the name or worktree is used again
+            con.execute("UPDATE agents SET stop_requested_at=NULL, stop_attempt_at=NULL, stop_failed_kind=NULL "
+                        "WHERE status='live' AND stop_requested_at IS NOT NULL "
+                        "AND COALESCE(stop_failed_kind,'') != 'process-alive' AND (SELECT json_extract(e.detail,'$.reason') "
+                        "FROM events e WHERE e.entity='agent' AND e.entity_id=agents.name AND e.action='stop-requested' "
+                        "ORDER BY e.id DESC LIMIT 1)=?", (HALT_REASON,))
+            # `factory up` never starts a cancelled row: a queued boss, director or lead the halt cancelled must come back
+            con.execute("UPDATE agents SET status='stopped' WHERE status='cancelled' AND role IN ('boss','director','lead') "
+                        "AND (SELECT json_extract(e.detail,'$.reason') FROM events e WHERE e.entity='agent' "
+                        "AND e.entity_id=agents.name AND e.action='dequeued' ORDER BY e.id DESC LIMIT 1)=?", (HALT_REASON,))
+    except BlockingIOError:
+        die("factory halt is still stopping agents, retry in a minute", 2)
     event(con, HALT_ENTITY, HALT_ID, START_EVENT, (a.reason or "").strip() or "factory start")
     con.commit()
     print("factory halt cleared; starting HQ and the leads (factory up)")
     if not a.no_up:
-        cmd_up(types.SimpleNamespace(no_boss=False))
+        cmd_up(types.SimpleNamespace(no_boss=False), locked=True)
 
 
 def halt_tick(con, agents):
@@ -15346,10 +15418,20 @@ def halt_tick(con, agents):
     if agents is not None:
         reap_exited_panes(con, agents)
     retry = int(cfg(con, "stop_timeout_s"))
-    for r in halt_closing(con):
-        name, outcome = halt_stop_one(con, r, retry_after_s=retry)
-        if outcome.startswith("still closing") and not outcome.endswith("stop_timeout_s"):
-            print(f"halt: {name} {outcome}")
+    with halt_lock(fcntl.LOCK_SH):
+        if not halted(con):  # `factory start --no-up` does not take the tick lock
+            return
+        requeue_stale_claims(con)  # queued again, so the loop cancels them
+        for r in halt_closing(con):
+            name, outcome = halt_stop_one(con, r, retry_after_s=retry, wait_for_start=True)
+            if outcome.startswith("still closing") and not outcome.endswith("stop_timeout_s"):
+                print(f"halt: {name} {outcome}")
+
+
+def requeue_stale_claims(con):
+    """A crash mid-spawn leaves 'starting': after CLAIM_TTL_S it is queued again (the msg-path claim uses the same TTL)."""
+    con.execute("UPDATE agents SET status='queued', spawn_args=json_remove(spawn_args,'$.claimed_at') WHERE status='starting' "
+                "AND COALESCE(CAST(json_extract(spawn_args,'$.claimed_at') AS REAL), 0) < ?", (time.time() - CLAIM_TTL_S,))
 
 
 def cmd_stop(a):
@@ -18171,7 +18253,7 @@ def cmd_res(a):
 # ───────────────────────────── tick: the deterministic heartbeat ─────────────────────────────
 
 def tick_lock(busy_exit=0):
-    """Take the tick/up lock. Busy: exit 0 "skipping" (tick, up) or, with busy_exit set, die with that code (retry later)."""
+    """Take the tick/up lock. Busy: exit 0 "skipping" (tick, up) or, with busy_exit set (team wake, start), die with that code (retry later)."""
     import fcntl
     RUN.mkdir(exist_ok=True)
     f = open(RUN / "tick.lock", "w")
@@ -19630,7 +19712,8 @@ def _cmd_tick_phases(spec):
         globals()[f"_tick_u_{u}"](con, st)
         if u == "judge_ci_prune" and _tick_after_prune_offline(con, st, units, i):
             break
-        if st.get("stop"):
+        if st.get("stop") or _halted_mid_tick(con, u):
+            st["stop"] = True
             break
     _tick_handoff_write(path, doc, st, t0=t0, migrate_ran=migrate_ran, pre_reset=pre_reset)
 
@@ -19643,6 +19726,11 @@ def _tick_deadline_at(spec):
     if not m or float(m.group(1)) <= 0:
         die(f"--deadline {spec!r} is not a positive duration like 240s, 4m or 1h; the tick was not run", 2)
     return time.monotonic() + float(m.group(1)) * {"": 1, "s": 1, "m": 60, "h": 3600}[m.group(2)]
+
+
+def _halted_mid_tick(con, unit):
+    """HM-189: the halt was set after this tick's own check (herdr_list): nothing after `unit` may run."""
+    return TICK_UNIT_INDEX[unit] > TICK_UNIT_INDEX["herdr_list"] and halted(con)
 
 
 def cmd_tick(a, locked=False):
@@ -19672,6 +19760,9 @@ def cmd_tick(a, locked=False):
             con = db()
         globals()[f"_tick_u_{u}"](con, st)
         if st.get("stop"):   # HM-44: a halted factory ends the tick after herdr_list (stop, reap, export done there)
+            return
+        if _halted_mid_tick(con, u):
+            _tick_u_emit(con, st)
             return
         if u == "judge_ci_prune" and st.get("agents") is None:
             _tick_u_offline(con, st)
@@ -20116,14 +20207,14 @@ def _tick_u_dequeue(con, st):
         # then coder/pm/cleaner/staff-engineer). Inside the coder/pm/... class a merge-only refresh coder (its spawn prompt
         # contains 'merge-only refresh', any case) goes first: it unblocks an open PR. (A judge is class 2, so it already
         # runs ahead of every normal coder or pm; PASS verdicts do not change that.) Then queue_order_key's aged priority.
-        # a crash mid-spawn leaves 'starting': after CLAIM_TTL_S it is queued again (the msg-path claim uses the same TTL)
-        con.execute("UPDATE agents SET status='queued', spawn_args=json_remove(spawn_args,'$.claimed_at') WHERE status='starting' "
-                    "AND COALESCE(CAST(json_extract(spawn_args,'$.claimed_at') AS REAL), 0) < ?", (time.time() - CLAIM_TTL_S,))
+        requeue_stale_claims(con)
         queued = sorted(con.execute("SELECT a.*, COALESCE(g.priority, 2) AS prio, t.priority AS task_prio FROM agents a "
                                     "LEFT JOIN goals g ON g.id=a.goal_id LEFT JOIN tasks t ON t.id=a.task_id "
                                     "WHERE a.status='queued'").fetchall(), key=queue_order_key)
         held = False
         for q in queued:
+            if halted(con):  # HM-189: the owner's halt came mid-tick; a refused start would count as a failed one
+                break
             if not held and not gate(con)[0]:
                 held = True  # a closed gate stops the queue, except for a judge or a lead (exempt from the load cap only) or a cleaner (tmp gate only)
             if held:
@@ -21060,9 +21151,9 @@ def cmd_export(a):
 
 # ───────────────────────────── up: rebuild after reboot ─────────────────────────────
 
-def cmd_up(a):
+def cmd_up(a, locked=False):
     refuse_worker("up")
-    lock = tick_lock()  # noqa: F841
+    lock = None if locked else tick_lock()  # noqa: F841
     con = db()
     require_role(con, "boss")
     render_all_settings()  # every role's rendered settings are rewritten before anything is (re)started

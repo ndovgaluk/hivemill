@@ -2,10 +2,14 @@
 banner, and POST /halt and /start behind the Settings guard (loopback, same Origin, form token)."""
 import contextlib
 import io
+import re
+import subprocess
 import sys
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -16,6 +20,7 @@ from test_web_server import ServerCase, get  # noqa: E402
 from test_web_settings import TOKEN_RE, post  # noqa: E402
 from web import server  # noqa: E402
 from web.views import halt as halt_view  # noqa: E402
+from web.views import settings as settings_view  # noqa: E402
 
 BUTTON = b'class="halt-btn"'
 
@@ -100,6 +105,33 @@ class HaltPages(ServerCase):
         self.assertEqual(st, 303)
         self.assertTrue(h["Location"].startswith("/halt?what=halt&done="))
         self.assertEqual(calls, [["halt", "--reason", "runaway agents"]])
+
+
+    def cut_off(self, path):
+        """POST `path` while the CLI outlasts the page's limit; (the redirect target, the limit given to subprocess)."""
+        token = self.token()
+        with mock.patch.object(settings_view.subprocess, "run",
+                               side_effect=subprocess.TimeoutExpired("factory", halt_view.TIMEOUT_S)) as run:
+            _, h, _ = self.post(path, {}, token=token)
+        return unquote(h["Location"]), run.call_args.kwargs["timeout"]
+
+    def note(self, path):
+        return re.search(r'<p class="set-note set-note--(ok|bad)"[^>]*>([^<]*)', self.get(path)[2].decode()).groups()
+
+    def test_a_cut_off_run_is_worded_from_the_switch_as_it_is(self):
+        halted, limit = self.cut_off("/halt")
+        self.assertEqual(limit, halt_view.TIMEOUT_S)
+        self.assertGreater(limit, settings_view.CONFIG_TIMEOUT_S)
+        started, _ = self.cut_off("/start")
+        for when, want in (("not halted", {halted: ("bad", "is not halted"), started: ("bad", "The halt is cleared")}),
+                           ("halted", {halted: ("ok", "still closing"), started: ("bad", "is still halted")})):
+            if when == "halted":
+                self.halt_on(closing=1)
+            for path, (tone, text) in want.items():
+                with self.subTest(when, path=path):
+                    got = self.note(path)
+                    self.assertEqual(got[0], tone)
+                    self.assertIn(text, got[1])
 
 
 class HaltThroughTheCli(FactoryTestCase):
