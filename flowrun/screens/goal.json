@@ -1,0 +1,406 @@
+{
+  "route": "/goal/{goal}",
+  "title": "Goal",
+  "manual": "manual/goal.md",
+  "elements": {
+    "goal.pause": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^Pause goal ",
+        "match": "pattern"
+      },
+      "when": "only at a local address, while the goal is open and not held",
+      "label": "Pause: opens the page that asks first",
+      "effect": "none",
+      "leads_to": "goal-control"
+    },
+    "goal.resume": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^Resume goal ",
+        "match": "pattern"
+      },
+      "when": "only at a local address, while the goal is held",
+      "label": "Resume: opens the page that asks first",
+      "effect": "none",
+      "leads_to": "goal-control"
+    },
+    "goal.stop": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^Stop goal ",
+        "match": "pattern"
+      },
+      "when": "only at a local address, while the goal is open",
+      "label": "Stop: opens the page that asks first",
+      "effect": "none",
+      "leads_to": "goal-control"
+    },
+    "goal.intent": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Intent",
+        "match": "pattern"
+      },
+      "label": "What the goal is for"
+    },
+    "goal.teams": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Teams",
+        "match": "pattern"
+      },
+      "label": "The teams"
+    },
+    "goal.cost": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Cost and time",
+        "match": "pattern"
+      },
+      "label": "Cost and time"
+    },
+    "goal.criteria": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Success criteria",
+        "match": "pattern"
+      },
+      "label": "What has to be true at the end"
+    },
+    "goal.tasks": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Tasks",
+        "match": "pattern"
+      },
+      "within": {
+        "css": ".gd-main",
+        "reason": "The part of the page has no name."
+      },
+      "label": "The tasks of the goal"
+    },
+    "goal.open-task": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{task}}"
+      },
+      "within": {
+        "role": "row",
+        "name": " {{task}} ",
+        "match": "pattern"
+      },
+      "label": "Open one task",
+      "effect": "none",
+      "leads_to": "task"
+    },
+    "goal.flow-summary": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Summary"
+      },
+      "label": "The flow in numbers"
+    },
+    "goal.flow-diagram": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Who works, and who waits for whom"
+    },
+    "goal.flow-timeline": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "The same in time order"
+    },
+    "goal.flow-inspector": {
+      "kind": "region",
+      "find": {
+        "role": "complementary",
+        "name": "Inspector"
+      },
+      "label": "Details of what is selected"
+    },
+    "goal.flow-longest-wait": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Longest wait",
+        "match": "starts"
+      },
+      "within": {
+        "role": "region",
+        "name": "Summary"
+      },
+      "label": "Select the longest wait",
+      "effect": "none"
+    },
+    "goal.flow-rejections": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^Rejections [0-9]+: open the list$",
+        "match": "pattern"
+      },
+      "when": "only when there is a rejection",
+      "label": "Open the list of rejections",
+      "effect": "none",
+      "leads_to": {
+        "element": "goal.flow-rejections-close",
+        "is": "visible"
+      }
+    },
+    "goal.flow-rejections-close": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Close"
+      },
+      "within": {
+        "role": "dialog",
+        "name": "Rejections"
+      },
+      "when": "after the list of rejections was opened",
+      "label": "Close the list of rejections",
+      "effect": "none"
+    },
+    "goal.flow-time": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Time"
+      },
+      "label": "Show time in the boxes",
+      "effect": "none"
+    },
+    "goal.flow-cost": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Cost"
+      },
+      "label": "Show cost in the boxes",
+      "effect": "none"
+    },
+    "goal.flow-zoom-out": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Zoom out"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Zoom out",
+      "effect": "none"
+    },
+    "goal.flow-zoom-in": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Zoom in"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Zoom in",
+      "effect": "none"
+    },
+    "goal.flow-fit": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Fit"
+      },
+      "label": "Fit the diagram to the page",
+      "effect": "none"
+    },
+    "goal.flow-box": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{box}}"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Select a box: Boss, Director, Lead, System, PM, Coders, Reviewer, QA, Judge, Merged or Waiting",
+      "effect": "none"
+    },
+    "goal.flow-findings": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^[0-9]+ findings? on {{box}}$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "only on a box with a finding",
+      "label": "Open the findings of one box",
+      "effect": "none"
+    },
+    "goal.flow-arrow": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{from}} to {{to}}: ",
+        "match": "starts"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Select an arrow, and open the instructions sent over it",
+      "effect": "none"
+    },
+    "goal.flow-lanes": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Lanes"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "One line for each role",
+      "effect": "none"
+    },
+    "goal.flow-sequence": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Sequence"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "One event after the other",
+      "effect": "none"
+    },
+    "goal.flow-previous": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Prev event"
+      },
+      "label": "The event before",
+      "effect": "none"
+    },
+    "goal.flow-next": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Next event"
+      },
+      "label": "The next event",
+      "effect": "none"
+    },
+    "goal.flow-expand": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^(Expand|Collapse) all$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "Open or close all lines",
+      "effect": "none"
+    },
+    "goal.flow-lane": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{box}}"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Open the line of one role",
+      "effect": "none"
+    },
+    "goal.flow-timeline-zoom-out": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Timeline zoom out"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Make the timeline shorter",
+      "effect": "none"
+    },
+    "goal.flow-timeline-zoom-in": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Timeline zoom in"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Make the timeline longer",
+      "effect": "none"
+    },
+    "goal.flow-retry": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Retry"
+      },
+      "when": "only when the flow could not be loaded",
+      "label": "Load the flow again",
+      "effect": "none"
+    },
+    "goal.flow-copy-key": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Copy reference"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "after something was selected",
+      "label": "Copy the key of the selected part",
+      "effect": "change"
+    },
+    "goal.flow-copy": {
+      "kind": "button",
+      "find": {
+        "testid": "flow-copy-ref"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "after something was selected",
+      "label": "Copy the selected part as a text for an agent",
+      "effect": "change"
+    }
+  }
+}

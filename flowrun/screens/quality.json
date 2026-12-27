@@ -1,0 +1,67 @@
+{
+  "route": "/quality",
+  "title": "Quality",
+  "manual": "manual/quality.md",
+  "elements": {
+    "quality.bouncing": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Bouncing now",
+        "match": "pattern"
+      },
+      "label": "The tasks that come back again and again"
+    },
+    "quality.teams": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Per team",
+        "match": "pattern"
+      },
+      "label": "Each team"
+    },
+    "quality.sort": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^{{column}}( [↑↓])?$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "columnheader",
+        "name": "^{{column}}( [↑↓])?$",
+        "match": "pattern"
+      },
+      "label": "Sort by: Team, Merged, Rejections or Rejections per merged PR",
+      "effect": "none"
+    },
+    "quality.sources": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Rejections by source",
+        "match": "pattern"
+      },
+      "label": "Who sent work back"
+    },
+    "quality.weeks": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Per week",
+        "match": "pattern"
+      },
+      "label": "Rejections in each week"
+    },
+    "quality.more": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"more-metrics\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "More metrics",
+      "effect": "change"
+    }
+  }
+}

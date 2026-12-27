@@ -1,0 +1,31 @@
+{
+  "purpose": "Stops all agents at once, and starts the factory again later.",
+  "preconditions": [
+    "local-address"
+  ],
+  "actions": [
+    {
+      "element": "home.urgent-stop",
+      "why": "Opens the page that asks first."
+    },
+    {
+      "element": "halt.reason",
+      "why": "Says why."
+    },
+    {
+      "element": "halt.stop-all",
+      "why": "Stops everything."
+    },
+    {
+      "element": "halt.start-again",
+      "why": "Starts the factory again."
+    }
+  ],
+  "outcomes": [
+    "The factory is halted.",
+    "The factory works again."
+  ],
+  "other_paths": [
+    "Pause a single goal instead."
+  ]
+}

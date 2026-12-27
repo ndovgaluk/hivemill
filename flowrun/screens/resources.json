@@ -1,0 +1,61 @@
+{
+  "route": "/resources",
+  "title": "Resources",
+  "manual": "manual/resources.md",
+  "elements": {
+    "resources.gate": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Spawn gate",
+        "match": "pattern"
+      },
+      "label": "Whether a new agent may start now"
+    },
+    "resources.orgs": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Agents by org",
+        "match": "pattern"
+      },
+      "label": "The agents of each organisation"
+    },
+    "resources.checks": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Checks",
+        "match": "pattern"
+      },
+      "label": "What the gate looks at"
+    },
+    "resources.days": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Per day",
+        "match": "pattern"
+      },
+      "label": "The last days"
+    },
+    "resources.events": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"events\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "What happened in 7 days",
+      "effect": "change"
+    },
+    "resources.config": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"config\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "Caps and config",
+      "effect": "change"
+    }
+  }
+}

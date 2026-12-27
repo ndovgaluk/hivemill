@@ -1,0 +1,52 @@
+{
+  "purpose": "Finds out why a task or a goal took long or cost much.",
+  "preconditions": [],
+  "actions": [
+    {
+      "element": "tasks.open-task",
+      "why": "Shows the task."
+    },
+    {
+      "element": "task.flow-summary",
+      "why": "Names the longest wait and the rejections."
+    },
+    {
+      "element": "task.flow-diagram",
+      "why": "Shows where work waited."
+    },
+    {
+      "element": "task.flow-cost",
+      "why": "Shows the money in place of the time."
+    },
+    {
+      "element": "task.flow-time",
+      "why": "Shows the time again."
+    },
+    {
+      "element": "task.flow-longest-wait",
+      "why": "Selects the longest wait."
+    },
+    {
+      "element": "task.flow-timeline",
+      "why": "Shows the same in time order."
+    },
+    {
+      "element": "task.flow-next",
+      "why": "Goes through the events one by one."
+    },
+    {
+      "element": "task.lifecycle",
+      "why": "Shows each attempt."
+    },
+    {
+      "element": "throughput.stages",
+      "why": "Compares it with all tasks."
+    }
+  ],
+  "outcomes": [
+    "You know which step took the time or the money."
+  ],
+  "other_paths": [
+    "Do the same on the page of the goal, for all its tasks together."
+  ]
+}

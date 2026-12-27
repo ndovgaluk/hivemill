@@ -1,0 +1,31 @@
+{
+  "purpose": "Changes how the factory works.",
+  "preconditions": [
+    "local-address"
+  ],
+  "actions": [
+    {
+      "element": "home.menu-settings",
+      "why": "Opens the settings."
+    },
+    {
+      "element": "settings.lead-parking",
+      "why": "Chooses the new value. Every other row works in the same way."
+    },
+    {
+      "element": "settings.lead-parking-save",
+      "why": "Saves this row."
+    },
+    {
+      "element": "settings.result",
+      "why": "Says whether it was saved."
+    }
+  ],
+  "outcomes": [
+    "The setting is saved and counts from the next tick.",
+    "The factory refused the value, and the page says why."
+  ],
+  "other_paths": [
+    "Read the row and leave it as it is."
+  ]
+}

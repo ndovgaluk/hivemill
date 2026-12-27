@@ -1,0 +1,48 @@
+{
+  "purpose": "Holds a goal for a while, lets it go on, or ends it.",
+  "preconditions": [
+    "local-address"
+  ],
+  "actions": [
+    {
+      "element": "goals.open-goal",
+      "why": "Shows the goal."
+    },
+    {
+      "element": "goal.pause",
+      "why": "Asks before it pauses."
+    },
+    {
+      "element": "goal-control.reason",
+      "why": "Tells the agents why."
+    },
+    {
+      "element": "goal-control.pause",
+      "why": "Stops the agents of the goal until Resume."
+    },
+    {
+      "element": "goal.resume",
+      "why": "Asks before it goes on."
+    },
+    {
+      "element": "goal-control.resume",
+      "why": "Starts new agents for it."
+    },
+    {
+      "element": "goal.stop",
+      "why": "Asks before it ends."
+    },
+    {
+      "element": "goal-control.stop",
+      "why": "Ends the goal for good."
+    }
+  ],
+  "outcomes": [
+    "The goal is held.",
+    "The goal goes on.",
+    "The goal is cancelled."
+  ],
+  "other_paths": [
+    "Use Urgent stop when everything has to stop."
+  ]
+}

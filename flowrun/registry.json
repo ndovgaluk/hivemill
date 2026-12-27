@@ -1,0 +1,29 @@
+{
+  "screens": {
+    "home": "The whole factory at a glance",
+    "goals": "All goals and how far they are",
+    "goal": "One goal: its tasks, its cost and its flow",
+    "tasks": "All tasks",
+    "task": "One task: its flow, its verdicts and its cost",
+    "agents": "The agents at work and those that wait",
+    "resources": "Whether the machine has room for another agent",
+    "throughput": "How much was merged, and how fast",
+    "quality": "How often work was sent back",
+    "tokens": "What the agents used",
+    "changelog": "What was merged",
+    "settings": "How the factory works",
+    "halt": "Stops the whole factory, or starts it again",
+    "goal-control": "Asks before a goal is paused, resumed or stopped"
+  },
+  "workflows": {
+    "see-what-the-factory-does": "Shows what the factory works on now and what waits for you",
+    "find-where-time-went": "Finds out why a task or a goal took long or cost much",
+    "see-cost-and-limits": "Shows what the agents use, and whether there is room for more",
+    "pause-or-stop-a-goal": "Holds a goal for a while, lets it go on, or ends it",
+    "stop-the-factory": "Stops all agents at once, and starts the factory again later",
+    "change-a-setting": "Changes how the factory works"
+  },
+  "scenarios": {
+    "look-around": "A look at the factory, one goal and one task that changes nothing"
+  }
+}

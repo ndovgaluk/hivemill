@@ -1,0 +1,62 @@
+{
+  "route": "/agents",
+  "title": "Agents",
+  "manual": "manual/agents.md",
+  "elements": {
+    "agents.status-filter": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^{{status}} [0-9]+$",
+        "match": "pattern"
+      },
+      "label": "Show one state: Running, Queued, Ended, Blocked, Done or Lost",
+      "effect": "none"
+    },
+    "agents.filters": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"agents-filters\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "Filters: organisation, role, runtime or goal",
+      "effect": "change"
+    },
+    "agents.states": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"agents-info\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "About these states",
+      "effect": "change"
+    },
+    "agents.running": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Running",
+        "match": "pattern"
+      },
+      "label": "The agents at work"
+    },
+    "agents.queued": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Queued",
+        "match": "pattern"
+      },
+      "label": "The agents that wait for a place"
+    },
+    "agents.teams": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Teams",
+        "match": "pattern"
+      },
+      "label": "The teams"
+    }
+  }
+}

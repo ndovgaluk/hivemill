@@ -1,0 +1,10 @@
+{
+  "local-address": {
+    "check": {
+      "screen": "settings",
+      "element": "settings.worktree-reuse",
+      "is": "visible"
+    },
+    "unmet": "Hivemill can be changed only on its own computer. Open it there at a local address such as 127.0.0.1."
+  }
+}

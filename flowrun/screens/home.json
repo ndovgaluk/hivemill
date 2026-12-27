@@ -1,0 +1,344 @@
+{
+  "route": "/",
+  "title": "Overview",
+  "manual": "manual/home.md",
+  "elements": {
+    "home.menu": {
+      "kind": "region",
+      "find": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "The menu"
+    },
+    "home.menu-overview": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^Overview( |$)",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Overview, in the menu",
+      "effect": "none",
+      "leads_to": "home"
+    },
+    "home.menu-goals": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Goals"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Goals, in the menu",
+      "effect": "none",
+      "leads_to": "goals"
+    },
+    "home.menu-tasks": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Tasks"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Tasks, in the menu",
+      "effect": "none",
+      "leads_to": "tasks"
+    },
+    "home.menu-agents": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^Agents( |$)",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Agents, in the menu",
+      "effect": "none",
+      "leads_to": "agents"
+    },
+    "home.menu-throughput": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Throughput"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Throughput, in the menu",
+      "effect": "none",
+      "leads_to": "throughput"
+    },
+    "home.menu-quality": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Quality"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Quality, in the menu",
+      "effect": "none",
+      "leads_to": "quality"
+    },
+    "home.menu-tokens": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Tokens"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Tokens, in the menu",
+      "effect": "none",
+      "leads_to": "tokens"
+    },
+    "home.menu-changelog": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Changelog"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Changelog, in the menu",
+      "effect": "none",
+      "leads_to": "changelog"
+    },
+    "home.menu-resources": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Resources"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Resources, in the menu",
+      "effect": "none",
+      "leads_to": "resources"
+    },
+    "home.menu-settings": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Settings"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "Settings, in the menu",
+      "effect": "none",
+      "leads_to": "settings"
+    },
+    "home.menu-goal": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": ", {{goal}}, ",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "One open goal, in the menu",
+      "effect": "none",
+      "leads_to": "goal"
+    },
+    "home.menu-finished-goals": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"nav-done-goals\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "The last finished goals, in the menu",
+      "effect": "change"
+    },
+    "home.menu-tasks-in-work": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"nav-tasks-panel\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "The tasks in work, in the menu",
+      "effect": "change"
+    },
+    "home.menu-finished-tasks": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"nav-done-tasks\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "when": "only when the tasks in the menu are open",
+      "label": "The last finished tasks, in the menu",
+      "effect": "change"
+    },
+    "home.needs-you-count": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^[0-9]+ items? needs? you$",
+        "match": "pattern"
+      },
+      "when": "only when something waits",
+      "label": "How many things wait for the owner",
+      "effect": "none",
+      "leads_to": "home"
+    },
+    "home.urgent-stop": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Urgent stop"
+      },
+      "label": "Urgent stop: opens the page that asks first",
+      "effect": "none",
+      "leads_to": "halt"
+    },
+    "home.org-filter": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{org}}"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Org"
+      },
+      "label": "Show only one organisation: All, Claude or Cursor",
+      "effect": "none"
+    },
+    "home.theme": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{theme}}"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Main"
+      },
+      "label": "The colours: Auto, Light or Dark",
+      "effect": "change"
+    },
+    "home.needs-you": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Needs you",
+        "match": "pattern"
+      },
+      "label": "What waits for the owner"
+    },
+    "home.goals": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Goals",
+        "match": "pattern"
+      },
+      "within": {
+        "css": "#goals",
+        "reason": "The section has no name, and the menu has a heading like it."
+      },
+      "label": "The open goals"
+    },
+    "home.system": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^System",
+        "match": "pattern"
+      },
+      "within": {
+        "css": "#system",
+        "reason": "The section has no name, and the menu has the same heading."
+      },
+      "label": "The machine's state"
+    },
+    "home.agents": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Agents running",
+        "match": "pattern"
+      },
+      "label": "The agents at work"
+    },
+    "home.shipped": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Shipped",
+        "match": "pattern"
+      },
+      "label": "What was merged last"
+    },
+    "home.quality": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Quality",
+        "match": "pattern"
+      },
+      "label": "How often work came back"
+    },
+    "home.all-goals": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "All goals"
+      },
+      "label": "All goals",
+      "effect": "none",
+      "leads_to": "goals"
+    },
+    "home.all-agents": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "All agents"
+      },
+      "label": "All agents",
+      "effect": "none",
+      "leads_to": "agents"
+    },
+    "home.quality-details": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "Details"
+      },
+      "within": {
+        "css": "#quality",
+        "reason": "The section has no name."
+      },
+      "label": "More about quality",
+      "effect": "none",
+      "leads_to": "quality"
+    }
+  }
+}

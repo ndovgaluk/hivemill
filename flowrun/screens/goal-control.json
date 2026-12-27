@@ -1,0 +1,51 @@
+{
+  "route": "/goal-control?goal={goal}&action={action}",
+  "title": "Goal control",
+  "manual": "manual/goal-control.md",
+  "elements": {
+    "goal-control.reason": {
+      "kind": "field",
+      "find": {
+        "role": "textbox",
+        "name": "Reason"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "The reason",
+      "effect": "none",
+      "enter": "submits"
+    },
+    "goal-control.pause": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Pause the goal"
+      },
+      "when": "only at a local address such as 127.0.0.1, with the action pause",
+      "label": "Pause the goal",
+      "effect": "irreversible",
+      "leads_to": "goal"
+    },
+    "goal-control.resume": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Resume the goal"
+      },
+      "when": "only at a local address such as 127.0.0.1, with the action resume",
+      "label": "Resume the goal",
+      "effect": "irreversible",
+      "leads_to": "goal"
+    },
+    "goal-control.stop": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Stop the goal"
+      },
+      "when": "only at a local address such as 127.0.0.1, with the action stop",
+      "label": "Stop the goal",
+      "effect": "irreversible",
+      "leads_to": "goal"
+    }
+  }
+}

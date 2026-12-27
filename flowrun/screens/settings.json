@@ -1,0 +1,412 @@
+{
+  "route": "/settings",
+  "title": "Settings",
+  "manual": "manual/settings.md",
+  "elements": {
+    "settings.worktree-reuse": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Reuse coder worktrees"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Reuse coder worktrees",
+      "effect": "none"
+    },
+    "settings.worktree-reuse-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-worktree_reuse",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Reuse coder worktrees\"",
+      "effect": "irreversible"
+    },
+    "settings.worktree-pool-max": {
+      "kind": "field",
+      "find": {
+        "role": "spinbutton",
+        "name": "Free worktrees kept per project"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Free worktrees kept per project",
+      "effect": "none",
+      "enter": "submits"
+    },
+    "settings.worktree-pool-max-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-worktree_pool_max",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Free worktrees kept per project\"",
+      "effect": "irreversible"
+    },
+    "settings.coder-self-review": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Coder self-review"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Coder self-review",
+      "effect": "none"
+    },
+    "settings.coder-self-review-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-coder_self_review",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Coder self-review\"",
+      "effect": "cost"
+    },
+    "settings.lead-parking": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Lead parking"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Lead parking",
+      "effect": "none"
+    },
+    "settings.lead-parking-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-lead_parking",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Lead parking\"",
+      "effect": "irreversible"
+    },
+    "settings.lead-less-dispatch": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Start workers without the lead"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Start workers without the lead",
+      "effect": "none"
+    },
+    "settings.lead-less-dispatch-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-lead_less_dispatch",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Start workers without the lead\"",
+      "effect": "irreversible"
+    },
+    "settings.review-autospawn": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Start review when a PR opens"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Start review when a PR opens",
+      "effect": "none"
+    },
+    "settings.review-autospawn-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-review_autospawn",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Start review when a PR opens\"",
+      "effect": "irreversible"
+    },
+    "settings.coder-ci-handoff": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Coder hands off at PR open"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Coder hands off at PR open",
+      "effect": "none"
+    },
+    "settings.coder-ci-handoff-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-coder_ci_handoff",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Coder hands off at PR open\"",
+      "effect": "irreversible"
+    },
+    "settings.prcheck-required": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "PR check required before done"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "PR check required before done",
+      "effect": "none"
+    },
+    "settings.prcheck-required-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-prcheck_required",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"PR check required before done\"",
+      "effect": "change"
+    },
+    "settings.risk-tiers": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Risk tiers"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Risk tiers",
+      "effect": "none"
+    },
+    "settings.risk-tiers-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-risk_tiers",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Risk tiers\"",
+      "effect": "irreversible"
+    },
+    "settings.mech-merge": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Merge without a judge agent"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Merge without a judge agent",
+      "effect": "none"
+    },
+    "settings.mech-merge-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-mech_merge",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Merge without a judge agent\"",
+      "effect": "irreversible"
+    },
+    "settings.hand-merge-accept": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Accept pull requests merged by hand on GitHub"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Accept pull requests merged by hand on GitHub",
+      "effect": "none"
+    },
+    "settings.hand-merge-accept-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-hand_merge_accept",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Accept pull requests merged by hand on GitHub\"",
+      "effect": "irreversible"
+    },
+    "settings.workflow-engine": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Workflow engine"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Workflow engine",
+      "effect": "none"
+    },
+    "settings.workflow-engine-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-workflow_engine",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Workflow engine\"",
+      "effect": "irreversible"
+    },
+    "settings.workflow-reviewer-session": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Reviewer session in story runs"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Reviewer session in story runs",
+      "effect": "none"
+    },
+    "settings.workflow-reviewer-session-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-workflow_reviewer_session",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Reviewer session in story runs\"",
+      "effect": "cost"
+    },
+    "settings.tsr-web-url": {
+      "kind": "field",
+      "find": {
+        "role": "textbox",
+        "name": "TSR base URL"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "TSR base URL",
+      "effect": "none",
+      "enter": "submits"
+    },
+    "settings.tsr-web-url-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-tsr_web_url",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"TSR base URL\"",
+      "effect": "change"
+    },
+    "settings.workflow-ci": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "CI for new story runs"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "CI for new story runs",
+      "effect": "none"
+    },
+    "settings.workflow-ci-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-workflow_ci",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"CI for new story runs\"",
+      "effect": "irreversible"
+    },
+    "settings.gate-ignore-pending-ci": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "Nothing waits for GitHub in local mode"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Nothing waits for GitHub in local mode",
+      "effect": "none"
+    },
+    "settings.gate-ignore-pending-ci-save": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Save"
+      },
+      "within": {
+        "css": "#set-gate_ignore_pending_ci",
+        "reason": "Every row has a button Save, and a row has no role and no name."
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "Save \"Nothing waits for GitHub in local mode\"",
+      "effect": "irreversible"
+    },
+    "settings.gate-mode": {
+      "kind": "choice",
+      "find": {
+        "role": "combobox",
+        "name": "What clears a change in {{project}}"
+      },
+      "when": "only at a local address such as 127.0.0.1",
+      "label": "What clears a change in one project",
+      "effect": "none"
+    },
+    "settings.result": {
+      "kind": "text",
+      "find": {
+        "css": "main p.set-note",
+        "reason": "The line has a role but no name."
+      },
+      "when": "after a setting was saved or refused",
+      "label": "Whether it was saved"
+    }
+  }
+}

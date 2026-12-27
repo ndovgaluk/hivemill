@@ -1,0 +1,27 @@
+{
+  "schema": "1.0",
+  "app": {
+    "id": "hivemill",
+    "name": "Hivemill"
+  },
+  "version": "0.1.0",
+  "engine": "0.x",
+  "compatible_with": {
+    "kind": "commit",
+    "value": "81f62a877386f268680b04934d59b1fb00f905e4"
+  },
+  "locale": "en",
+  "test_id_attribute": "data-testid",
+  "external_links": [
+    "https://github.com"
+  ],
+  "parts": {
+    "registry": "registry.json",
+    "screens": "screens/",
+    "signals": "signals.json",
+    "preconditions": "preconditions.json",
+    "workflows": "workflows/",
+    "manual": "manual/",
+    "scenarios": "scenarios/"
+  }
+}

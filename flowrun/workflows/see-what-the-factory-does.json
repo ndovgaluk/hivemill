@@ -1,0 +1,64 @@
+{
+  "purpose": "Shows what the factory works on now and what waits for you.",
+  "preconditions": [],
+  "actions": [
+    {
+      "element": "home.menu",
+      "why": "Leads to every page."
+    },
+    {
+      "element": "home.needs-you",
+      "why": "Shows what only the owner can decide."
+    },
+    {
+      "element": "home.agents",
+      "why": "Shows who works now."
+    },
+    {
+      "element": "goals.open",
+      "why": "Shows how far each goal is."
+    },
+    {
+      "element": "goals.open-goal",
+      "why": "Shows one goal."
+    },
+    {
+      "element": "goal.criteria",
+      "why": "Shows what has to be true at the end."
+    },
+    {
+      "element": "goal.flow-diagram",
+      "why": "Shows who works on it."
+    },
+    {
+      "element": "tasks.status-filter",
+      "why": "Shows only the tasks in one state."
+    },
+    {
+      "element": "tasks.open-task",
+      "why": "Shows one task."
+    },
+    {
+      "element": "task.flow-cost",
+      "why": "Shows the money each role used."
+    },
+    {
+      "element": "task.flow-time",
+      "why": "Shows the time again."
+    },
+    {
+      "element": "task.verdicts",
+      "why": "Shows what the reviewers said."
+    },
+    {
+      "element": "changelog.group",
+      "why": "Shows what is finished."
+    }
+  ],
+  "outcomes": [
+    "You know what runs, what is finished and what waits for you."
+  ],
+  "other_paths": [
+    "Open Agents to see each agent by itself."
+  ]
+}

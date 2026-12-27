@@ -1,0 +1,65 @@
+{
+  "route": "/tasks",
+  "title": "Tasks",
+  "manual": "manual/tasks.md",
+  "elements": {
+    "tasks.status-filter": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^{{status}} [0-9]+$",
+        "match": "pattern"
+      },
+      "label": "Show one status: All, To do, In progress, In review, Blocked, Done or Cancelled",
+      "effect": "none"
+    },
+    "tasks.filters": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"tasks-filters\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "Filters: only one goal",
+      "effect": "change"
+    },
+    "tasks.open-task": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{task}}"
+      },
+      "within": {
+        "role": "row",
+        "name": " {{task}} ",
+        "match": "pattern"
+      },
+      "label": "Open one task",
+      "effect": "none",
+      "leads_to": "task"
+    },
+    "tasks.sort": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "^{{column}}( [↑↓])?$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "columnheader",
+        "name": "^{{column}}",
+        "match": "pattern"
+      },
+      "label": "Sort by a column: Task, Goal, Assignee, PR, Rejections, Cost, Tokens, Wall time or Updated",
+      "effect": "none"
+    },
+    "tasks.done": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"tasks-done\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "The finished tasks",
+      "effect": "change"
+    }
+  }
+}

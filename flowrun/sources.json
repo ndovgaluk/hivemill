@@ -1,0 +1,296 @@
+{
+  "home": [
+    "web/views/home.py",
+    "web/html.py",
+    "web/static/theme.js"
+  ],
+  "home.urgent-stop": [
+    "web/html.py",
+    "web/views/halt.py"
+  ],
+  "home.theme": [
+    "web/static/theme.js"
+  ],
+  "goals": [
+    "web/views/goals.py",
+    "web/components.py"
+  ],
+  "tasks": [
+    "web/views/tasks.py",
+    "web/components.py"
+  ],
+  "goal": [
+    "web/views/goals.py",
+    "web/flowapp/src/App.tsx",
+    "web/flow.py"
+  ],
+  "goal.pause": [
+    "web/views/goals.py",
+    "web/views/goal_control.py"
+  ],
+  "goal.resume": [
+    "web/views/goals.py",
+    "web/views/goal_control.py"
+  ],
+  "goal.stop": [
+    "web/views/goals.py",
+    "web/views/goal_control.py"
+  ],
+  "goal.flow-copy-key": [
+    "web/flowapp/src/reference/CopyReference.tsx"
+  ],
+  "goal.flow-copy": [
+    "web/flowapp/src/reference/CopyReference.tsx"
+  ],
+  "task": [
+    "web/views/tasks.py",
+    "web/flowapp/src/App.tsx",
+    "web/flow.py"
+  ],
+  "task.flow-copy-key": [
+    "web/flowapp/src/reference/CopyReference.tsx"
+  ],
+  "task.flow-copy": [
+    "web/flowapp/src/reference/CopyReference.tsx"
+  ],
+  "agents": [
+    "web/views/agents.py",
+    "web/components.py"
+  ],
+  "resources": [
+    "web/views/resources.py"
+  ],
+  "throughput": [
+    "web/views/throughput.py"
+  ],
+  "quality": [
+    "web/views/quality.py"
+  ],
+  "tokens": [
+    "web/views/tokens.py",
+    "web/tokens.py"
+  ],
+  "changelog": [
+    "web/views/changelog.py",
+    "web/components.py"
+  ],
+  "settings": [
+    "web/views/settings.py"
+  ],
+  "settings.worktree-reuse": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.worktree-reuse-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.worktree-pool-max": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.worktree-pool-max-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.coder-self-review": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.coder-self-review-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.lead-parking": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.lead-parking-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.lead-less-dispatch": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.lead-less-dispatch-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.review-autospawn": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.review-autospawn-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.coder-ci-handoff": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.coder-ci-handoff-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.prcheck-required": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.prcheck-required-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.risk-tiers": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.risk-tiers-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.mech-merge": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.mech-merge-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.hand-merge-accept": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.hand-merge-accept-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-engine": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-engine-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-reviewer-session": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-reviewer-session-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.tsr-web-url": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.tsr-web-url-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-ci": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.workflow-ci-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.gate-ignore-pending-ci": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.gate-ignore-pending-ci-save": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "settings.gate-mode": [
+    "web/views/settings.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "halt": [
+    "web/views/halt.py"
+  ],
+  "halt.reason": [
+    "web/views/halt.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "halt.stop-all": [
+    "web/views/halt.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "halt.start-again": [
+    "web/views/halt.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "goal-control": [
+    "web/views/goal_control.py"
+  ],
+  "goal-control.reason": [
+    "web/views/goal_control.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "goal-control.pause": [
+    "web/views/goal_control.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "goal-control.resume": [
+    "web/views/goal_control.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "goal-control.stop": [
+    "web/views/goal_control.py",
+    "web/server.py",
+    "bin/factory_cli.py"
+  ],
+  "task.progress": [
+    "web/flowapp/src/useFlowData.ts",
+    "web/flow.py",
+    "web/server.py"
+  ],
+  "goal.progress": [
+    "web/flowapp/src/useFlowData.ts",
+    "web/flow.py",
+    "web/server.py"
+  ]
+}

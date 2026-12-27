@@ -1,0 +1,342 @@
+{
+  "route": "/task/{task}",
+  "title": "Task",
+  "manual": "manual/task.md",
+  "elements": {
+    "task.verdicts": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Verdicts",
+        "match": "pattern"
+      },
+      "label": "What reviewer, QA and judge said"
+    },
+    "task.lifecycle": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Lifecycle",
+        "match": "pattern"
+      },
+      "label": "What happened, attempt by attempt"
+    },
+    "task.cost": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Cost and tokens",
+        "match": "pattern"
+      },
+      "label": "Cost and tokens"
+    },
+    "task.pr-cycle": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^PR cycle",
+        "match": "pattern"
+      },
+      "label": "The pull request's way"
+    },
+    "task.flow-summary": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Summary"
+      },
+      "label": "The flow in numbers"
+    },
+    "task.flow-diagram": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Who works, and who waits for whom"
+    },
+    "task.flow-timeline": {
+      "kind": "region",
+      "find": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "The same in time order"
+    },
+    "task.flow-inspector": {
+      "kind": "region",
+      "find": {
+        "role": "complementary",
+        "name": "Inspector"
+      },
+      "label": "Details of what is selected"
+    },
+    "task.flow-longest-wait": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Longest wait",
+        "match": "starts"
+      },
+      "within": {
+        "role": "region",
+        "name": "Summary"
+      },
+      "label": "Select the longest wait",
+      "effect": "none"
+    },
+    "task.flow-rejections": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^Rejections [0-9]+: open the list$",
+        "match": "pattern"
+      },
+      "when": "only when there is a rejection",
+      "label": "Open the list of rejections",
+      "effect": "none",
+      "leads_to": {
+        "element": "task.flow-rejections-close",
+        "is": "visible"
+      }
+    },
+    "task.flow-rejections-close": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Close"
+      },
+      "within": {
+        "role": "dialog",
+        "name": "Rejections"
+      },
+      "when": "after the list of rejections was opened",
+      "label": "Close the list of rejections",
+      "effect": "none"
+    },
+    "task.flow-time": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Time"
+      },
+      "label": "Show time in the boxes",
+      "effect": "none"
+    },
+    "task.flow-cost": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Cost"
+      },
+      "label": "Show cost in the boxes",
+      "effect": "none"
+    },
+    "task.flow-zoom-out": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Zoom out"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Zoom out",
+      "effect": "none"
+    },
+    "task.flow-zoom-in": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Zoom in"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Zoom in",
+      "effect": "none"
+    },
+    "task.flow-fit": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Fit"
+      },
+      "label": "Fit the diagram to the page",
+      "effect": "none"
+    },
+    "task.flow-box": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{box}}"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Select a box: Boss, Director, Lead, System, PM, Coders, Reviewer, QA, Judge, Merged or Waiting",
+      "effect": "none"
+    },
+    "task.flow-findings": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^[0-9]+ findings? on {{box}}$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "only on a box with a finding",
+      "label": "Open the findings of one box",
+      "effect": "none"
+    },
+    "task.flow-arrow": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{from}} to {{to}}: ",
+        "match": "starts"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "label": "Select an arrow, and open the instructions sent over it",
+      "effect": "none"
+    },
+    "task.flow-lanes": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Lanes"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "One line for each role",
+      "effect": "none"
+    },
+    "task.flow-sequence": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Sequence"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "One event after the other",
+      "effect": "none"
+    },
+    "task.flow-previous": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Prev event"
+      },
+      "label": "The event before",
+      "effect": "none"
+    },
+    "task.flow-next": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Next event"
+      },
+      "label": "The next event",
+      "effect": "none"
+    },
+    "task.flow-expand": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "^(Expand|Collapse) all$",
+        "match": "pattern"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "label": "Open or close all lines",
+      "effect": "none"
+    },
+    "task.flow-lane": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "{{box}}"
+      },
+      "within": {
+        "role": "region",
+        "name": "Timeline"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Open the line of one role",
+      "effect": "none"
+    },
+    "task.flow-timeline-zoom-out": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Timeline zoom out"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Make the timeline shorter",
+      "effect": "none"
+    },
+    "task.flow-timeline-zoom-in": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Timeline zoom in"
+      },
+      "when": "while Lanes is chosen",
+      "label": "Make the timeline longer",
+      "effect": "none"
+    },
+    "task.flow-retry": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Retry"
+      },
+      "when": "only when the flow could not be loaded",
+      "label": "Load the flow again",
+      "effect": "none"
+    },
+    "task.flow-copy-key": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Copy reference"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "after something was selected",
+      "label": "Copy the key of the selected part",
+      "effect": "change"
+    },
+    "task.flow-copy": {
+      "kind": "button",
+      "find": {
+        "testid": "flow-copy-ref"
+      },
+      "within": {
+        "role": "region",
+        "name": "Diagram"
+      },
+      "when": "after something was selected",
+      "label": "Copy the selected part as a text for an agent",
+      "effect": "change"
+    }
+  }
+}

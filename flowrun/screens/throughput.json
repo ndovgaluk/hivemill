@@ -1,0 +1,61 @@
+{
+  "route": "/throughput",
+  "title": "Throughput",
+  "manual": "manual/throughput.md",
+  "elements": {
+    "throughput.range": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{days}} days"
+      },
+      "label": "The period: 7, 14 or 30 days",
+      "effect": "none"
+    },
+    "throughput.cost": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Cost and tokens per merged PR",
+        "match": "pattern"
+      },
+      "label": "Cost and tokens per merged pull request"
+    },
+    "throughput.merges": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Merges per day",
+        "match": "pattern"
+      },
+      "label": "Merges per day"
+    },
+    "throughput.stages": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Where the time goes",
+        "match": "pattern"
+      },
+      "label": "Where the time goes"
+    },
+    "throughput.goals": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Per goal",
+        "match": "pattern"
+      },
+      "label": "Each goal"
+    },
+    "throughput.slowest": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Slowest [0-9]+ tasks",
+        "match": "pattern"
+      },
+      "label": "The slowest tasks"
+    }
+  }
+}

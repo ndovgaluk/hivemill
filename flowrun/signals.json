@@ -1,0 +1,72 @@
+{
+  "task.progress": {
+    "read": {
+      "kind": "json",
+      "path": "/api/flow/task/{{task}}.json",
+      "every_seconds": 30
+    },
+    "outcomes": [
+      {
+        "name": "done",
+        "when": {
+          "status": "done"
+        }
+      },
+      {
+        "name": "cancelled",
+        "when": {
+          "status": "cancelled"
+        }
+      },
+      {
+        "name": "blocked",
+        "when": {
+          "status": "blocked"
+        }
+      },
+      {
+        "name": "in_review",
+        "when": {
+          "status": "in_review"
+        }
+      }
+    ],
+    "limit_minutes": 240,
+    "about": "How far one task is. {{task}} is its key."
+  },
+  "goal.progress": {
+    "read": {
+      "kind": "json",
+      "path": "/api/flow/goal/{{goal}}.json",
+      "every_seconds": 30
+    },
+    "outcomes": [
+      {
+        "name": "done",
+        "when": {
+          "status": "done"
+        }
+      },
+      {
+        "name": "cancelled",
+        "when": {
+          "status": "cancelled"
+        }
+      },
+      {
+        "name": "blocked",
+        "when": {
+          "status": "blocked"
+        }
+      },
+      {
+        "name": "proposed",
+        "when": {
+          "status": "proposed"
+        }
+      }
+    ],
+    "limit_minutes": 240,
+    "about": "How far one goal is. {{goal}} is its key."
+  }
+}

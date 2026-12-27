@@ -1,0 +1,42 @@
+{
+  "route": "/halt",
+  "title": "Urgent stop",
+  "manual": "manual/halt.md",
+  "elements": {
+    "halt.reason": {
+      "kind": "field",
+      "find": {
+        "role": "textbox",
+        "name": "Reason"
+      },
+      "when": "only at a local address such as 127.0.0.1, while the factory runs",
+      "label": "The reason",
+      "effect": "none",
+      "enter": "submits"
+    },
+    "halt.stop-all": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Stop everything now"
+      },
+      "when": "only at a local address such as 127.0.0.1, while the factory runs",
+      "label": "Stop everything now",
+      "effect": "irreversible",
+      "leads_to": {
+        "element": "halt.start-again",
+        "is": "visible"
+      }
+    },
+    "halt.start-again": {
+      "kind": "button",
+      "find": {
+        "role": "button",
+        "name": "Start again"
+      },
+      "when": "only at a local address such as 127.0.0.1, while the factory is halted",
+      "label": "Start again",
+      "effect": "irreversible"
+    }
+  }
+}

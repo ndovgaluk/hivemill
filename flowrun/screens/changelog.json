@@ -1,0 +1,29 @@
+{
+  "route": "/changelog",
+  "title": "Changelog",
+  "manual": "manual/changelog.md",
+  "elements": {
+    "changelog.group": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "By {{group}}"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Group changelog"
+      },
+      "label": "Order by date or by goal: date or goal",
+      "effect": "none"
+    },
+    "changelog.filters": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"changelog-filters\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "Filters: only one goal",
+      "effect": "change"
+    }
+  }
+}

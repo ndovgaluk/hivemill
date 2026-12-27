@@ -1,0 +1,34 @@
+{
+  "purpose": "Shows what the agents use, and whether there is room for more.",
+  "preconditions": [],
+  "actions": [
+    {
+      "element": "tokens.range",
+      "why": "Chooses the period."
+    },
+    {
+      "element": "tokens.breakdown",
+      "why": "Shows what used the tokens."
+    },
+    {
+      "element": "tokens.group",
+      "why": "Splits it in another way."
+    },
+    {
+      "element": "throughput.cost",
+      "why": "Shows what one merged pull request costs."
+    },
+    {
+      "element": "quality.bouncing",
+      "why": "Shows work that comes back and costs again."
+    },
+    {
+      "element": "resources.gate",
+      "why": "Says whether another agent may start."
+    }
+  ],
+  "outcomes": [
+    "You know what is used most, and what holds new agents back."
+  ],
+  "other_paths": []
+}

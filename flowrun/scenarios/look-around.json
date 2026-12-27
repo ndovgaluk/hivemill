@@ -1,0 +1,107 @@
+{
+  "flowrun": "1.0",
+  "id": "look-around",
+  "title": "Look around",
+  "app": "hivemill",
+  "workflow": "see-what-the-factory-does",
+  "inputs": {
+    "goal": {
+      "about": "The key of a goal that exists",
+      "default": "G-002"
+    },
+    "task": {
+      "about": "The key of a task that exists",
+      "default": "T-0010"
+    }
+  },
+  "preconditions": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "The whole factory",
+      "steps": [
+        {
+          "open": "home",
+          "say": "This is the factory at a glance. Nothing will be changed."
+        },
+        {
+          "point": "home.menu",
+          "say": "The menu leads to every page."
+        },
+        {
+          "point": "home.needs-you",
+          "say": "Here stands what waits for you."
+        },
+        {
+          "point": "home.agents",
+          "say": "These agents work now."
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "title": "One goal",
+      "steps": [
+        {
+          "open": "goals",
+          "say": "All goals, with their progress."
+        },
+        {
+          "point": "goals.open",
+          "say": "These goals are still open."
+        },
+        {
+          "click": "goals.open-goal",
+          "with": {
+            "goal": "{{goal}}"
+          },
+          "say": "One goal."
+        },
+        {
+          "point": "goal.flow-diagram",
+          "say": "Each box is a role. The arrows show who waits for whom."
+        },
+        {
+          "point": "goal.criteria",
+          "say": "This has to be true at the end."
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "title": "One task",
+      "steps": [
+        {
+          "open": "task",
+          "with": {
+            "task": "{{task}}"
+          },
+          "say": "One task, on its way from coder to judge."
+        },
+        {
+          "click": "task.flow-cost",
+          "say": "The boxes can show money in place of time."
+        },
+        {
+          "click": "task.flow-time",
+          "say": "And time again."
+        },
+        {
+          "point": "task.verdicts",
+          "say": "What reviewer and QA said about it."
+        },
+        {
+          "check": "task.verdicts",
+          "is": "visible"
+        },
+        {
+          "end": "completed"
+        }
+      ]
+    }
+  ],
+  "complete": {
+    "element": "task.verdicts",
+    "is": "visible"
+  }
+}

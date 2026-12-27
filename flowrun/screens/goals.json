@@ -1,0 +1,79 @@
+{
+  "route": "/goals",
+  "title": "Goals",
+  "manual": "manual/goals.md",
+  "elements": {
+    "goals.needs-you": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Needs you",
+        "match": "pattern"
+      },
+      "label": "What waits for the owner"
+    },
+    "goals.open": {
+      "kind": "region",
+      "find": {
+        "role": "heading",
+        "name": "^Open goals",
+        "match": "pattern"
+      },
+      "label": "The open goals"
+    },
+    "goals.open-goal": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{goal}}"
+      },
+      "within": {
+        "css": "#open-goals",
+        "reason": "The list has no name, and the same key also stands under \"Needs you\"."
+      },
+      "label": "Open one goal",
+      "effect": "none",
+      "leads_to": "goal"
+    },
+    "goals.sort": {
+      "kind": "link",
+      "find": {
+        "role": "link",
+        "name": "{{order}}"
+      },
+      "within": {
+        "role": "navigation",
+        "name": "Sort open goals"
+      },
+      "label": "Sort by: Default, Priority, Progress or Updated",
+      "effect": "none"
+    },
+    "goals.filters": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"goals-filters\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "Filters",
+      "effect": "change"
+    },
+    "goals.states": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"exec-legend\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "What the states mean",
+      "effect": "change"
+    },
+    "goals.done": {
+      "kind": "button",
+      "find": {
+        "css": "details[data-key=\"goals-done\"] > summary",
+        "reason": "A disclosure has no role and no name of its own."
+      },
+      "label": "The finished goals",
+      "effect": "change"
+    }
+  }
+}
